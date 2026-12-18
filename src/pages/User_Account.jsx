@@ -48,8 +48,9 @@ const User_Account = () => {
     const { token } = User.getCookieData();
 
     try {
-      const { data } = await User.getUserAccount(token);
-      setAccount(data);
+      // getUserAccount returns false when the API responds with an error (e.g. 404)
+      const res = await User.getUserAccount(token);
+      setAccount(Array.isArray(res?.data) ? res.data : []);
     } catch (error) {
       console.error("Error : ", error);
     }

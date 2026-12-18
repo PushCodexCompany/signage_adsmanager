@@ -4,6 +4,10 @@
   "private": true,
   "homepage": "https://cds.push-signage.com/adsmanager",
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^7.3.11",
+    "@mui/system": "^7.3.11",
     "@mui/x-date-pickers": "^7.9.0",
     "@syncfusion/ej2": "^19.4.48",
     "@syncfusion/ej2-react-calendars": "^19.4.48",
@@ -47,9 +51,10 @@
     "tailwind-scrollbar": "^3.0.5"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "start": "craco start",
+    "build": "craco build",
+    "test": "craco test",
+    "test:api": "node scripts/api-smoke-test.js",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -72,6 +77,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@craco/craco": "^7.1.0",
     "autoprefixer": "^10.4.2",
     "eslint": "^8.9.0",
     "eslint-config-airbnb": "^19.0.4",

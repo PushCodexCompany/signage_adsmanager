@@ -68,25 +68,25 @@ const Pair_Screen = ({
       PairingCode: pairingCode,
     };
 
-    const isScreenWithPairingCodeAvailable = await User.checkScreenAvailable(
-      pairingCode
-    );
-    // console.log(
-    //   "isScreenWithPairingCodeAvailable " + isScreenWithPairingCodeAvailable
-    // );
-
-    const pairScreenResult = await User.pairScreen(
-      screenData.AccountCode,
-      screenData.BrandCode,
-      screenData.BranchCode,
-      screenData.ScreenCode,
-      screenData.ScreenName,
-      pairingCode
-    );
-
-    // save data
-
     try {
+      const isScreenWithPairingCodeAvailable = await User.checkScreenAvailable(
+        pairingCode
+      );
+      // console.log(
+      //   "isScreenWithPairingCodeAvailable " + isScreenWithPairingCodeAvailable
+      // );
+
+      const pairScreenResult = await User.pairScreen(
+        screenData.AccountCode,
+        screenData.BrandCode,
+        screenData.BranchCode,
+        screenData.ScreenCode,
+        screenData.ScreenName,
+        pairingCode
+      );
+
+      // save data
+
       if (pairScreenResult) {
         setOpenPairScreenModal(!openPairScreenModal);
         setOpenIsPairModal(!openIsPairModal);
@@ -95,6 +95,11 @@ const Pair_Screen = ({
       }
     } catch (error) {
       console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "เกิดข้อผิดพลาด!",
+        text: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง",
+      });
     }
   };
 

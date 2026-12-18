@@ -3,6 +3,7 @@ import Encryption from "../libs/encryption";
 import Axios from "axios";
 import avatar from "../assets/img/avatar.png";
 import FirebaseHelper from "../utils/FirebaseHelper";
+import parseApiResponse from "./parseApiResponse";
 
 export const SIGNAGE_MEMBER_COOKIE = "signage-member";
 export const SIGNAGE_ACCOUNT_COOKIE = "signage-account";
@@ -61,6 +62,8 @@ export default {
       };
     }
 
+    options.transformResponse = [parseApiResponse];
+
     const data = await Axios(options);
     if (data.status === 200) {
       return data;
@@ -99,7 +102,7 @@ export default {
     screencode,
     screenname,
     pairingcode,
-    screensettings
+    screensettings,
   ) {
     var params = new URLSearchParams();
 
@@ -124,7 +127,7 @@ export default {
     const { data } = await this._nodepost(
       `api/v1/attemptscreenpairing`,
       params,
-      { "Content-Type": "application/x-www-form-urlencoded" }
+      { "Content-Type": "application/x-www-form-urlencoded" },
     );
 
     if (data.status === "success") {
@@ -186,7 +189,7 @@ export default {
         {
           maxAge: 86400,
           path: "/",
-        }
+        },
       );
 
       return true;
@@ -201,7 +204,7 @@ export default {
         {
           maxAge: 86400,
           path: "/",
-        }
+        },
       );
 
       return true;
@@ -216,7 +219,7 @@ export default {
         {
           maxAge: 86400,
           path: "/",
-        }
+        },
       );
 
       return true;
@@ -231,7 +234,7 @@ export default {
         {
           maxAge: 86400,
           path: "/",
-        }
+        },
       );
 
       return true;
@@ -246,7 +249,7 @@ export default {
         {
           maxAge: 86400,
           path: "/",
-        }
+        },
       );
 
       return true;
@@ -261,7 +264,7 @@ export default {
         {
           maxAge: 86400,
           path: "/",
-        }
+        },
       );
 
       return true;
@@ -367,7 +370,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_brand?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -382,7 +385,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_brand?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -397,7 +400,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_brand?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -414,7 +417,7 @@ export default {
     const { data } = await this._post(
       `api/v1/upload_logo?target=accountlogo`,
       obj,
-      config
+      config,
     );
 
     return data;
@@ -466,7 +469,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_user?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -481,7 +484,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_user?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -496,7 +499,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_user?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -511,7 +514,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_userrole?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -526,7 +529,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_userrole?hash=${hash}`,
       "",
-      config
+      config,
     );
     return data;
   },
@@ -540,7 +543,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_userrole?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -570,7 +573,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_account?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -585,7 +588,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_account?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -600,7 +603,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_account?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -617,7 +620,7 @@ export default {
     const { data } = await this._post(
       `api/v1/upload_logo?target=accountlogo`,
       obj,
-      config
+      config,
     );
 
     return data;
@@ -635,7 +638,7 @@ export default {
     const data = await this._get(
       `api/v1/get_dashboard?brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -660,13 +663,13 @@ export default {
     const encrypted = await Encryption.encryption(
       obj,
       "get_advertisers",
-      false
+      false,
     );
 
     const data = await this._get(
       `api/v1/get_advertisers?hash=${encrypted}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -686,7 +689,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_advertiser?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -703,7 +706,7 @@ export default {
     const { data } = await this._post(
       `api/v1/upload_logo?target=advertiserlogo`,
       obj,
-      config
+      config,
     );
 
     return data;
@@ -718,7 +721,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_advertiser?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -733,7 +736,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_advertiser?hash=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -751,7 +754,7 @@ export default {
     const data = await this._get(
       `api/v1/get_tagcategories?brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -810,7 +813,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_tagcategory?brandcode=${brand_code}&tagcategoryid=${hash}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -827,7 +830,7 @@ export default {
     const data = await this._get(
       `api/v1/get_categorytags?brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -848,7 +851,7 @@ export default {
     const data = await this._get(
       `api/v1/get_tags?tagcategoryid=${id}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -869,7 +872,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_tag?tagname=${hash.tagname}&tagcategoryid=${hash.tagcategoryid}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -886,7 +889,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_tag?tagid=${hash.TagID}&tagname=${hash.TagName}&tagcategoryid=${hash.TagCategoryID}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -903,7 +906,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_tag?tagid=${tagId}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
     return data;
   },
@@ -967,7 +970,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_mediarule?mediaruleid=${mediaruleid}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -1056,7 +1059,7 @@ export default {
     page,
     filter,
     screenname,
-    type
+    type,
   ) {
     const { brand_code } = this.getBrandCode();
     const config = {
@@ -1121,7 +1124,7 @@ export default {
     const data = await this._get(
       `api/v1/get_screenoptions?brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -1175,7 +1178,7 @@ export default {
     const { data } = await this._post(
       `api/v1/upload_logo?target=screenphoto`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1191,7 +1194,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_screen?screenid=${screenid}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -1315,7 +1318,7 @@ export default {
     const data = await this._get(
       `api/v1/get_bookingslots?bookingid=${booking_id}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -1426,7 +1429,7 @@ export default {
     const data = await this._get(
       `api/v1/get_bookingcontent?bookingid=${booking_id}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -1447,7 +1450,7 @@ export default {
     const data = await this._get(
       `api/v1/get_content?bookingid=${booking_id}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -1462,7 +1465,7 @@ export default {
     advertiserid,
     obj,
     token,
-    onUploadProgress
+    onUploadProgress,
   ) {
     const { brand_code } = this.getBrandCode();
     const config = {
@@ -1476,7 +1479,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_content?bookingid=${id}&advertiserid=${advertiserid}&brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1527,7 +1530,7 @@ export default {
     const data = await this._get(
       `api/v1/get_mediaplaylist?bookingid=${booking_id}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -1549,7 +1552,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_mediaplaylist?bookingid=${obj.bookingid}&playlistname=${obj.playlistname}&mediaruleid=${obj.mediaruleid}&brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1566,7 +1569,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_mediaplaylist?bookingid=${obj.bookingid}&mediaplaylistid=${obj.mediaplaylistid}&playlistname=${obj.playlistname}&brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1582,7 +1585,7 @@ export default {
     const data = await this._get(
       `api/v1/get_mediaplaylistcontent?mediaplaylistid=${obj.mediaplaylistid}&bookingid=${obj.bookingid}&brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     if (data.status === 200) {
@@ -1604,7 +1607,7 @@ export default {
     const { data } = await this._post(
       `api/v1/create_mediaplaylistcontent?bookingid=${obj.bookingid}&mediaplaylistid=${obj.mediaplaylistid}&medias=${obj.medias}&brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1621,7 +1624,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_mediaplaylistcontent?bookingid=${obj.bookingid}&mediaplaylistid=${obj.mediaplaylistid}&medias=${obj.medias}&brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1638,7 +1641,7 @@ export default {
     const { data } = await this._get(
       `api/v1/get_bookingcontentscreen?bookingid=${obj.bookingid}&dates=${obj.dates}&mediaplaylistid=${obj.mediaplaylistid}&brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1653,7 +1656,7 @@ export default {
     const { data } = await this._get(
       `api/v1/get_configurations?brandcode=${brand_code}`,
       "",
-      config
+      config,
     );
 
     return data;
@@ -1742,7 +1745,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_configurations?brandcode=${brand_code}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1758,7 +1761,7 @@ export default {
     const { data } = await this._get(
       `api/v1/get_screenschedule?brandcode=${brand_code}&screenid=${obj.screenid}&selectmonth=${obj.selectmonth}&selectyear=${obj.selectyear}`,
       "",
-      config
+      config,
     );
 
     if (data.code === 200) {
@@ -1779,7 +1782,7 @@ export default {
     const { data } = await this._get(
       `api/v1/get_screenmedia?brandcode=${brand_code}&screenid=${obj.screenid}&bookingdate=${obj.bookingdate}`,
       "",
-      config
+      config,
     );
     if (data.code == 200) {
       return data;
@@ -1800,7 +1803,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_screenmediaordering?brandcode=${brand_code}&screenid=${obj.screenid}&bookingdate=${obj.bookingdate}&mediaids=${obj.mediaids}`,
       obj,
-      config
+      config,
     );
     return data;
   },
@@ -1874,7 +1877,7 @@ export default {
     const { data } = await this._post(
       `api/v1/delete_booking?brandcode=${brand_code}&bookingid=${hash.bookingid}`,
       "",
-      config
+      config,
     );
 
     if (data.code === 200) {
@@ -1894,7 +1897,7 @@ export default {
     const { data } = await this._post(
       `api/v1/update_userpassword?brandcode=${brand_code}&hash=${hash}`,
       "",
-      config
+      config,
     );
     if (data.code === 200) {
       return data;
@@ -1913,7 +1916,7 @@ export default {
     const { data } = await this._post(
       `api/v1/reset_userpassword?brandcode=${brand_code}&hash=${hash}`,
       "",
-      config
+      config,
     );
     if (data.code === 200) {
       return data;

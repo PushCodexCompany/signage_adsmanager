@@ -88,22 +88,22 @@ const Dashboard = () => {
   const getDBoardData = async () => {
     const { token } = User.getCookieData();
     try {
-      const { dashboard } = await User.getDBoard(token);
+      const { dashboard } = (await User.getDBoard(token)) || {};
       setTotalBookingMtd(dashboard?.totalbooking_mtd);
       setTotalBookingYtd(dashboard?.totalbooking_ytd);
-      setCustomerByMtd(dashboard?.customerbymonth);
-      setBookingByMtd(dashboard?.bookingbymonth);
-      setTotalScreenBookingByStore(dashboard?.totalscreenbookingbystore);
-      setNumberBookingByDay(dashboard?.numberofbookingsbyday);
-      setMaxBookingByDay(findMaxValue(dashboard?.numberofbookingsbyday));
+      setCustomerByMtd(dashboard?.customerbymonth ?? []);
+      setBookingByMtd(dashboard?.bookingbymonth ?? []);
+      setTotalScreenBookingByStore(dashboard?.totalscreenbookingbystore ?? []);
+      setNumberBookingByDay(dashboard?.numberofbookingsbyday ?? []);
+      setMaxBookingByDay(findMaxValue(dashboard?.numberofbookingsbyday ?? []));
 
-      setPercentBookingByMonth(dashboard?.percentbookingbymonth);
+      setPercentBookingByMonth(dashboard?.percentbookingbymonth ?? []);
       setMaxPercentBookingByMonth(
-        findMaxValue(dashboard?.percentbookingbymonth)
+        findMaxValue(dashboard?.percentbookingbymonth ?? [])
       );
-      setPercentBookingByStore(dashboard?.percentbookingbystore);
+      setPercentBookingByStore(dashboard?.percentbookingbystore ?? []);
       setMaxPercentBookingByStore(
-        findMaxValue(dashboard?.percentbookingbystore)
+        findMaxValue(dashboard?.percentbookingbystore ?? [])
       );
     } catch (error) {
       console.error("Error : ", error);
