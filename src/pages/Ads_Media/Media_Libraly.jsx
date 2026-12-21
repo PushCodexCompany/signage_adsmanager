@@ -2,14 +2,12 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header, Navbar } from "../../components";
 import { GridTable } from "../../libs/media_libraly_grid";
-import { AiOutlineCloudUpload } from "react-icons/ai";
-import { IoIosClose } from "react-icons/io";
-import { BsCheckCircle } from "react-icons/bs";
 import useCheckPermission from "../../libs/useCheckPermission";
 import Filter from "../../components/Custom_Filter";
 import User from "../../libs/admin";
 import Permission from "../../libs/permission";
 import Swal from "sweetalert2";
+import EmptyState from "../../components/EmptyState";
 
 const Media_Libraly = () => {
   useCheckPermission();
@@ -39,6 +37,7 @@ const Media_Libraly = () => {
     },
   });
   const [page_permission, setPagePermission] = useState([]);
+  const [media_loaded, setMediaLoaded] = useState(false);
 
   useEffect(() => {
     getMediaLibralyData();
@@ -49,6 +48,14 @@ const Media_Libraly = () => {
   }, []);
 
   const getMediaLibralyData = async () => {
+    try {
+      await loadMediaLibralyData();
+    } finally {
+      setMediaLoaded(true);
+    }
+  };
+
+  const loadMediaLibralyData = async () => {
     if (searchTerm === null) {
       const data = await User.getMedias(token, 1);
       setMediaLibralyData(data.media);
@@ -126,16 +133,11 @@ const Media_Libraly = () => {
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"media_libraly"} />
 
-        <div className="grid grid-cols-10 mt-10">
-          <div className="col-span-6">
-            <div className="font-poppins font-semibold text-2xl ">
-              Media Libraly
-            </div>
-          </div>
-          <div className="col-span-4"></div>
+        <div className="mt-6 md:mt-10 font-poppins font-semibold text-xl sm:text-2xl">
+          Media Libraly
         </div>
         <Filter
           setFilterScreen={setFilterScreen}
@@ -146,7 +148,7 @@ const Media_Libraly = () => {
           setAllPages={setAllPages}
         />
         {media_libraly_data.length > 0 ? (
-          <div className="mt-5">
+          <div className="mt-2">
             <GridTable
               media_libraly_data={media_libraly_data}
               all_pages={all_pages}
@@ -156,11 +158,11 @@ const Media_Libraly = () => {
             />
           </div>
         ) : (
-          <div className="flex items-center justify-center h-[550px] text-center ">
-            <div className="font-poppins text-5xl text-[#dedede]">
-              --- No data ---
-            </div>
-          </div>
+          <EmptyState
+            loading={!media_loaded}
+            title="No media found"
+            className="min-h-[360px]"
+          />
         )}
       </div>
     </>

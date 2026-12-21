@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { ImBin } from "react-icons/im";
 import User from "../libs/admin";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { format } from "date-fns";
@@ -144,7 +143,7 @@ export const GridTable = ({
 
   const renderTableData = () => {
     return data.map((row, index) => (
-      <tr key={row.id}>
+      <tr key={row.id ?? index} className="h-[56px]">
         {/* <td className="px-3 py-4 whitespace-nowrap border-b border-gray-200">
           <div className="flex items-center">
             <label className="inline-flex items-center space-x-2">
@@ -179,51 +178,51 @@ export const GridTable = ({
             </label>
           </div>
         </td> */}
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {row.ActivitiyID}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {generateActionString(row.Action)}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(row.TargetField ?? "")}>
             {row.TargetField ? row.TargetField : "-"}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(row.OnTable ?? "")}>
             {row.OnTable ? row.OnTable : "-"}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(row.IndexValue ?? "")}>
             {row.IndexValue ? row.IndexValue : "-"}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(row.OldvValue ?? "")}>
             {row.OldvValue ? row.OldvValue : "-"}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(row.NewValue ?? "")}>
             {row.NewValue ? row.NewValue : "-"}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">{row.ByUser}</div>
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">{row.ByUser}</div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {convertTimestampToFormattedDate(row.ActionDate)}
           </div>
         </td>
 
-        {/* <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+        {/* <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
           <ImBin
             onClick={(e) => {
               e.stopPropagation();
@@ -286,9 +285,20 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-9">
+        <div className="w-auto min-h-[620px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[1300px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "11%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 {/* <th className="px-3 py-4 border-b border-gray-300 text-left leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
                   <label className="inline-flex items-center space-x-2">
@@ -354,7 +364,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

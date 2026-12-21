@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { ImBin } from "react-icons/im";
 import User from "../libs/admin";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
@@ -149,7 +148,7 @@ export const GridTable = ({
 
   const renderTableData = () => {
     return data.map((item, index) => (
-      <tr key={item.id}>
+      <tr key={item.id ?? index} className="h-[56px]">
         {/* <td className="px-3 py-4 whitespace-nowrap border-b border-gray-200">
           <div className="flex items-center">
             <label className="inline-flex items-center space-x-2">
@@ -184,42 +183,42 @@ export const GridTable = ({
             </label>
           </div>
         </td> */}
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {item.MediaLogID}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(item.ContentName ?? "")}>
             {item.ContentName}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(item.AdvertiserName ?? "")}>
             {item.AdvertiserName}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate" title={String(item.ScreenName ?? "")}>
             {item.ScreenName}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {convertTimestampToFormattedDate(item.StartTime)}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {convertTimestampToFormattedDate(item.EndTime)}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div className="font-poppins text-md font-bold truncate">
             {secondsToTime(item.Duration)}
           </div>
         </td>
-        {/* <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
+        {/* <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
           <ImBin
             onClick={(e) => {
               e.stopPropagation();
@@ -283,9 +282,18 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-5">
+        <div className="w-auto min-h-[620px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[1000px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "24%" }} />
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "8%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 {/* <th className="px-3 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   <label className="inline-flex items-center space-x-2">
@@ -346,7 +354,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

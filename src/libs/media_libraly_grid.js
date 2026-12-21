@@ -191,35 +191,41 @@ export const GridTable = ({
     return (
       <>
         {data?.map((row, index) => (
-          <tr key={row.ContentID}>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+          <tr key={row.ContentID} className="h-[56px]">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
               <div className="font-poppins text-md font-bold">
                 {row.ContentID}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-md font-bold">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+              <div
+                className="font-poppins text-md font-bold truncate"
+                title={row.ContentName}
+              >
                 {row.ContentName}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-md font-bold">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+              <div
+                className="font-poppins text-md font-bold truncate"
+                title={row.MerchandiseName}
+              >
                 {row.MerchandiseName}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
               <div className="font-poppins text-md font-bold">
                 {parseFloat(JSON.parse(row.ContentProperties).size).toFixed(2)}{" "}
                 MB
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
               <div className="font-poppins text-md font-bold">
                 {generateStatus(row.ActiveStats)}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="space-x-2">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+              <div className="space-x-2 pr-4">
                 {page_permission?.view ? (
                   <button
                     className="relative group"
@@ -341,9 +347,17 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-5">
+        <div className="w-auto min-h-[620px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[800px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "30%" }} />
+              <col style={{ width: "24%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "14%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 <th className="px-6 py-3 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   ID
@@ -368,7 +382,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}
@@ -401,15 +415,6 @@ export const GridTable = ({
           <div className="font-poppins font-bold">Page</div>
         </div>
       </div>
-
-      {modalPlayerOpen && (
-        <a
-          onClick={() => {
-            setModalPlayerOpen(!modalPlayerOpen);
-          }}
-          className="fixed top-0 w-full left-[0px] h-full opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
 
       {modalPlayerOpen && (
         <Media_Player
