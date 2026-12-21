@@ -1,16 +1,16 @@
+import ReactDOM from "react-dom";
 import React, { useState, useEffect } from "react";
-import {
-  IoIosArrowDown,
-  IoIosClose,
-  IoIosArrowUp,
-  IoIosCalendar,
-} from "react-icons/io";
+import { IoIosArrowDown, IoIosClose, IoIosCalendar } from "react-icons/io";
 import User from "../libs/admin";
 import "../index.css";
 import DatePicker from "react-datepicker";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import "./css/datepicker.css";
+
+// ให้ปฏิทินของ date picker วาดที่ body เพื่อไม่ถูกตัดเมื่อแถว filter เลื่อนแนวนอน
+const portalToBody = ({ children }) =>
+  ReactDOM.createPortal(children, document.body);
 
 const Custom_filter_Report_Booking = ({
   page_name,
@@ -766,173 +766,141 @@ const Custom_filter_Report_Booking = ({
     }
   };
 
+  const selectCls =
+    "block appearance-none w-full h-10 bg-white text-sm border border-gray-300 rounded-lg pl-3 pr-9 font-poppins text-ink shadow-sm cursor-pointer hover:border-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition";
+
   return (
     <>
-      <div
-        className={`flex flex-wrap ${
-          all_filter_option_data.length > 7 || all_filter_tag_data.length > 7
-            ? ` ${
-                width ? `w-[${width}px]` : "w-[1500px]"
-              } overflow-x-auto custom-scrollbar`
-            : ""
-        }`}
-      >
-        <div className="w-[50%] lg:w-full h-[70px]">
-          <div className="relative flex flex-col min-w-0  w-full mb-6 ">
-            <div className="rounded-lg h-[50px] flex items-center mt-3 shadow-sm">
-              <div className="flex flex-col lg:flex-row space-x-2">
-                <div className="w-5/6 flex justify-between items-center ">
-                  {all_filter_tag_data.length > 0 &&
-                    all_filter_tag_data.map((items, index) => (
-                      <div
-                        key={index}
-                        className="relative w-[95px] lg:w-[200px] h-[40px] flex items-center justify-center font-bold text-sm lg:text-base ml-3 "
-                      >
-                        <select
-                          name={items.TagCategoryName}
-                          id={items.TagCategoryName}
-                          onChange={handleStatusTagChange}
-                          className="block appearance-none w-full bg-[#f2f2f2] text-xs lg:text-sm border border-gray-300 rounded-lg shadow-sm p-1 pr-6 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 font-poppins"
-                        >
-                          <option value="" disabled selected hidden>
-                            {items.TagCategoryName}
-                          </option>
-                          {items.tags.map((items) => (
-                            <option value={`${items.TagID}!${items.TagName}`}>
-                              {items.TagName}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                          <IoIosArrowDown size={18} color="#6425FE" />
-                        </div>
-                      </div>
-                    ))}
-                  {all_filter_option_data.length > 0 &&
-                    all_filter_option_data.map((items, index) => (
-                      <div
-                        key={items.optionname}
-                        className="relative w-[95px] lg:w-[200px] h-[40px] flex items-center justify-center font-bold text-sm lg:text-base ml-3 "
-                      >
-                        <select
-                          name={items.optionname}
-                          id={items.optionname}
-                          onChange={handleStatusOptionChange}
-                          className="block appearance-none w-full bg-[#f2f2f2] text-xs lg:text-sm border border-gray-300 rounded-lg shadow-sm p-1 pr-6 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 font-poppins"
-                        >
-                          <option value="" disabled selected hidden>
-                            {items.optionname}
-                          </option>
-                          {items.optionvalue.map((items2) => (
-                            <option value={`${items.optionkey}!${items2.text}`}>
-                              {items2.text}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                          <IoIosArrowDown size={18} color="#6425FE" />
-                        </div>
-                      </div>
-                    ))}
-                </div>
-                {page_name === "dashBookingRpt" ? (
-                  <>
-                    <div className="w-5/6 flex justify-between items-center ">
-                      <div className="relative w-[95px] lg:w-[200px] h-[40px] flex items-center justify-center font-bold text-sm lg:text-base ml-3 ">
-                        <DatePicker
-                          selected={startDatePickers}
-                          selectsStart
-                          startDate={new Date()}
-                          dateFormat="dd-MM-yyyy"
-                          onChange={(date) => handleStartDateChange(date)}
-                          className="block appearance-none w-full bg-[#f2f2f2] text-xs lg:text-sm border border-gray-300 rounded-lg shadow-sm p-1 pr-6 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 font-poppins"
-                        />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                          <IoIosCalendar size={18} color="#6425FE" />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="w-1/6 flex justify-between items-center ">
-                      <div className="relative  h-[40px] flex items-center justify-center font-bold text-sm lg:text-base ml-3 ">
-                        -
-                      </div>
-                    </div>
-                    <div className="w-5/6 flex justify-between items-center ">
-                      <div className="relative w-[95px] lg:w-[200px] h-[40px] flex items-center justify-center font-bold text-sm lg:text-base ml-3 z-11">
-                        <DatePicker
-                          selected={endDatePickers}
-                          selectsStart
-                          startDate={new Date()}
-                          dateFormat="dd-MM-yyyy"
-                          onChange={(date) => handleEndDateChange(date)}
-                          className="block appearance-none w-full bg-[#f2f2f2] text-xs lg:text-sm border border-gray-300 rounded-lg shadow-sm p-1 pr-6 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 font-poppins"
-                        />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                          <IoIosCalendar size={18} color="#6425FE" />
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <></>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap w-[1500px] space-y-1">
-        {filterTag.length > 0 &&
-          filterTag.map((items, index) => (
-            <button key={index} onClick={() => removeTagFilter(items, index)}>
-              <div className="inline-flex items-center ml-3 px-3 py-1 border border-gray-300 rounded-full shadow-sm">
-                <IoIosClose
-                  size="20"
-                  className="text-[#6425FE] hover:text-[#3b1694] mr-2"
-                />
-                <div className="font-poppins text-sm">{items}</div>
-              </div>
-            </button>
-          ))}
-        {filterOption.length > 0 &&
-          filterOption.map((items, index) => (
-            <button
+      <div className="flex flex-nowrap items-center gap-2 sm:gap-3 pt-3 pb-3 overflow-x-auto custom-scrollbar">
+        {all_filter_tag_data.length > 0 &&
+          all_filter_tag_data.map((items, index) => (
+            <div
               key={index}
-              onClick={() => removeOptionFilter(items, index)}
+              className="relative w-[160px] sm:w-[200px] shrink-0"
             >
-              <div className="inline-flex items-center ml-3 px-3 py-1 border border-gray-300 rounded-full shadow-sm">
-                <IoIosClose
-                  size="20"
-                  className="text-[#6425FE] hover:text-[#3b1694] mr-2"
-                />
-                <div className="font-poppins text-sm">{items}</div>
-              </div>
-            </button>
-          ))}
-        {filterTag.length > 0 || filterOption.length > 0 ? (
-          <button onClick={() => clearFilter()}>
-            <div className="w-[100px] lg:w-[130px] h-[40px] ml-3 border bg-[#6425FE] hover:bg-[#3b1694] border-gray-2 rounded-full shadow-sm">
-              <div className="grid grid-cols-12">
-                <div className="col-span-1 mt-[6px]">
-                  <div className="flex justify-end items-center">
-                    <IoIosClose size="27" color="#6425FE" />
-                  </div>
-                </div>
-                <div className="col-span-11 mt-[8px]">
-                  <div className="flex justify-center items-center">
-                    <div className="font-poppins text-sm text-white">
-                      Clear All
-                    </div>
-                  </div>
-                </div>
+              <select
+                name={items.TagCategoryName}
+                id={items.TagCategoryName}
+                aria-label={items.TagCategoryName}
+                value=""
+                onChange={handleStatusTagChange}
+                className={selectCls}
+              >
+                <option value="" disabled hidden>
+                  {items.TagCategoryName}
+                </option>
+                {items.tags.map((tag) => (
+                  <option key={tag.TagID} value={`${tag.TagID}!${tag.TagName}`}>
+                    {tag.TagName}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                <IoIosArrowDown size={16} className="text-primary" />
               </div>
             </div>
-          </button>
-        ) : (
-          <></>
+          ))}
+        {all_filter_option_data.length > 0 &&
+          all_filter_option_data.map((items) => (
+            <div
+              key={items.optionname}
+              className="relative w-[160px] sm:w-[200px] shrink-0"
+            >
+              <select
+                name={items.optionname}
+                id={items.optionname}
+                aria-label={items.optionname}
+                value=""
+                onChange={handleStatusOptionChange}
+                className={selectCls}
+              >
+                <option value="" disabled hidden>
+                  {items.optionname}
+                </option>
+                {items.optionvalue.map((items2) => (
+                  <option
+                    key={`${items.optionkey}!${items2.text}`}
+                    value={`${items.optionkey}!${items2.text}`}
+                  >
+                    {items2.text}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                <IoIosArrowDown size={16} className="text-primary" />
+              </div>
+            </div>
+          ))}
+        {page_name === "dashBookingRpt" && (
+          <>
+            <div className="relative w-[160px] sm:w-[200px] shrink-0">
+              <DatePicker
+                selected={startDatePickers}
+                selectsStart
+                startDate={new Date()}
+                dateFormat="dd-MM-yyyy"
+                onChange={(date) => handleStartDateChange(date)}
+                wrapperClassName="w-full"
+                popperContainer={portalToBody}
+                className={selectCls}
+              />
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                <IoIosCalendar size={16} className="text-primary" />
+              </div>
+            </div>
+            <div className="text-muted font-poppins shrink-0">–</div>
+            <div className="relative w-[160px] sm:w-[200px] shrink-0">
+              <DatePicker
+                selected={endDatePickers}
+                selectsStart
+                startDate={new Date()}
+                dateFormat="dd-MM-yyyy"
+                onChange={(date) => handleEndDateChange(date)}
+                wrapperClassName="w-full"
+                popperContainer={portalToBody}
+                className={selectCls}
+              />
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                <IoIosCalendar size={16} className="text-primary" />
+              </div>
+            </div>
+          </>
         )}
       </div>
+
+      {(filterTag.length > 0 || filterOption.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2 pb-3">
+          {filterTag.map((items, index) => (
+            <button
+              key={`tag-${index}`}
+              type="button"
+              onClick={() => removeTagFilter(items, index)}
+              className="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full bg-primary/10 text-primary-dark hover:bg-primary/20 font-poppins text-sm transition-colors"
+            >
+              {items}
+              <IoIosClose size={20} className="text-primary" />
+            </button>
+          ))}
+          {filterOption.map((items, index) => (
+            <button
+              key={`opt-${index}`}
+              type="button"
+              onClick={() => removeOptionFilter(items, index)}
+              className="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full bg-primary/10 text-primary-dark hover:bg-primary/20 font-poppins text-sm transition-colors"
+            >
+              {items}
+              <IoIosClose size={20} className="text-primary" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => clearFilter()}
+            className="px-3 py-1 rounded-full bg-primary hover:bg-primary-dark text-white font-poppins text-sm transition-colors"
+          >
+            Clear All
+          </button>
+        </div>
+      )}
     </>
   );
 };

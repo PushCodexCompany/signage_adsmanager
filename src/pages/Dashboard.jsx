@@ -138,7 +138,7 @@ const Dashboard = () => {
   const MonthStore = () => {
     return (
       <>
-        <div className="font-poppins font-bold text-lg mb-3 p-2">
+        <div className="font-poppins font-bold text-lg sm:text-xl p-4 pb-2">
           Number of booking Store
         </div>
         <GridTable
@@ -230,7 +230,7 @@ const Dashboard = () => {
             display: true,
             font: {
               family: "Poppins",
-              size: 16, // Font size for data labels
+              size: window.innerWidth < 640 ? 11 : 16, // Font size for data labels
             },
             color: "#000000",
             formatter: (value, context) => {
@@ -296,10 +296,10 @@ const Dashboard = () => {
     };
     return (
       <>
-        <div className="flex mt-2 w-full p-4  rounded-lg">
+        <div className="flex w-full px-4 pt-4 rounded-lg">
           <div className="grid grid-cols-12 gap-1 w-full">
-            <div className="col-span-11 p-2">
-              <div className="font-poppins text-2xl font-bold">
+            <div className="col-span-12 p-2">
+              <div className="font-poppins text-lg sm:text-xl font-bold">
                 No. of unique customer booking by month
               </div>
             </div>
@@ -328,8 +328,8 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="h-[445px] border border-gray-200">
-          <div className="h-[80%] mt-5 ">
+        <div className="h-[320px] sm:h-[400px] xl:h-[445px] px-2 pb-4 overflow-x-auto">
+          <div className="h-[85%] mt-2 min-w-[420px]">
             <LineChart />
           </div>
         </div>
@@ -441,7 +441,7 @@ const Dashboard = () => {
             display: true,
             font: {
               family: "Poppins",
-              size: 16, // Font size for data labels
+              size: window.innerWidth < 640 ? 11 : 16, // Font size for data labels
             },
             color: "#000000",
             formatter: (value, context) => {
@@ -540,10 +540,10 @@ const Dashboard = () => {
     };
     return (
       <>
-        <div className="flex mt-2 w-full p-4  rounded-lg">
+        <div className="flex w-full px-4 pt-4 rounded-lg">
           <div className="grid grid-cols-12 gap-1 w-full">
-            <div className="col-span-9 p-2">
-              <div className="font-poppins text-2xl font-bold">
+            <div className="col-span-12 p-2">
+              <div className="font-poppins text-lg sm:text-xl font-bold">
                 Number of booking by month YTD
               </div>
             </div>
@@ -603,8 +603,8 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="h-[445px] border border-gray-200 overflow-y-auto">
-          <div className="h-[80%] mt-5 ">
+        <div className="h-[320px] sm:h-[400px] xl:h-[445px] px-2 pb-4 overflow-x-auto">
+          <div className="h-[85%] mt-2 min-w-[420px]">
             <LineChart />
           </div>
         </div>
@@ -947,30 +947,30 @@ const Dashboard = () => {
       <>
         <div>
           {/* Header Section */}
-          <div className="flex mt-2 w-full p-4 rounded-lg">
-            <div className="grid grid-cols-12 gap-1 w-full">
+          <div className="w-full px-4 pt-4 rounded-lg">
+            <div className="flex flex-wrap items-center gap-2 w-full">
               {/* Title */}
-              <div className="col-span-2 p-2">
-                <div className="font-poppins text-2xl font-bold">Analytics</div>
+              <div className="p-2 mr-2">
+                <div className="font-poppins text-lg sm:text-xl font-bold">Analytics</div>
               </div>
 
               {/* Tabs */}
               {tabs.map((tab, index) => (
                 <div
                   key={index}
-                  className={`col-span-3 p-2 cursor-pointer ${
-                    activeTab === index ? "bg-gray-200 rounded-lg" : ""
+                  className={`px-3 py-2 cursor-pointer rounded-lg transition-colors ${
+                    activeTab === index ? "bg-primary/10" : "hover:bg-surface"
                   }`}
                   onClick={() => setActiveTab(index)}
                 >
-                  <div className="flex items-center space-x-2 mt-1">
+                  <div className="flex items-center space-x-2">
                     {/* <div
                       className="rounded-full w-2 h-2 flex items-center justify-center"
                       style={{ backgroundColor: tab.color }}
                     ></div> */}
                     <div
                       className={`font-poppins font-bold text-xs flex items-center justify-center ${
-                        activeTab === index ? "text-black" : "text-[#6359E9]"
+                        activeTab === index ? "text-primary" : "text-ink-soft"
                       }`}
                     >
                       {tab.label}
@@ -1020,7 +1020,7 @@ const Dashboard = () => {
           </div>
 
           {/* Chart Section */}
-          <div className="h-[445px]">
+          <div className="min-h-[420px] px-2 pb-4">
             {activeTab === 0 && (
               <>
                 {number_booking_by_day.length > 0 && (
@@ -1063,9 +1063,9 @@ const Dashboard = () => {
   const LeftPanale = () => {
     return (
       <>
-        <div className="flex flex-wrap justify-center items-center gap-4 p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
           {/* First Card */}
-          <div className="flex items-center p-3 bg-white border rounded-lg shadow-md min-w-[250px] max-w-[250px]">
+          <div className="flex items-center p-3 sm:p-4 rounded-2xl border border-line bg-white shadow-sm min-w-0">
             <div className="flex items-center justify-center w-12 h-12 bg-gray-100 rounded-lg mr-3">
               <img
                 src={central_img}
@@ -1082,7 +1082,7 @@ const Dashboard = () => {
           </div>
 
           {/* Second Card */}
-          <div className="flex items-center p-3 bg-white border rounded-lg shadow-md min-w-[250px] max-w-[250px]">
+          <div className="flex items-center p-3 sm:p-4 rounded-2xl border border-line bg-white shadow-sm min-w-0">
             <div className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-lg mr-3">
               <div className="flex items-center justify-center w-[35px] h-[35px] bg-[#6359E9] rounded-lg">
                 <FaArrowDown size={18} className="text-white" />
@@ -1104,7 +1104,7 @@ const Dashboard = () => {
           </div>
 
           {/* Third Card */}
-          <div className="flex items-center p-3 bg-white border rounded-lg shadow-md min-w-[250px] max-w-[250px]">
+          <div className="flex items-center p-3 sm:p-4 rounded-2xl border border-line bg-white shadow-sm min-w-0">
             <div className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-lg mr-3">
               <div className="flex items-center justify-center w-[35px] h-[35px] bg-[#64CFF6] rounded-lg">
                 <FaArrowUp size={18} className="text-white" />
@@ -1125,10 +1125,10 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        <div className="gap-6 w-full border border-gray-300 rounded-lg">
+        <div className="w-full rounded-2xl border border-line bg-white shadow-sm">
           <BarChart />
         </div>
-        <div className="gap-6 w-full border border-gray-300 rounded-lg">
+        <div className="w-full rounded-2xl border border-line bg-white shadow-sm">
           <MonthStore />
         </div>
       </>
@@ -1138,10 +1138,10 @@ const Dashboard = () => {
   const RightPanel = () => {
     return (
       <>
-        <div className="gap-6 w-full border border-gray-300 rounded-lg mt-2 p-2">
+        <div className="w-full rounded-2xl border border-line bg-white shadow-sm">
           <UniqueCustomerBooking />
         </div>
-        <div className="gap-6 w-full border border-gray-300 rounded-lg mt-2 p-2">
+        <div className="w-full rounded-2xl border border-line bg-white shadow-sm">
           <NumberOfBooking />
         </div>
       </>
@@ -1152,14 +1152,14 @@ const Dashboard = () => {
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Dashboard"} />
 
         {page_permission?.view ? (
           <>
             {" "}
-            <div className="flex space-x-2 mt-10">
-              <div className="font-poppins font-semibold text-2xl lg:text-2x p-2">
+            <div className="flex space-x-2 mt-6 md:mt-10">
+              <div className="font-poppins font-semibold text-xl sm:text-2xl p-2">
                 Dashboard
               </div>
               {/* <div className="relative  w-[120px] flex justify-center items-center">
@@ -1201,11 +1201,11 @@ const Dashboard = () => {
                 </div>
               </div> */}
             </div>
-            <div className="grid grid-cols-9 mt-3 space-x-2">
-              <div className="col-span-5 mt-2 space-y-2">
+            <div className="grid grid-cols-1 xl:grid-cols-9 mt-3 gap-4">
+              <div className="xl:col-span-5 min-w-0 space-y-4">
                 <LeftPanale />
               </div>
-              <div className="col-span-4">
+              <div className="xl:col-span-4 min-w-0 space-y-4">
                 <RightPanel />
               </div>
             </div>

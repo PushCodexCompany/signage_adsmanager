@@ -7,6 +7,7 @@ import useCheckPermission from "../libs/useCheckPermission";
 import Permission from "../libs/permission";
 import User from "../libs/admin";
 import Swal from "sweetalert2";
+import EmptyState from "../components/EmptyState";
 
 import { GridTableReportStatus } from "../libs/dashboard_report_status_grid";
 import { GridTableReportScreen } from "../libs/dashboard_report_screen_grid";
@@ -25,6 +26,8 @@ const Report = () => {
   ];
 
   const [activeTab, setActiveTab] = useState(0);
+  const [booking_loaded, setBookingLoaded] = useState(false);
+  const [screen_loaded, setScreenLoaded] = useState(false);
 
   // Report
   const [report_status_booking, setReportStatusBooking] = useState([]);
@@ -76,6 +79,22 @@ const Report = () => {
   }, [searchTermScreen]);
 
   const getReportData = async (type) => {
+    try {
+      await loadReportData(type);
+    } finally {
+      setBookingLoaded(true);
+    }
+  };
+
+  const getReportScreenData = async (type) => {
+    try {
+      await loadReportScreenData(type);
+    } finally {
+      setScreenLoaded(true);
+    }
+  };
+
+  const loadReportData = async (type) => {
     if (searchTermBooking === null) {
       let obj;
 
@@ -212,7 +231,7 @@ const Report = () => {
     }
   };
 
-  const getReportScreenData = async (type) => {
+  const loadReportScreenData = async (type) => {
     if (searchTermScreen === null) {
       const data = await User.getDashboardScreen(token, 1);
       setReportScreenBooking(data?.screens);
@@ -299,7 +318,7 @@ const Report = () => {
           searchTermBooking={searchTermBooking}
         />
         {report_status_booking.length > 0 ? (
-          <div className="mt-5">
+          <div className="mt-2">
             <GridTableReportStatus
               report_status_booking={report_status_booking}
               setReportStatusBooking={setReportStatusBooking}
@@ -316,11 +335,11 @@ const Report = () => {
             />
           </div>
         ) : (
-          <div className="flex items-center justify-center h-[550px] text-center ">
-            <div className="font-poppins text-5xl text-[#dedede]">
-              --- No data ---
-            </div>
-          </div>
+          <EmptyState
+            loading={!booking_loaded}
+            title="No data found"
+            className="min-h-[360px]"
+          />
         )}
       </>
     );
@@ -344,7 +363,7 @@ const Report = () => {
           searchTermScreen={searchTermScreen}
         />
         {report_screen_booking.length > 0 ? (
-          <div className="mt-5">
+          <div className="mt-2">
             <GridTableReportScreen
               report_screen_booking={report_screen_booking}
               all_report_screen_pages={all_report_screen_pages}
@@ -358,11 +377,11 @@ const Report = () => {
             />
           </div>
         ) : (
-          <div className="flex items-center justify-center h-[550px] text-center ">
-            <div className="font-poppins text-5xl text-[#dedede]">
-              --- No data ---
-            </div>
-          </div>
+          <EmptyState
+            loading={!screen_loaded}
+            title="No data found"
+            className="min-h-[360px]"
+          />
         )}
       </>
     );
@@ -826,73 +845,55 @@ const Report = () => {
         />
       )}
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Report"} />
-        <div className="grid grid-cols-12 mt-10">
-          <div className="col-span-2 p-2">
-            <div className="font-poppins text-2xl font-bold">Report</div>
-          </div>
-          {/* Tabs */}
-          {tabs.map((tab, index) => (
-            <div
-              key={index}
-              className={`col-span-3 p-2 cursor-pointer ${
-                activeTab === index ? "bg-gray-200 rounded-lg" : ""
-              }`}
-              onClick={() => setActiveTab(index)}
-            >
-              <div className="flex items-center justify-center space-x-2 mt-1">
-                <div
-                  className={`font-poppins font-bold text-md ${
-                    activeTab === index ? "text-black" : "text-[#6359E9]"
-                  }`}
-                >
-                  {tab.label}
-                </div>
-              </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="font-poppins text-xl sm:text-2xl font-bold p-2 mr-2">
+              Report
             </div>
-          ))}
+            {/* Tabs */}
+            {tabs.map((tab, index) => (
+              <button
+                type="button"
+                key={index}
+                className={`px-3 py-2 rounded-lg font-poppins font-bold text-sm transition-colors ${
+                  activeTab === index
+                    ? "bg-primary/10 text-primary"
+                    : "text-ink-soft hover:bg-surface"
+                }`}
+                onClick={() => setActiveTab(index)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
           {/* Export Button */}
-          {activeTab === 0 ? (
-            <div className="col-span-4 flex items-center justify-end">
-              <div className="flex justify-end space-x-1">
-                <button
-                  onClick={() => exportListBookingCurrent()}
-                  className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-                >
-                  Export Current Page
-                </button>
-                <button
-                  onClick={() => exportListBookingAllPage()}
-                  className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-                >
-                  Export All Page
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="col-span-4 flex items-center justify-end">
-              <div className="flex justify-end space-x-1">
-                <button
-                  onClick={() => exportScreenCurrent()}
-                  className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-                >
-                  Export Current Page
-                </button>
-                <button
-                  onClick={() => exportScreenAll()}
-                  className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-                >
-                  Export All Page
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() =>
+                activeTab === 0
+                  ? exportListBookingCurrent()
+                  : exportScreenCurrent()
+              }
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[180px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              Export Current Page
+            </button>
+            <button
+              onClick={() =>
+                activeTab === 0 ? exportListBookingAllPage() : exportScreenAll()
+              }
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[180px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              Export All Page
+            </button>
+          </div>
         </div>
 
-        {activeTab === 0 && <ListOfBooking />}
-        {activeTab === 1 && <ListOfDigitalScreen />}
+        {activeTab === 0 && ListOfBooking()}
+        {activeTab === 1 && ListOfDigitalScreen()}
       </div>
     </>
   );

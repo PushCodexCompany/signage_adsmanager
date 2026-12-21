@@ -490,9 +490,9 @@ export const getImg = (id) => {
 export const GridTable = ({ total_screen_booking_by_store }) => {
   return (
     <>
-      <div className="w-auto h-[400px] overflow-auto scrollable-chart-container">
-        <table className="min-w-full border border-gray-300">
-          <thead className="sticky -top-1 bg-gray-200 z-5">
+      <div className="w-auto h-[320px] sm:h-[400px] overflow-auto scrollable-chart-container px-2 pb-3">
+        <table className="min-w-full">
+          <thead className="sticky top-0 bg-surface z-[1]">
             <tr>
               <th className="px-6 py-3  text-left leading-4 text-sm font-poppins font-normal text-[#59606C] tracking-wider">
                 ID

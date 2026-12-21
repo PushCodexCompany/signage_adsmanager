@@ -193,29 +193,18 @@ export const GridTableReportStatus = ({
     return (
       <>
         {report_status_booking?.map((row, index) => (
-          <tr key={row.BookingID}>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+          <tr key={row.BookingID} className="h-[56px]">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
               <div className="font-poppins text-md flex justify-center">
                 {row.BookingID}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="flex group relative">
-                <div className="font-poppins ">
-                  {row.BookingName.length > 20 ? (
-                    <>
-                      {row.BookingName.slice(0, 17) + "..."}
-                      <span
-                        style={{ pointerEvents: "none" }}
-                        className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      >
-                        {row.BookingName}
-                      </span>
-                    </>
-                  ) : (
-                    <>{row.BookingName}</>
-                  )}
-                </div>
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+              <div
+                className="font-poppins truncate"
+                title={row.BookingName}
+              >
+                {row.BookingName}
               </div>
             </td>
             <td className="px-6 py-4 whitespace-nowrap border-b font-poppins border-gray-200">
@@ -234,17 +223,29 @@ export const GridTableReportStatus = ({
                 <div className="font-poppins text-md">{row.AdvertiserName}</div>
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-md flex justify-center items-center">
-                {row.BookingStatus === 0
-                  ? "Published"
-                  : row.BookingStatus === 1
-                  ? "Incomplete Booking"
-                  : row.BookingStatus === 2
-                  ? "Non Publish"
-                  : row.BookingStatus === 3
-                  ? "Inactive"
-                  : "No Status"}
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+              <div className="flex justify-center">
+                <div
+                  className={`px-3 py-1 rounded-full font-poppins text-sm font-medium ${
+                    row.BookingStatus === 0
+                      ? "bg-[#00C32B]/10 text-[#008A1E]"
+                      : row.BookingStatus === 1
+                      ? "bg-amber-500/10 text-amber-700"
+                      : row.BookingStatus === 3
+                      ? "bg-red-500/10 text-red-600"
+                      : "bg-surface text-ink-soft"
+                  }`}
+                >
+                  {row.BookingStatus === 0
+                    ? "Published"
+                    : row.BookingStatus === 1
+                    ? "Incomplete Booking"
+                    : row.BookingStatus === 2
+                    ? "Non Publish"
+                    : row.BookingStatus === 3
+                    ? "Inactive"
+                    : "No Status"}
+                </div>
               </div>
             </td>
           </tr>
@@ -304,20 +305,26 @@ export const GridTableReportStatus = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1  bg-gray-200 z-10">
+        <div className="w-auto min-h-[620px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[700px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "30%" }} />
+              <col style={{ width: "34%" }} />
+              <col style={{ width: "26%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
-                <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[10px]">
+                <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   ID
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Booking Name
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[300px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Customer Name
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[150px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Booking Status
                 </th>
               </tr>
@@ -325,7 +332,7 @@ export const GridTableReportStatus = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

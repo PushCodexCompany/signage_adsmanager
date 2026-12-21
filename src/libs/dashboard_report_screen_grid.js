@@ -1,18 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  RiDeleteBin5Line,
-  RiEditLine,
-  RiShareBoxLine,
-  RiVideoAddLine,
-} from "react-icons/ri";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import User from "../libs/admin";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import firebase_func from "../libs/firebase_func";
-import { format } from "date-fns";
-import Swal from "sweetalert2";
 
 export const GridTableReportScreen = ({
   report_screen_booking,
@@ -124,32 +115,17 @@ export const GridTableReportScreen = ({
   const renderTableData = () => {
     return (
       <>
-        {console.log("report_screen_booking", report_screen_booking)}
         {report_screen_booking?.map((row, index) => (
-          <tr key={row.ScreenID}>
+          <tr key={row.ScreenID} className="h-[56px]">
             <td className="px-6 py-2 whitespace-nowrap border-b font-poppins border-gray-200">
               {row.ScreenID}
             </td>
             <td className="px-6 py-2 whitespace-nowrap border-b  border-gray-200 ">
-              <div className="flex group relative">
-                <div className="font-poppins">
-                  {row.ScreenName.length > 20 ? (
-                    <>
-                      {row.ScreenName.slice(0, 17) + "..."}
-                      <span
-                        style={{ pointerEvents: "none" }}
-                        className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white  rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                      >
-                        {row.ScreenName}
-                      </span>
-                    </>
-                  ) : (
-                    <>{row.ScreenName}</>
-                  )}
-                </div>
+              <div className="font-poppins truncate" title={row.ScreenName}>
+                {row.ScreenName}
               </div>
             </td>
-            <td className="px-20 py-2 whitespace-nowrap border-b font-poppins border-gray-200">
+            <td className="px-6 py-2 whitespace-nowrap border-b font-poppins border-gray-200">
               <div className="font-poppins flex justify-center items-center ">
                 {row?.ScreenRule[0]?.Width && row?.ScreenRule[0]?.Height
                   ? `W ${parseInt(row.ScreenRule[0].Width, 10)}` +
@@ -159,7 +135,12 @@ export const GridTableReportScreen = ({
               </div>
             </td>
             <td className="px-6 py-2 whitespace-nowrap border-b font-poppins border-gray-200">
-              <div className="font-poppins ">{row.ScreenLocation}</div>
+              <div
+                className="font-poppins truncate"
+                title={row.ScreenLocation}
+              >
+                {row.ScreenLocation}
+              </div>
             </td>
             {row.ScreenRule.length > 0 ? (
               <>
@@ -183,7 +164,14 @@ export const GridTableReportScreen = ({
                 </td>
               </>
             ) : (
-              <></>
+              <>
+                <td className="px-6 py-2 border-b border-gray-200 text-center text-muted">
+                  -
+                </td>
+                <td className="px-6 py-2 border-b border-gray-200 text-center text-muted">
+                  -
+                </td>
+              </>
             )}
           </tr>
         ))}
@@ -242,26 +230,34 @@ export const GridTableReportScreen = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto scrollable-chart-container">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1  bg-gray-200 z-10">
+        <div className="w-auto min-h-[620px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[800px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "28%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "12%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
-                <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[10px]">
+                <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   ID
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[150px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Screen Name
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Size (from media rule)
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Location
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Image Type
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Video Type
                 </th>
               </tr>
@@ -269,7 +265,7 @@ export const GridTableReportScreen = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}
