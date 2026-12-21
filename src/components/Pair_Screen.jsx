@@ -1,14 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { IoIosClose } from "react-icons/io";
-import {
-  IoIosArrowDown,
-  IoIosArrowUp,
-  IoIosEye,
-  IoIosEyeOff,
-} from "react-icons/io";
-import { BiLinkAlt } from "react-icons/bi";
 import Swal from "sweetalert2";
 import User from "../libs/admin";
+import Modal, { Field, Section, inputCls } from "./Modal";
 
 const Pair_Screen = ({
   openPairScreenModal,
@@ -21,7 +14,6 @@ const Pair_Screen = ({
   openIsPairModal,
 }) => {
   const [select_screen_data, setSelectScreenData] = useState(null);
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const [pairingCode, setPairingCode] = useState(null);
 
   useEffect(() => {
@@ -35,10 +27,6 @@ const Pair_Screen = ({
     //   setSelectScreen(null);
     // }
   }, [screen_select]);
-
-  const togglePasswordVisibility = () => {
-    setPasswordVisible(!passwordVisible);
-  };
 
   const handlePairScreen = async () => {
     if (!select_screen_data) {
@@ -103,110 +91,52 @@ const Pair_Screen = ({
     }
   };
 
+  const handleBack = () => setOpenPairScreenModal(false);
+
   return (
-    <>
-      <div className="fixed top-1 left-0 right-0 bottom-0 flex items-center justify-center z-20 h-[900px] lg:h-[950px] lg:w-[2000px] overflow-x-auto">
-        {/* First div (circle) */}
-        <div className="absolute right-12 top-12 lg:top-12 lg:right-[160px] m-4 z-30">
-          <div className="bg-[#E8E8E8] border-3 border-black  rounded-full w-10 h-10 flex justify-center items-center">
-            <button onClick={() => setOpenPairScreenModal(false)}>
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
-          </div>
-        </div>
-        <div className="bg-[#FFFFFF] md:w-4/5 lg:w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto relative">
-          <div className="p-5">
-            <div className="flex justify-center items-center">
-              <div className="font-poppins text-[#2F3847] text-[50px] font-bold">
-                New Pairing Screen
-              </div>
+    <Modal
+      title="New Pairing Screen"
+      subtitle="Launch the Signage App, obtain the pairing code on your screen, and enter it into the pairing code field to complete the pairing process."
+      onClose={() => setOpenPairScreenModal(false)}
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={handleBack}
+            className="w-full sm:w-[220px] h-12 border border-primary text-primary font-poppins font-semibold text-lg rounded-lg hover:bg-primary/5 transition-colors"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePairScreen()}
+            className="w-full sm:w-[220px] h-12 bg-primary hover:bg-primary-dark text-white font-poppins font-semibold text-lg rounded-lg transition-colors"
+          >
+            Pair
+          </button>
+        </>
+      }
+    >
+      <div className="max-w-xl mx-auto">
+        <Section>
+          <Field label="Screen Name">
+            <div className="font-poppins text-lg text-ink">
+              {select_screen_data?.ScreenName}
             </div>
-            <div className="flex justify-center items-center">
-              <div className="font-poppins text-[#2F3847] text-[18px] ">
-                Launch the Signage App, obtain the pairing code on your screen,
-                and enter it into the pairing code field to complete the pairing
-                process.
-              </div>
-            </div>
-            <div className="mt-16">
-              <div className="flex justify-center items-center">
-                <div className="w-[50%]">
-                  <div className="font-poppins font-bold text-[22px]">
-                    Screen Name:
-                  </div>
-                  <div className="mt-5">
-                    <div className="relative w-full h-[50px] flex  lg:text-base ml-3 ">
-                      <div className="font-poppins  text-[22px]">
-                        {select_screen_data?.ScreenName}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-10">
-                    <div className="font-poppins font-bold text-[22px]">
-                      Pairing Code:
-                    </div>
-                  </div>
-                  <div className="mt-5">
-                    <div className="relative w-full h-[50px] flex justify-center lg:text-base ml-3">
-                      <input
-                        type="text"
-                        // type={passwordVisible ? "text" : "password"}
-                        // autoComplete={false}
-                        onChange={(e) => setPairingCode(e.target.value)}
-                        className="block appearance-none w-full bg-[#f2f2f2] font-poppins text-[#2F3847] text-[22px] font-medium border border-gray-300 rounded p-1 pr-6 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200"
-                      />
-                      {/* <div
-                        className="absolute inset-y-0 right-0 flex items-center pr-2 cursor-pointer"
-                        onClick={togglePasswordVisibility}
-                      >
-                        {passwordVisible ? (
-                          <IoIosEye
-                            size={26}
-                            className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                          />
-                        ) : (
-                          <IoIosEyeOff
-                            size={26}
-                            className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                          />
-                        )}
-                      </div> */}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="lg:mt-60 mt-28">
-              <div className="flex justify-center items-center">
-                <div className="grid grid-cols-6 space-x-2">
-                  <div className="col-span-3">
-                    <button
-                      onClick={() => {
-                        setOpenPairScreenModal(false);
-                        setOpenSelectPairScreenModel(
-                          !openSelectPairScreenModel
-                        );
-                      }}
-                      className="w-[300px] h-[48px] border border-[#6425FE] text-[#6425FE] font-poppins font-semibold text-[24px] rounded-lg"
-                    >
-                      Close
-                    </button>
-                  </div>
-                  <div className="col-span-3">
-                    <button
-                      onClick={() => handlePairScreen()}
-                      className="w-[300px] h-[48px] bg-[#6425FE] hover:bg-[#3b1694] text-white font-poppins font-semibold text-[24px] rounded-lg"
-                    >
-                      Pair
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </Field>
+          <Field label="Pairing Code">
+            <input
+              type="text"
+              value={pairingCode || ""}
+              onChange={(e) => setPairingCode(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handlePairScreen()}
+              autoFocus
+              className={inputCls}
+            />
+          </Field>
+        </Section>
       </div>
-    </>
+    </Modal>
   );
 };
 

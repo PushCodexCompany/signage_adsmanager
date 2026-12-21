@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { BiLinkAlt, BiUnlink } from "react-icons/bi";
+import { BiLinkAlt } from "react-icons/bi";
 import { RiDeleteBin5Line, RiEditLine, RiCalendar2Fill } from "react-icons/ri";
 import User from "../libs/admin";
 import Swal from "sweetalert2";
@@ -143,7 +143,7 @@ export const GridTable = ({
             const status_screen = row?.screen_status === 1 ? true : false;
 
             return (
-              <tr key={row.ScreenID}>
+              <tr key={row.ScreenID} className="h-[64px]">
                 <td className="px-1 py-4 whitespace-nowrap border-b  border-gray-200">
                   <div className="flex items-center justify-center">
                     <div className="font-poppins text-md font-bold ">
@@ -219,44 +219,25 @@ export const GridTable = ({
                   </div>
                 </td>
                 <td className="px-1 py-4 whitespace-nowrap border-b border-gray-200">
-                  <div className="flex flex-wrap">
+                  <div className="flex flex-wrap content-center gap-1">
                     {row.ScreenTag.length > 0 ? (
                       row.ScreenTag.map((items, index) => (
                         <div
                           key={index}
-                          className="border border-gray-300 shadow-sm rounded-lg flex justify-center items-center mb-1 mr-1"
-                          style={{ padding: "2px 4px" }}
+                          className="max-w-full truncate border border-gray-300 shadow-sm rounded-lg px-2 py-1 font-poppins text-[11px] font-bold"
                         >
-                          <div className="p-1">
-                            <div
-                              className="font-poppins text-xs font-bold"
-                              style={{ fontSize: "11px" }}
-                            >
-                              {items.TagName}
-                            </div>
-                          </div>
+                          {items.TagName}
                         </div>
                       ))
                     ) : (
-                      <div
-                        className="border border-gray-300 rounded-lg flex justify-center items-center mb-1 mr-1"
-                        style={{
-                          flexBasis: "calc(100% - 8px)",
-                          padding: "2px 4px",
-                        }}
-                      >
-                        <div
-                          className="font-poppins text-xs font-bold"
-                          style={{ fontSize: "10px" }}
-                        >
-                          No Tag
-                        </div>
+                      <div className="border border-gray-300 rounded-lg px-2 py-1 font-poppins text-[11px] font-bold text-muted">
+                        No Tag
                       </div>
                     )}
                   </div>
                 </td>
                 <td className="px-1 py-4 text-center whitespace-nowrap border-b  border-gray-200">
-                  <div className="space-x-2">
+                  <div className="space-x-2 pr-10">
                     {isScreenPaired ? (
                       <button className="relative group">
                         <BiLinkAlt
@@ -523,9 +504,19 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full table-auto border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-10">
+        <div className="w-auto min-h-[700px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[1100px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "5%" }} />
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "15%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "7%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "31%" }} />
+              <col style={{ width: "9%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-medium text-[#59606C] tracking-wider">
                   ID
@@ -556,7 +547,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

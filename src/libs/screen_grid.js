@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { ImBin } from "react-icons/im";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import User from "../libs/admin";
 
@@ -106,22 +105,38 @@ export const GridTable = ({
 
   const renderTableData = () => {
     return data.map((row, index) => (
-      <tr key={row.id}>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+      <tr key={row.id ?? row.SceenStatusID} className="h-[56px]">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
           <div className="font-poppins text-md font-bold">
             {row.SceenStatusID}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">{row.ScreenName}</div>
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div
+            className="font-poppins text-md font-bold truncate"
+            title={row.ScreenName}
+          >
+            {row.ScreenName}
+          </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
           <div className="font-poppins text-md font-bold">
             {convertTimestampToFormattedDate(row.SceenDateTime)}
           </div>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-          <div className="font-poppins text-md font-bold">
+        <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+          <div
+            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-poppins text-sm font-bold ${
+              row.ScreenStatus === 1
+                ? "bg-[#00C32B]/10 text-[#008A1E]"
+                : "bg-red-500/10 text-red-600"
+            }`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full ${
+                row.ScreenStatus === 1 ? "bg-[#00C32B]" : "bg-red-500"
+              }`}
+            />
             {row.ScreenStatus === 1 ? "UP" : "DOWN"}
           </div>
         </td>
@@ -179,9 +194,15 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-5">
+        <div className="w-auto min-h-[620px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[640px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "36%" }} />
+              <col style={{ width: "28%" }} />
+              <col style={{ width: "22%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 <th className="px-6 py-3 border-b border-gray-300 text-left leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
                   ID
@@ -200,7 +221,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

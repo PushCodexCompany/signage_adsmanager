@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { IoIosClose, IoIosSearch } from "react-icons/io";
-import { TooltipComponent } from "@syncfusion/ej2-react-popups";
+import { IoIosSearch } from "react-icons/io";
 import Filter from "../components/Filter";
 import User from "../libs/admin";
+import Modal from "./Modal";
+import EmptyState from "./EmptyState";
 
 const Select_Pair_screen = ({
   setOpenSelectPairScreenModel,
@@ -29,240 +30,160 @@ const Select_Pair_screen = ({
     setOpenSelectPairScreenModel(!openSelectPairScreenModel);
   };
 
-  const NavButton = ({ title, customFunc, icon, color, dotColor }) => (
-    <TooltipComponent content={title} position="BottomCenter">
-      <button
-        type="button"
-        onClick={() => customFunc()}
-        style={{ color }}
-        className="relative text-xl rounded-full p-3 hover:bg-light-gray"
-      >
-        <span
-          style={{ background: dotColor }}
-          className="absolute inline-flex rounded-full h-2 w-2 right-2 top-2"
-        />
-        {icon}
-      </button>
-    </TooltipComponent>
-  );
-  const search = () => {
-    alert("search");
-  };
-
   const handleSelectPairScreen = (row) => {
     setScreenSelect(row);
     setOpenPairScreenModal(!openPairScreenModal);
     setOpenSelectPairScreenModel(!openSelectPairScreenModel);
   };
 
+  const th = "px-3 py-4 border-b border-line text-sm font-poppins font-medium text-[#59606C]";
+
   return (
-    <>
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20">
-        {/* First div (circle) */}
-        <div className="absolute right-10 top-[150px] lg:top-[34px] lg:right-[155px] m-4 z-30">
-          <div className="bg-[#E8E8E8] border-3 border-black  rounded-full w-10 h-10 flex justify-center items-center">
-            <button onClick={() => handleCloseModal()}>
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
-          </div>
-        </div>
-        {/* Second div (gray background) */}
-        <div className="bg-[#FFFFFF] w-4/5 lg:w-4/5 h-auto rounded-md max-h-screen  relative">
-          <div className="p-5">
-            <div className="flex justify-center items-center mt-5">
-              <div className="font-poppins text-5xl text-[#2F3847] font-bold">
-                Select Pairing Screen
-              </div>
-            </div>
-            <div className="flex justify-center items-center">
-              <div className="font-poppins text-[#2F3847] text-[18px] ">
-                Please select or apply filters to the screens you wish to pair.
-              </div>
-            </div>
-            {/* Search Box */}
-            <div className="p-1 mt-1">
-              <div className="basis-8/12 lg:basis-11/12 rounded-lg border border-gray-200">
-                <div className="flex">
-                  <NavButton
-                    customFunc={search}
-                    title="Search"
-                    color="grey"
-                    icon={<IoIosSearch />}
-                  />
-                  <input
-                    className=" w-full h-[46px] rounded relative border-gray-500  transition font-poppins"
-                    type="text"
-                    name="name"
-                    placeholder="Search..."
-                  />
-                </div>
-              </div>
-            </div>
-            {/* Search Box */}
-            <Filter
-              filter_screen={filter_screen}
-              setFilterScreen={setFilterScreen}
-            />
-
-            <div className=" p-6">
-              <div className="font-poppins">
-                *Search result displays only screens available in your booking
-              </div>
-            </div>
-
-            <div className="p-4">
-              <div className="w-auto h-[350px] overflow-y-auto">
-                <table className="min-w-full border border-gray-300">
-                  <thead>
-                    <tr>
-                      <th className="px-2 py-5 border-b border-gray-300 text-center leading-4 text-lg font-poppins font-medium text-[#59606C] tracking-wider">
-                        No
-                      </th>
-                      <th className="px-2 py-4 border-b border-gray-300 text-left leading-4 text-lg font-poppins font-medium text-[#59606C] tracking-wider">
-                        Screen Name
-                      </th>
-                      <th className="px-2 py-4 border-b border-gray-300 text-left leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
-                        Location
-                      </th>
-                      <th className="px-2 py-4 border-b border-gray-300 text-center leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
-                        Media Rule
-                      </th>
-                      <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
-                        Slot Per Day
-                      </th>
-                      <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
-                        Loop Duration
-                      </th>
-                      <th className="px-3 py-4 border-b border-gray-300 text-center leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
-                        Tag
-                      </th>
-                      <th className="px-6 py-4 border-b border-gray-300 text-center leading-4 text-lg font-poppins font-normal text-[#59606C] tracking-wider">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {screen_checkbox_select.length > 0 ? (
-                      screen_checkbox_select.map((row, key) => (
-                        <tr key={row.id}>
-                          <td className="px-2 py-5 whitespace-nowrap border-b  border-gray-200">
-                            <div className="flex items-center justify-center">
-                              <div className="font-poppins text-xl font-bold">
-                                {key + 1}
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap border-b  border-gray-200">
-                            <div className="flex items-center">
-                              <div className="font-poppins text-xl font-bold">
-                                {row.ScreenName}
-                              </div>
-                              {row.ScreenStatus ? (
-                                <div className="bg-[#00C32B] w-1 h-1 rounded-full ml-2"></div>
-                              ) : (
-                                <div className="bg-black w-1 h-1 rounded-full ml-2"></div>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap border-b  border-gray-200">
-                            <div className="font-poppins text-sm text-[#59606C] font-bold">
-                              {row.ScreenLocation || "No Data"}
-                            </div>
-                            <div className="font-poppins text-sm font-bold">
-                              {CityData.find(
-                                (items) => items.CityID === row.ScreenCity
-                              )?.NameEN || "No Data"}
-                            </div>
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap border-b  border-gray-200">
-                            <div className="font-poppins font-bold text-center">
-                              {row?.ScreenRule[0]?.Width &&
-                              row?.ScreenRule[0]?.Height
-                                ? parseInt(row.ScreenRule[0].Width, 10) +
-                                  "x" +
-                                  parseInt(row.ScreenRule[0].Height, 10)
-                                : "Not Set"}
-                            </div>
-                          </td>
-                          <td className="px-1 py-4 whitespace-nowrap border-b text-center  border-gray-200">
-                            <div className="font-poppins font-bold border border-[#DBDBDB] rounded-lg">
-                              {row.ScreenRule[0]?.AdsCapacity || "No Data"}
-                            </div>
-                          </td>
-                          <td className="px-1 py-4 whitespace-nowrap border-b text-center  border-gray-200">
-                            <div className="font-poppins font-bold border border-[#DBDBDB] rounded-lg">
-                              {row.loopDuration
-                                ? `${row.loopDuration} Second`
-                                : "No Data"}
-                            </div>
-                          </td>
-                          <td className="px-3 py-4 whitespace-nowrap border-b border-gray-200">
-                            <div className="flex flex-wrap ">
-                              {row.ScreenTag.length > 0 ? (
-                                row.ScreenTag.map((items, index) => (
-                                  <div
-                                    key={index}
-                                    className="border border-gray-300 rounded-xl flex justify-center items-center mb-1 mr-1"
-                                  >
-                                    <div className="p-2">
-                                      <div className="font-poppins text-xs font-bold">
-                                        {items.TagName}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))
-                              ) : (
-                                <div
-                                  className="border border-gray-300 rounded-lg flex justify-center items-center mb-1 mr-1"
-                                  style={{ flexBasis: "calc(100% - 8px)" }}
-                                >
-                                  <div className="font-poppins text-xs font-bold">
-                                    No Tag
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-6 py-4 text-center whitespace-nowrap border-b  border-gray-200">
-                            <div className="space-x-2">
-                              <button
-                                className="w-36 h-6 bg-[#6425FE] text-white text-sm font-poppins rounded-md"
-                                onClick={() => handleSelectPairScreen(row)}
-                              >
-                                Pair
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan="12" className="p-4">
-                          <div className="flex justify-center items-center">
-                            <span className="text-gray-300 text-4xl">
-                              No Screen(s) Select
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="mt-1 mb-3 flex items-center justify-center">
-              <button
-                onClick={() => handleCloseModal()}
-                className="w-[20%] bg-[#6425FE] hover:bg-[#3b1694] text-white text-xl py-2 rounded-lg font-bold font-poppins "
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+    <Modal
+      title="Select Pairing Screen"
+      subtitle="Please select or apply filters to the screens you wish to pair."
+      onClose={handleCloseModal}
+      footer={
+        <button
+          type="button"
+          onClick={() => handleCloseModal()}
+          className="w-full sm:w-[260px] h-12 bg-primary hover:bg-primary-dark text-white font-poppins font-semibold text-lg rounded-lg transition-colors"
+        >
+          Close
+        </button>
+      }
+    >
+      {/* Search Box */}
+      <div className="relative">
+        <IoIosSearch
+          size={20}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+        />
+        <input
+          className="w-full h-11 rounded-lg border border-gray-300 pl-10 pr-3 font-poppins focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+          type="text"
+          name="name"
+          placeholder="Search..."
+        />
       </div>
-    </>
+
+      <Filter
+        filter_screen={filter_screen}
+        setFilterScreen={setFilterScreen}
+      />
+
+      <div className="font-poppins text-sm text-muted pb-3">
+        *Search result displays only screens available in your booking
+      </div>
+
+      <div className="rounded-xl border border-line overflow-x-auto">
+        <table className="min-w-[900px] w-full table-fixed">
+          <colgroup>
+            <col style={{ width: "6%" }} />
+            <col style={{ width: "18%" }} />
+            <col style={{ width: "18%" }} />
+            <col style={{ width: "11%" }} />
+            <col style={{ width: "9%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "18%" }} />
+            <col style={{ width: "10%" }} />
+          </colgroup>
+          <thead className="bg-surface">
+            <tr>
+              <th className={`${th} text-center`}>No</th>
+              <th className={`${th} text-left`}>Screen Name</th>
+              <th className={`${th} text-left`}>Location</th>
+              <th className={`${th} text-center`}>Media Rule</th>
+              <th className={`${th} text-center`}>Slot Per Day</th>
+              <th className={`${th} text-center`}>Loop Duration</th>
+              <th className={`${th} text-center`}>Tag</th>
+              <th className={`${th} text-center`}>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {screen_checkbox_select.length > 0 &&
+              screen_checkbox_select.map((row, key) => (
+                <tr key={row.ScreenID ?? key} className="h-[64px]">
+                  <td className="px-2 py-3 border-b border-gray-200 text-center font-poppins font-bold">
+                    {key + 1}
+                  </td>
+                  <td className="px-3 py-3 border-b border-gray-200">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="font-poppins font-bold truncate"
+                        title={row.ScreenName}
+                      >
+                        {row.ScreenName}
+                      </div>
+                      <div
+                        className={`shrink-0 w-2 h-2 rounded-full ${
+                          row.ScreenStatus ? "bg-[#00C32B]" : "bg-black"
+                        }`}
+                      />
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 border-b border-gray-200">
+                    <div className="font-poppins text-sm text-[#59606C] font-bold truncate">
+                      {row.ScreenLocation || "No Data"}
+                    </div>
+                    <div className="font-poppins text-sm font-bold">
+                      {CityData.find((items) => items.CityID === row.ScreenCity)
+                        ?.NameEN || "No Data"}
+                    </div>
+                  </td>
+                  <td className="px-2 py-3 border-b border-gray-200 font-poppins font-bold text-center">
+                    {row?.ScreenRule[0]?.Width && row?.ScreenRule[0]?.Height
+                      ? parseInt(row.ScreenRule[0].Width, 10) +
+                        "x" +
+                        parseInt(row.ScreenRule[0].Height, 10)
+                      : "Not Set"}
+                  </td>
+                  <td className="px-2 py-3 border-b border-gray-200 text-center">
+                    <div className="font-poppins font-bold border border-[#DBDBDB] rounded-lg">
+                      {row.ScreenRule[0]?.AdsCapacity || "No Data"}
+                    </div>
+                  </td>
+                  <td className="px-2 py-3 border-b border-gray-200 text-center">
+                    <div className="font-poppins font-bold border border-[#DBDBDB] rounded-lg">
+                      {row.loopDuration ? `${row.loopDuration} Second` : "No Data"}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 border-b border-gray-200">
+                    <div className="flex flex-wrap gap-1">
+                      {row.ScreenTag.length > 0 ? (
+                        row.ScreenTag.map((items, index) => (
+                          <div
+                            key={index}
+                            className="border border-gray-300 rounded-xl px-2 py-1 font-poppins text-[11px] font-bold"
+                          >
+                            {items.TagName}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="border border-gray-300 rounded-lg px-2 py-1 font-poppins text-[11px] font-bold text-muted">
+                          No Tag
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 border-b border-gray-200 text-center">
+                    <button
+                      type="button"
+                      className="w-full h-8 bg-primary hover:bg-primary-dark text-white text-sm font-poppins rounded-md transition-colors"
+                      onClick={() => handleSelectPairScreen(row)}
+                    >
+                      Pair
+                    </button>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+        {screen_checkbox_select.length === 0 && (
+          <EmptyState title="No Screen(s) Select" className="py-10" />
+        )}
+      </div>
+    </Modal>
   );
 };
 

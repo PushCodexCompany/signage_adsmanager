@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { IoIosClose } from "react-icons/io";
 import User from "../libs/admin";
 import Swal from "sweetalert2";
 import Select from "react-select";
+import Modal, { Field, Section, inputCls } from "./Modal";
 
 const New_Tag = ({
   setOpenModalNewTag,
@@ -11,6 +11,7 @@ const New_Tag = ({
   setScreenTag,
   setIsEdit,
   dump_tag,
+  level = 1,
 }) => {
   const { token } = User.getCookieData();
   const [tag_cat, setTagCat] = useState([]);
@@ -126,111 +127,65 @@ const New_Tag = ({
     }
   };
 
+  const closeModal = () => setOpenModalNewTag(false);
+
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-      {/* Main centered content container */}
-      <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-        {/* Close button - adjust positioning */}
-        <div className="sticky top-0 right-0 z-30 flex justify-end">
-          <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-            <button onClick={() => setOpenModalNewTag(!openModalNewTag)}>
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
-          </div>
-        </div>
-
-        {/* Content  */}
-        <div className="flex justify-center items-center mt-5">
-          <div className="font-poppins text-5xl text-[#2F3847] font-bold">
-            Tag
-          </div>
-        </div>
-        <div className="mt-20 mx-40">
-          <div className="grid grid-cols-12 space-x-2 mb-4">
-            <div className="col-span-4">
-              <div className="font-poppins text-[#8A8A8A] text-right mt-2">
-                Tag Categoy :
-              </div>
-            </div>
-            <div className="col-span-8">
-              <select
-                name="tag_category"
-                id="tag_category"
-                onChange={(e) => {
-                  handleSetCategory(e.target.value);
-                }}
-                value={category_select}
-                className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-              >
-                <option value={null} disabled selected hidden>
-                  Please Select Tag Category
-                </option>
-                {tag_cat.length > 0 &&
-                  tag_cat.map((items) => (
-                    <option value={items.TagCategoryID}>
-                      {items.TagCategoryName}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          </div>
-        </div>
-        {tag.length > 0 ? (
-          <div className="mt-2 mx-40">
-            <div className="grid grid-cols-12 space-x-2 mb-4">
-              <div className="col-span-4">
-                <div className="font-poppins text-[#8A8A8A] text-right mt-2">
-                  Tag :
-                </div>
-              </div>
-              <div className="col-span-8">
-                <Select
-                  name="tag"
-                  id="tag"
-                  value={tag_select}
-                  onChange={handleChange}
-                  options={tag}
-                  placeholder="Please Select Tag"
-                  className="lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins"
-                  isMulti
-                />
-                {/* <select
-              name="tag"
-              id="tag"
+    <Modal
+      level={level}
+      title="Tag"
+      onClose={closeModal}
+      footer={
+        <button
+          type="button"
+          onClick={() => handleSaveTag()}
+          className="w-full sm:w-[260px] h-12 bg-primary hover:bg-primary-dark rounded-lg text-white font-poppins font-semibold transition-colors"
+        >
+          Save
+        </button>
+      }
+    >
+      <div className="max-w-xl mx-auto">
+        <Section>
+          <Field label="Tag Category">
+            <select
+              name="tag_category"
+              id="tag_category"
               onChange={(e) => {
-                setTagSelect(e.target.value);
+                handleSetCategory(e.target.value);
               }}
-              value={tag_select}
-              className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
+              value={category_select ?? ""}
+              className={inputCls}
             >
-              <option value={"0"} disabled selected hidden>
-                Please Select Tag
+              <option value="" disabled hidden>
+                Please Select Tag Category
               </option>
-              {tag.length > 0
-                ? tag.map((items) => (
-                    <option value={items.TagID}>{items.TagName}</option>
-                  ))
-                : null}
-            </select> */}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <></>
-        )}
-
-        <div className="mt-40">
-          <div className="flex justify-center items-center">
-            <button
-              onClick={() => handleSaveTag()}
-              className="w-52 h-10 bg-[#6425FE] hover:bg-[#3b1694] rounded-lg text-white font-poppins"
-            >
-              Save
-            </button>
-          </div>
-        </div>
+              {tag_cat.length > 0 &&
+                tag_cat.map((items) => (
+                  <option key={items.TagCategoryID} value={items.TagCategoryID}>
+                    {items.TagCategoryName}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          {tag.length > 0 && (
+            <Field label="Tag">
+              <Select
+                name="tag"
+                id="tag"
+                value={tag_select}
+                onChange={handleChange}
+                options={tag}
+                placeholder="Please Select Tag"
+                className="font-poppins"
+                menuPortalTarget={document.body}
+                styles={{ menuPortal: (base) => ({ ...base, zIndex: 2000 }) }}
+                isMulti
+              />
+            </Field>
+          )}
+        </Section>
       </div>
-    </div>
+    </Modal>
   );
 };
 

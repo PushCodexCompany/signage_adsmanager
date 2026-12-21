@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 import User from "../libs/admin";
@@ -46,7 +46,7 @@ export const GridTable = ({
             : false;
 
           return (
-            <tr key={row.ScreenID}>
+            <tr key={row.ScreenID} className="h-[64px]">
               {/* <td className="px-3 py-4 whitespace-nowrap border-b border-gray-200">
                         <div className="flex items-center">
                           <label className="inline-flex items-center space-x-2">
@@ -96,14 +96,18 @@ export const GridTable = ({
                 <div className="flex">
                   <div
                     onClick={() => handleSelectInfoScreen(row)}
-                    className="font-poppins text-md font-bold cursor-pointer"
+                    className="font-poppins text-md font-bold cursor-pointer truncate"
+                    title={row.ScreenName}
                   >
                     {row.ScreenName}
                   </div>
                 </div>
               </td>
               <td className="px-2 py-4 whitespace-nowrap border-b  border-gray-200">
-                <div className="font-poppins text-md text-[#59606C] font-bold">
+                <div
+                  className="font-poppins text-md text-[#59606C] font-bold truncate"
+                  title={row.ScreenLocation}
+                >
                   {row.ScreenLocation || "No Data"}
                 </div>
               </td>
@@ -146,7 +150,7 @@ export const GridTable = ({
                 </div>
               </td>
               <td className="px-1 py-4 text-center whitespace-nowrap border-b  border-gray-200">
-                <div className="space-x-2">
+                <div className="space-x-2 pr-10">
                   {isScreenPaired ? (
                     <button className="relative group">
                       <BiLinkAlt
@@ -400,9 +404,16 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead>
+        <div className="w-auto min-h-[700px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[900px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "6%" }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "26%" }} />
+              <col style={{ width: "34%" }} />
+              <col style={{ width: "12%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 {/* <th className="px-3 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                 <label className="inline-flex items-center space-x-2">
@@ -457,7 +468,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header, Navbar } from "../components";
-import Filter from "../components/Filter";
 import User from "../libs/admin";
 import { GridTable } from "../libs/static_screen_grid";
 import Screen_Info from "../components/Screen_Info";
@@ -11,6 +10,7 @@ import Swal from "sweetalert2";
 import Unpair_screen from "../components/Unpair_screen";
 import Select_Pair_screen from "../components/Select_Pair_screen";
 import IsPairScreen from "../components/IsPairScreen";
+import EmptyState from "../components/EmptyState";
 
 const Static_Screen = () => {
   const [searchTerm, setSearchTerm] = useState(null);
@@ -28,6 +28,7 @@ const Static_Screen = () => {
     useState(false);
   const [screen_checkbox_select, setScreenCheckboxSelect] = useState([]);
   const [openIsPairModal, setOpenIsPairModal] = useState(false);
+  const [screens_loaded, setScreensLoaded] = useState(false);
 
   const { token } = User.getCookieData();
   const navigate = useNavigate();
@@ -40,6 +41,14 @@ const Static_Screen = () => {
   }, [searchTerm]);
 
   const fetchScreenData = async () => {
+    try {
+      await loadScreenData();
+    } finally {
+      setScreensLoaded(true);
+    }
+  };
+
+  const loadScreenData = async () => {
     if (searchTerm === null) {
       const data = await User.getScreenList(token, 1, "", "", 2);
       setScreensData(data.screens);
@@ -81,38 +90,20 @@ const Static_Screen = () => {
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"static_screen"} />
-        <div className="grid grid-cols-10 mt-10">
-          <div className="col-span-6">
-            <div className="font-poppins font-semibold text-2xl ">
-              Statics Screens
-            </div>
+        <div className="flex items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="font-poppins font-semibold text-xl sm:text-2xl">
+            Statics Screens
           </div>
-          <div className="col-span-4">
-            {page_permission?.create ? (
-              <div className="flex justify-end space-x-1">
-                <button
-                  onClick={() => navigate("/static_screen/create/new")}
-                  className="bg-[#6425FE]  hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-                >
-                  New Static Screen +
-                </button>
-                {/* <button
-                onClick={() => {
-                  setScreenSelect(null);
-                  setOpenSelectPairScreenModel(!openSelectPairScreenModel);
-                  // setOpenPairScreenModal(!openPairScreenModal);
-                }}
-                className="bg-[#6425FE]  hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-              >
-                Pair Screen
-              </button> */}
-              </div>
-            ) : (
-              <></>
-            )}
-          </div>
+          {page_permission?.create && (
+            <button
+              onClick={() => navigate("/static_screen/create/new")}
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[220px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              New Static Screen +
+            </button>
+          )}
         </div>
 
         {/* <Filter
@@ -120,7 +111,7 @@ const Static_Screen = () => {
           filter_screen={filter_screen}
           page_name={"staticscreen"}
         /> */}
-        <div className="mt-5">
+        <div className="mt-4">
           {screens_data.length > 0 && screens_options_data.length > 0 ? (
             <GridTable
               // setSelectedScreenItems={setSelectedScreenItems}
@@ -143,21 +134,14 @@ const Static_Screen = () => {
               // setScreenCheckboxSelect={setScreenCheckboxSelect}
             />
           ) : (
-            <div className="flex items-center justify-center h-[550px] text-center ">
-              <div className="font-poppins text-5xl text-[#dedede]">
-                --- No data ---
-              </div>
-            </div>
+            <EmptyState
+              loading={!screens_loaded}
+              title="No screens found"
+              className="min-h-[360px]"
+            />
           )}
         </div>
       </div>
-
-      {openInfoScreenModal && (
-        <a
-          onClick={() => setOpenInfoScreenModal(!openInfoScreenModal)}
-          className="fixed top-0 w-full left-[0px] h-full opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
 
       {openInfoScreenModal && (
         <Screen_Info
@@ -170,15 +154,6 @@ const Static_Screen = () => {
       )}
 
       {openSelectPairScreenModel && (
-        <a
-          onClick={() =>
-            setOpenSelectPairScreenModel(!openSelectPairScreenModel)
-          }
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {openSelectPairScreenModel && (
         <Select_Pair_screen
           setOpenSelectPairScreenModel={setOpenSelectPairScreenModel}
           openSelectPairScreenModel={openSelectPairScreenModel}
@@ -186,13 +161,6 @@ const Static_Screen = () => {
           setOpenPairScreenModal={setOpenPairScreenModal}
           openPairScreenModal={openPairScreenModal}
           setScreenSelect={setScreenSelect}
-        />
-      )}
-
-      {openPairScreenModal && (
-        <a
-          onClick={() => setOpenPairScreenModal(!openPairScreenModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 
@@ -210,24 +178,10 @@ const Static_Screen = () => {
       )}
 
       {openIsPairModal && (
-        <a
-          onClick={() => setOpenIsPairModal(!openIsPairModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {openIsPairModal && (
         <IsPairScreen
           setOpenIsPairModal={setOpenIsPairModal}
           openIsPairModal={openIsPairModal}
           screen_select={screen_select}
-        />
-      )}
-
-      {openUnPairScreenModal && (
-        <a
-          onClick={() => setOpenUnPairScreenModal(!openUnPairScreenModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 

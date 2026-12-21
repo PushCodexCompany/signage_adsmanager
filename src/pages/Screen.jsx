@@ -16,6 +16,7 @@ import IsPairScreen from "../components/IsPairScreen";
 import firebase_func from "../libs/firebase_func";
 import Permission from "../libs/permission";
 import Swal from "sweetalert2";
+import EmptyState from "../components/EmptyState";
 
 const Event = () => {
   const [selectedScreenItems, setSelectedScreenItems] = useState([]);
@@ -38,6 +39,7 @@ const Event = () => {
 
   const [searchTerm, setSearchTerm] = useState(null);
   const [all_pages, setAllPages] = useState(null);
+  const [screens_loaded, setScreensLoaded] = useState(false);
 
   const navigate = useNavigate();
   const is_screensstatus_init = useRef(false);
@@ -151,6 +153,14 @@ const Event = () => {
   };
 
   const fetchScreenData = async () => {
+    try {
+      await loadScreenData();
+    } finally {
+      setScreensLoaded(true);
+    }
+  };
+
+  const loadScreenData = async () => {
     if (searchTerm === null) {
       const data = await User.getScreenList(token, 1);
       data.screens.map(async (items) => {
@@ -212,36 +222,20 @@ const Event = () => {
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Digital Screens"} />
-        <div className="grid grid-cols-10 mt-10">
-          <div className="col-span-6">
-            <div className="font-poppins font-semibold text-2xl ">Screens</div>
+        <div className="flex items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="font-poppins font-semibold text-xl sm:text-2xl">
+            Screens
           </div>
-          <div className="col-span-4">
-            {page_permission?.create ? (
-              <div className="flex justify-end space-x-1">
-                <button
-                  onClick={() => navigate("/screen/create/new")}
-                  className="bg-[#6425FE]  hover:bg-[#3b1694]  text-white text-sm font-poppins w-[180px] h-[45px] rounded-md shadow-sm"
-                >
-                  New Screen +
-                </button>
-                {/* <button
-                onClick={() => {
-                  setScreenSelect(null);
-                  setOpenSelectPairScreenModel(!openSelectPairScreenModel);
-                  // setOpenPairScreenModal(!openPairScreenModal);
-                }}
-                className="bg-[#6425FE]  hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-              >
-                Pair Screen
-              </button> */}
-              </div>
-            ) : (
-              <></>
-            )}
-          </div>
+          {page_permission?.create && (
+            <button
+              onClick={() => navigate("/screen/create/new")}
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[180px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              New Screen +
+            </button>
+          )}
         </div>
 
         <Filter
@@ -252,7 +246,7 @@ const Event = () => {
           setAllPages={setAllPages}
           fetchScreenData={fetchScreenData}
         />
-        <div className="mt-5">
+        <div className="mt-2">
           {screens_data.length > 0 && screens_options_data.length > 0 ? (
             <GridTable
               // setSelectedScreenItems={setSelectedScreenItems}
@@ -277,21 +271,19 @@ const Event = () => {
               filter_screen={filter_screen}
             />
           ) : (
-            <div className="flex items-center justify-center h-[550px] text-center ">
-              <div className="font-poppins text-5xl text-[#dedede]">
-                --- No data ---
-              </div>
-            </div>
+            <EmptyState
+              loading={!screens_loaded}
+              title="No screens found"
+              description={
+                searchTerm || filter_screen.length > 0
+                  ? "No screens match your search or filter."
+                  : undefined
+              }
+              className="min-h-[360px]"
+            />
           )}
         </div>
       </div>
-
-      {openInfoScreenModal && (
-        <a
-          onClick={() => setOpenInfoScreenModal(!openInfoScreenModal)}
-          className="fixed top-0 w-full left-[0px] h-full opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
 
       {openInfoScreenModal && (
         <Screen_Info
@@ -303,15 +295,6 @@ const Event = () => {
       )}
 
       {openSelectPairScreenModel && (
-        <a
-          onClick={() =>
-            setOpenSelectPairScreenModel(!openSelectPairScreenModel)
-          }
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {openSelectPairScreenModel && (
         <Select_Pair_screen
           setOpenSelectPairScreenModel={setOpenSelectPairScreenModel}
           openSelectPairScreenModel={openSelectPairScreenModel}
@@ -319,13 +302,6 @@ const Event = () => {
           setOpenPairScreenModal={setOpenPairScreenModal}
           openPairScreenModal={openPairScreenModal}
           setScreenSelect={setScreenSelect}
-        />
-      )}
-
-      {openPairScreenModal && (
-        <a
-          onClick={() => setOpenPairScreenModal(!openPairScreenModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 
@@ -343,24 +319,10 @@ const Event = () => {
       )}
 
       {openIsPairModal && (
-        <a
-          onClick={() => setOpenIsPairModal(!openIsPairModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {openIsPairModal && (
         <IsPairScreen
           setOpenIsPairModal={setOpenIsPairModal}
           openIsPairModal={openIsPairModal}
           screen_select={screen_select}
-        />
-      )}
-
-      {openUnPairScreenModal && (
-        <a
-          onClick={() => setOpenUnPairScreenModal(!openUnPairScreenModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 

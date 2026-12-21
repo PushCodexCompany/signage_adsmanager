@@ -5,10 +5,10 @@ import { useNavigate } from "react-router-dom";
 import useCheckPermission from "../../libs/useCheckPermission";
 import Filter from "../../components/Filter";
 import User from "../../libs/admin";
-import jsPDF from "jspdf";
 import "jspdf-autotable";
 import Permission from "../../libs/permission";
 import Swal from "sweetalert2";
+import EmptyState from "../../components/EmptyState";
 
 const Screen = () => {
   useCheckPermission();
@@ -22,6 +22,7 @@ const Screen = () => {
   const [currentPagePdf, setCurrentPagePdf] = useState();
   const [page_permission, setPagePermission] = useState([]);
   const [total_page, setTotalPage] = useState([]);
+  const [log_loaded, setLogLoaded] = useState(false);
 
   useEffect(() => {
     getLogData();
@@ -32,6 +33,14 @@ const Screen = () => {
   }, []);
 
   const getLogData = async () => {
+    try {
+      await loadLogData();
+    } finally {
+      setLogLoaded(true);
+    }
+  };
+
+  const loadLogData = async () => {
     if (searchTerm === null) {
       const data = await User.getScreenlog(token, 1);
       setLogData(data.screenlog);
@@ -297,30 +306,31 @@ const Screen = () => {
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Log Management"} lv2={"screen"} />
 
-        <div className="grid grid-cols-10 mt-10">
-          <div className="col-span-6">
-            <div className="font-poppins font-semibold text-2xl ">
-              Screen (Only available up to last 15 days)
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="min-w-0">
+            <div className="font-poppins font-semibold text-xl sm:text-2xl">
+              Screen
+            </div>
+            <div className="font-poppins text-sm text-muted">
+              Only available up to last 15 days
             </div>
           </div>
-          <div className="col-span-4">
-            <div className="flex justify-end space-x-1">
-              <button
-                onClick={handleExportCurrent}
-                className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-              >
-                Export Current Page
-              </button>
-              <button
-                onClick={handleExportAllPage}
-                className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-[180px] h-[45px] rounded-md"
-              >
-                Export All Page
-              </button>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={handleExportCurrent}
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[180px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              Export Current Page
+            </button>
+            <button
+              onClick={handleExportAllPage}
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[180px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              Export All Page
+            </button>
           </div>
         </div>
         <Filter
@@ -333,7 +343,7 @@ const Screen = () => {
           setExportData={setExportData}
           setTotalPage={setTotalPage}
         />
-        <div className="mt-5">
+        <div className="mt-2">
           {log_data.length > 0 ? (
             <GridTable
               log_data={log_data}
@@ -344,11 +354,11 @@ const Screen = () => {
               filter_screen={filter_screen}
             />
           ) : (
-            <div className="flex items-center justify-center h-[550px] text-center ">
-              <div className="font-poppins text-5xl text-[#dedede]">
-                --- No data ---
-              </div>
-            </div>
+            <EmptyState
+              loading={!log_loaded}
+              title="No logs found"
+              className="min-h-[360px]"
+            />
           )}
         </div>
       </div>
