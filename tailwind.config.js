@@ -9,6 +9,33 @@ module.exports = {
       poppins: ["Poppins", "sans-serif"],
     },
     extend: {
+      // Design tokens (ใช้ในหน้าที่ redesign แล้ว; หน้าเก่ายังใช้ #hex ได้ตามเดิม)
+      colors: {
+        primary: { DEFAULT: "#6425FE", dark: "#3B1694" },
+        ink: { DEFAULT: "#2F3847", hover: "#232A36", soft: "#59606C" },
+        muted: "#8A8A8A",
+        line: "#E8E8E8",
+        surface: "#F2F2F2",
+      },
+      // Modal transitions
+      keyframes: {
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        "fade-out": { from: { opacity: "1" }, to: { opacity: "0" } },
+        "modal-in": {
+          from: { opacity: "0", transform: "translateY(16px) scale(0.97)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        "modal-out": {
+          from: { opacity: "1", transform: "translateY(0) scale(1)" },
+          to: { opacity: "0", transform: "translateY(8px) scale(0.98)" },
+        },
+      },
+      animation: {
+        "fade-in": "fade-in 200ms ease-out backwards",
+        "fade-out": "fade-out 160ms ease-in both",
+        "modal-in": "modal-in 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards",
+        "modal-out": "modal-out 160ms ease-in both",
+      },
       fontSize: {
         14: "14px",
       },

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { IoIosArrowDown, IoIosClose, IoIosArrowUp } from "react-icons/io";
+import { IoIosArrowDown, IoIosClose } from "react-icons/io";
 import User from "../libs/admin";
 import "../index.css";
 
@@ -206,93 +206,69 @@ const Filter = ({
     }
   };
 
+  const selectCls =
+    "block appearance-none w-full h-10 bg-white text-sm border border-gray-300 rounded-lg pl-3 pr-9 font-poppins text-ink shadow-sm cursor-pointer hover:border-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition";
+
+
   return (
     <>
       {/* Select Menu */}
-      <div
-        className={`flex flex-wrap ${
-          all_filter_data.length > 7
-            ? ` ${
-                width ? `w-[${width}px]` : "w-[1500px]"
-              } overflow-x-auto custom-scrollbar`
-            : ""
-        }`}
-      >
-        <div className="w-[50%] lg:w-full h-[70px]">
-          <div className="relative flex flex-col min-w-0  w-full mb-6 ">
-            <div className="rounded-lg h-[50px] flex items-center mt-3 shadow-sm">
-              <div className="flex flex-col lg:flex-row">
-                <div className="w-5/6 flex justify-between items-center ">
-                  {all_filter_data.length > 0 &&
-                    all_filter_data.map((items, index) => (
-                      <div
-                        key={index}
-                        className="relative w-[95px] lg:w-[200px] h-[40px] flex items-center justify-center font-bold text-sm lg:text-base ml-3 "
-                      >
-                        <select
-                          name={items.TagCategoryName}
-                          id={items.TagCategoryName}
-                          onChange={(e) => handleStatusChange(e)}
-                          className="block appearance-none w-full bg-[#f2f2f2] text-xs lg:text-sm border border-gray-300 rounded-lg shadow-sm p-1 pr-6 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 font-poppins"
-                        >
-                          <option value="" disabled selected hidden>
-                            {items.TagCategoryName}
-                          </option>
-                          {items.tags.map((items) => (
-                            <option value={`${items.TagID}!${items.TagName}`}>
-                              {items.TagName}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                          <IoIosArrowDown size={18} color="#6425FE" />
-                        </div>
-                      </div>
-                    ))}
-                </div>
+      <div className="flex flex-nowrap items-center gap-2 sm:gap-3 pt-3 pb-3 overflow-x-auto custom-scrollbar">
+        {all_filter_data.length > 0 &&
+          all_filter_data.map((items, index) => (
+            <div
+              key={items.TagCategoryName || index}
+              className="relative w-[160px] sm:w-[200px] shrink-0"
+            >
+              <select
+                name={items.TagCategoryName}
+                id={items.TagCategoryName}
+                aria-label={items.TagCategoryName}
+                value=""
+                onChange={(e) => handleStatusChange(e)}
+                className={selectCls}
+              >
+                <option value="" disabled hidden>
+                  {items.TagCategoryName}
+                </option>
+                {items.tags.map((tag) => (
+                  <option key={tag.TagID} value={`${tag.TagID}!${tag.TagName}`}>
+                    {tag.TagName}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                <IoIosArrowDown size={16} className="text-primary" />
               </div>
             </div>
-          </div>
-        </div>
+          ))}
       </div>
       {/* Select Menu */}
 
-      {/* Filter */}
-      <div className="flex flex-wrap w-[1500px] space-y-1">
-        {filter &&
-          filter.map((items, index) => (
-            <button key={index} onClick={() => removeFilter(items, index)}>
-              <div className="inline-flex items-center ml-3 px-3 py-1 border border-gray-300 rounded-full shadow-sm">
-                <IoIosClose
-                  size="20"
-                  className="text-[#6425FE] hover:text-[#3b1694] mr-2"
-                />
-                <div className="font-poppins text-sm">{items}</div>
-              </div>
+      {/* Filter chips */}
+      {filter && filter.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-4 pb-3">
+          {filter.map((items, index) => (
+            <button
+              key={index}
+              type="button"
+              onClick={() => removeFilter(items, index)}
+              className="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full bg-primary/10 text-primary-dark hover:bg-primary/20 font-poppins text-sm transition-colors"
+            >
+              {items}
+              <IoIosClose size={20} className="text-primary" />
             </button>
           ))}
-        {filter.length > 0 && (
-          <button onClick={() => clearFilter()}>
-            <div className="w-[100px] lg:w-[130px] h-[40px] ml-3 border bg-[#6425FE] hover:bg-[#3b1694] border-gray-2 rounded-full shadow-sm">
-              <div className="grid grid-cols-12">
-                <div className="col-span-1 mt-[6px]">
-                  <div className="flex justify-end items-center">
-                    <IoIosClose size="27" color="#6425FE" />
-                  </div>
-                </div>
-                <div className="col-span-11 mt-[8px]">
-                  <div className="flex justify-center items-center">
-                    <div className="font-poppins text-sm text-white">
-                      Clear All
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <button
+            type="button"
+            onClick={() => clearFilter()}
+            className="px-3 py-1 rounded-full bg-primary hover:bg-primary-dark text-white font-poppins text-sm transition-colors"
+          >
+            Clear All
           </button>
-        )}
-      </div>
-      {/* Filter */}
+        </div>
+      )}
+      {/* Filter chips */}
     </>
   );
 };

@@ -1,8 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
-import { FiSettings } from "react-icons/fi";
-import { TooltipComponent } from "@syncfusion/ej2-react-popups";
-import { Navbar, Footer, Sidebar, ThemeSettings } from "./components";
+import React, { useEffect, useRef } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { Sidebar } from "./components";
 import { Login, Brands, User_Account } from "./pages";
 import Routing from "./route/routing";
 import cookie from "react-cookies";
@@ -18,6 +22,7 @@ import User, {
 } from "./libs/admin";
 
 import { useStateContext } from "./contexts/ContextProvider";
+import { lockBodyScroll } from "./components/Modal";
 
 const RedirectToAdsManager = () => {
   const navigate = useNavigate();
@@ -27,6 +32,81 @@ const RedirectToAdsManager = () => {
   }, [navigate]);
 
   return null; // This component doesn't render anything
+};
+
+// breakpoint ที่ sidebar เปลี่ยนจาก drawer (มือถือ/แท็บเล็ต) เป็น docked (เดสก์ท็อป) = Tailwind `lg`
+const DESKTOP_MIN_WIDTH = 1024;
+
+// Layout shell หลังเข้าระบบ: Sidebar + พื้นที่เนื้อหา
+//  - >= lg : sidebar ติดซ้าย (กดปุ่มเมนูเพื่อซ่อน/แสดง) เนื้อหาเลื่อนหนี
+//  - <  lg : sidebar เป็น drawer ทับเนื้อหา มี backdrop กดเพื่อปิด
+const Shell = ({ has_sidebar }) => {
+  const { activeMenu, setActiveMenu, setScreenSize, screenSize } =
+    useStateContext();
+  const location = useLocation();
+  const was_desktop = useRef(window.innerWidth >= DESKTOP_MIN_WIDTH);
+
+  // ติดตามขนาดจอ: เปลี่ยนสถานะเมนูเฉพาะตอนข้าม breakpoint (ไม่ทับที่ผู้ใช้กดเปิด/ปิดเอง)
+  useEffect(() => {
+    const onResize = () => {
+      const width = window.innerWidth;
+      setScreenSize(width);
+      const is_desktop = width >= DESKTOP_MIN_WIDTH;
+      if (is_desktop !== was_desktop.current) {
+        was_desktop.current = is_desktop;
+        setActiveMenu(is_desktop);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    onResize();
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // drawer: เปลี่ยนหน้าแล้วปิดเอง
+  useEffect(() => {
+    if (window.innerWidth < DESKTOP_MIN_WIDTH) setActiveMenu(false);
+  }, [location.pathname]);
+
+  const is_drawer = screenSize < DESKTOP_MIN_WIDTH;
+
+  // drawer เปิดอยู่: ล็อกการเลื่อนของหน้าด้านหลัง
+  useEffect(() => {
+    if (!has_sidebar || !is_drawer || !activeMenu) return undefined;
+    return lockBodyScroll();
+  }, [has_sidebar, is_drawer, activeMenu]);
+
+  return (
+    <div className="relative min-h-screen min-h-[100dvh] bg-main-bg dark:bg-main-dark-bg">
+      {has_sidebar && (
+        <>
+          <div
+            className={`lg:hidden fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 ${
+              activeMenu ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+            onClick={() => setActiveMenu(false)}
+            aria-hidden="true"
+          />
+          <aside
+            className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-secondary-dark-bg shadow-xl lg:shadow-md transition-[transform,visibility] duration-300 ease-in-out ${
+              activeMenu ? "translate-x-0 visible" : "-translate-x-full invisible"
+            }`}
+          >
+            <Sidebar />
+          </aside>
+        </>
+      )}
+
+      <div
+        className={`min-w-0 min-h-screen transition-[margin] duration-300 ease-in-out ${
+          has_sidebar && activeMenu ? "lg:ml-72" : ""
+        }`}
+      >
+        <main className="app-main">
+          <Routing />
+        </main>
+      </div>
+    </div>
+  );
 };
 
 const App = () => {
@@ -86,34 +166,7 @@ const App = () => {
     <div className={currentMode === "Dark" ? "dark" : ""}>
       <BrowserRouter basename={`${process.env.REACT_APP_SUB_DIR}`}>
         {user ? (
-          <>
-            <div className="flex relative dark:bg-main-dark-bg">
-              {activeMenu ? (
-                <div
-                  className="w-72 fixed sidebar dark:bg-secondary-dark-bg bg-white transition-all duration-300 ease-in-out"
-                  style={{ zIndex: 10 }}
-                >
-                  {select_campaign ? <Sidebar /> : null}
-                </div>
-              ) : (
-                <div className="w-0 dark:bg-secondary-dark-bg transition-all duration-300 ease-in-out">
-                  {select_campaign ? <Sidebar /> : null}
-                </div>
-              )}
-
-              <div
-                className={
-                  activeMenu
-                    ? `dark:bg-main-dark-bg  bg-main-bg min-h-screen md: ${
-                        select_campaign ? "ml-72" : ""
-                      } w-full transition-all duration-300 ease-in-out`
-                    : "bg-main-bg dark:bg-main-dark-bg  w-full min-h-screen flex-2 transition-all duration-300 ease-in-out"
-                }
-              >
-                <Routing />
-              </div>
-            </div>
-          </>
+          <Shell has_sidebar={!!select_campaign} />
         ) : (
           <>
             <Routes>

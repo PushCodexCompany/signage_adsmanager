@@ -1,33 +1,28 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useStateContext } from "../contexts/ContextProvider";
-import User from "../libs/admin";
+import cookie from "react-cookies";
+import User, {
+  SIGNAGE_BRAND_COOKIE,
+  SIGNAGE_BRAND_CODE_COOKIE,
+} from "../libs/admin";
 
-import {
-  MdOutlineCloudQueue,
-  MdOutlineSettings,
-  MdInfoOutline,
-  MdOutlineLogout,
-  MdFolderOpen,
-  MdOutlineMarkunreadMailbox,
-  MdSettings,
-  MdOutlineEmojiEvents,
-} from "react-icons/md";
+import { MdOutlineSettings, MdOutlineLogout, MdFolderOpen, MdOutlineMarkunreadMailbox, MdSettings } from "react-icons/md";
 import { GrMultimedia } from "react-icons/gr";
 import Permission from "../libs/permission";
 
-import { SlScreenDesktop, SlChart } from "react-icons/sl";
+import { SlScreenDesktop } from "react-icons/sl";
 import { HiOutlineChartSquareBar, HiOutlineNewspaper } from "react-icons/hi";
 import {
   IoDocumentTextOutline,
   IoShieldOutline,
   IoPersonOutline,
 } from "react-icons/io5";
-import { RiFileEditLine, RiFileList2Line } from "react-icons/ri";
-import { AiOutlineIdcard, AiOutlineFileText } from "react-icons/ai";
-import { IoIosArrowDown, IoIosArrowForward } from "react-icons/io";
-import { BiShapeSquare, BiPurchaseTag } from "react-icons/bi";
+import { RiFileEditLine } from "react-icons/ri";
+import { AiOutlineIdcard } from "react-icons/ai";
+import { IoIosArrowDown, IoIosClose } from "react-icons/io";
+import { BiPurchaseTag } from "react-icons/bi";
 import { FaRegListAlt, FaRegCalendarCheck } from "react-icons/fa";
 import { TbReport } from "react-icons/tb";
 
@@ -197,90 +192,163 @@ export const links = [
   },
 ];
 
-const SidebarMain = () => {
-  const { currentColor, activeMenu, setActiveMenu, screenSize } =
-    useStateContext();
+// ---------- helpers ----------
+const isPathActive = (link, pathname) =>
+  !!link && (pathname === `/${link}` || pathname.startsWith(`/${link}/`));
 
-  const [openLevel1, setOpenLevel1] = useState(false);
-  const [openLevel2, setOpenLevel2] = useState(false);
-  const [logo_img, setLogoImg] = useState();
+// กลุ่ม (มี submenu) active เมื่อลูกตัวใดตัวหนึ่ง active, เมนูเดี่ยว active เมื่อ path ตรงกัน
+const isItemActive = (item, pathname) =>
+  Array.isArray(item.submenu)
+    ? item.submenu.some((child) => isItemActive(child, pathname))
+    : isPathActive(item.link, pathname);
 
-  const [active_lv1, setActiveLv1] = useState("");
-  const [active_lv2, setActiveLv2] = useState("");
-  const [active_lv3, setActiveLv3] = useState("");
-
-  const [menu, setMenu] = useState([]);
-
-  const sidebarRef = useRef(null);
-  const navigate = useNavigate();
-
-  // const toggleLevel1 = (index) => {
-  //   if (openLevel1 === index) {
-  //     setOpenLevel1(null);
-  //   } else {
-  //     setOpenLevel1(index);
-  //   }
-  // };
-
-  // const toggleLevel2 = (openLevel1, event) => {
-  //   setOpenLevel1(openLevel1); // Set openLevel1 to the passed value
-  //   setOpenLevel2(!openLevel2);
-  //   event.stopPropagation(); // Prevent the click event from propagating to the parent div
-  // };
-
-  const handleCloseSideBar = () => {
-    if (activeMenu !== undefined && screenSize <= 900) {
-      setActiveMenu(false);
+// รวม key ของกลุ่มที่มีหน้าปัจจุบันอยู่ข้างใน เพื่อเปิดไว้อัตโนมัติ
+const collectOpenKeys = (items, pathname, parentKey, acc) => {
+  items.forEach((item) => {
+    if (Array.isArray(item.submenu)) {
+      const key = `${parentKey}/${item.name.trim()}`;
+      if (isItemActive(item, pathname)) acc[key] = true;
+      collectOpenKeys(item.submenu, pathname, key, acc);
     }
-    // handleOutsideClick();
+  });
+  return acc;
+};
+
+const MenuItem = ({
+  item,
+  depth = 0,
+  pathname,
+  openMap,
+  toggle,
+  go,
+  parentKey,
+}) => {
+  const hasSub = Array.isArray(item.submenu);
+  if (hasSub && item.submenu.length === 0) return null; // ไม่มีสิทธิ์เห็นเมนูย่อยเลย
+
+  const key = `${parentKey}/${item.name.trim()}`;
+  const open = !!openMap[key];
+  const active = isItemActive(item, pathname);
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => (hasSub ? toggle(key) : item.link && go(item.link))}
+        aria-current={active && !hasSub ? "page" : undefined}
+        aria-expanded={hasSub ? open : undefined}
+        className={`w-full flex items-center gap-2 px-4 ${
+          depth === 0 ? "py-3" : "py-2"
+        } rounded-lg text-sm font-medium font-poppins text-left transition-colors ${
+          active
+            ? hasSub
+              ? "text-primary"
+              : "bg-primary/10 text-primary"
+            : "text-ink-soft hover:bg-light-gray hover:text-primary"
+        }`}
+      >
+        <span className="menu-icon shrink-0">{item.icon}</span>
+        <div className="flex-1 truncate">{item.name}</div>
+        {item.notification?.is_notification && (
+          <div className="bg-red-500 text-white rounded-full px-2 py-0.5 text-xs">
+            {item.notification.amount}
+          </div>
+        )}
+        {hasSub && (
+          <IoIosArrowDown
+            size={20}
+            className={`shrink-0 transition-transform duration-200 ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        )}
+      </button>
+      {hasSub && open && (
+        <ul className="mt-2 ml-8 space-y-1">
+          {item.submenu.map((child, i) => (
+            <MenuItem
+              key={i}
+              item={child}
+              depth={depth + 1}
+              pathname={pathname}
+              openMap={openMap}
+              toggle={toggle}
+              go={go}
+              parentKey={key}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+};
+
+const SidebarMain = () => {
+  const { setActiveMenu } = useStateContext();
+
+  const [logo_img, setLogoImg] = useState(default_logo);
+  const [menu, setMenu] = useState([]);
+  const [openMap, setOpenMap] = useState({});
+  const [can_switch_brand, setCanSwitchBrand] = useState(false);
+
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const closeOnSmallScreen = () => {
+    if (window.innerWidth < 1024) setActiveMenu(false);
   };
 
-  const [imgClass, setImgClass] = useState("");
-
-  useEffect(async () => {
-    const { token } = User.getCookieData();
-    const { brand_id } = User.getCampaign();
-    const data = await User.getBrand(token);
-    const brand = data.find((items) => items.BrandCode === brand_id);
-    setLogoImg(brand.BrandLogo || default_logo);
-    // if (brand_id === 1) {
-    //   setLogoImg(Central_Logo);
-    // } else {
-    //   setLogoImg(Robinson_Logo);
-    // }
-
-    const loadImgClass = async () => {
-      const cssValue = await generateImgHeight(logo_img);
-      setImgClass(cssValue); // Update the state with the CSS class
-    };
-
-    loadImgClass();
-  }, []); // Run this effect once on component mount
+  // กดโลโก้: กลับไปหน้าเลือก BU
+  // หน้า Brands จะเด้งกลับ dashboard ถ้ายังมี cookie BU ค้างอยู่ จึงต้องล้าง cookie BU ก่อน
+  // แล้วโหลดหน้าใหม่ (Shell อ่านค่า BU จาก cookie ตอน render)
+  // ผู้ใช้ที่ไม่มีสิทธิ์เข้าหน้า Brands จะกลับ dashboard แทน (กันหลุดจาก BU ที่เลือกอยู่)
+  const handleBackToBrand = () => {
+    if (!can_switch_brand) {
+      closeOnSmallScreen();
+      navigate("/dashboard");
+      return;
+    }
+    cookie.remove(SIGNAGE_BRAND_COOKIE, { path: "/" });
+    cookie.remove(SIGNAGE_BRAND_CODE_COOKIE, { path: "/" });
+    window.location.href = `${process.env.REACT_APP_SUB_DIR}/brand`;
+  };
 
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
-        setOpenLevel1(null);
-        setOpenLevel2(false);
+    const loadLogo = async () => {
+      try {
+        const { token } = User.getCookieData();
+        const { brand_id } = User.getCampaign();
+        const data = await User.getBrand(token);
+        const brand = Array.isArray(data)
+          ? data.find((items) => items.BrandCode === brand_id)
+          : null;
+        setLogoImg(brand?.BrandLogo || default_logo);
+      } catch (e) {
+        setLogoImg(default_logo);
       }
-    }
-
-    document.addEventListener("click", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("click", handleClickOutside);
     };
+    loadLogo();
   }, []);
 
   useEffect(() => {
     checkPermissionView();
   }, []);
 
+  // เปิดกลุ่มเมนูที่มีหน้าปัจจุบันอยู่ข้างในอัตโนมัติ (รวมตอน refresh / เข้าลิงก์ตรง)
+  useEffect(() => {
+    const keys = collectOpenKeys(menu.flatMap((c) => c.links), pathname, "", {});
+    setOpenMap((prev) => ({ ...prev, ...keys }));
+  }, [menu, pathname]);
+
+  const toggleSubmenu = (key) =>
+    setOpenMap((prev) => ({ ...prev, [key]: !prev[key] }));
+
   const checkPermissionView = () => {
     const { user } = User.getCookieData();
     const { permissions } = Permission.convertNewPermissionValuesToBoolean([
       user,
     ]);
+    setCanSwitchBrand(!!permissions.brandMgt?.view);
     const menu = [
       {
         title: "Main menu",
@@ -475,175 +543,54 @@ const SidebarMain = () => {
     setMenu(menu);
   };
 
-  const generateImgHeight = async (img_logo) => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.src = img_logo;
-
-      img.onload = function () {
-        const width = img.width; // Get the width of the image
-        const height = img.height; // Get the height of the image
-
-        let css_value;
-        if (height > 60) {
-          css_value = "w-1/6 ";
-        } else {
-          css_value = "w-2/6";
-        }
-
-        resolve(css_value); // Resolve the Promise with the css_value
-      };
-    });
-  };
-
-  // const activeLink =
-  //   "flex items-center gap-5 pl-4 pt-3 pb-2.5 rounded-lg  text-white  text-md m-2";
-  // const normalLink =
-  //   "flex items-center gap-5 pl-4 pt-3 pb-2.5 rounded-lg text-md text-gray-700 dark:text-gray-200 dark:hover:text-black hover:bg-light-gray m-2";
-
-  const [openSubmenus, setOpenSubmenus] = useState({});
-
-  const toggleSubmenu = (title) => {
-    setOpenSubmenus((prev) => ({
-      ...prev,
-      [title]: !prev[title],
-    }));
-  };
-
   return (
-    <>
-      {activeMenu && (
-        <>
-          <div className="w-full h-screen text-gray-600 flex flex-col overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
-            <div ref={sidebarRef} className="flex justify-center items-center">
-              <Link
-                to="/dashboard"
-                onClick={handleCloseSideBar}
-                className="items-center justify-center ml-3 mt-10 flex"
-              >
-                <img className={`w-2/4 h-2/4`} src={logo_img} />
-              </Link>
-            </div>
-            <div className="mt-10 p-2">
-              {menu.map((category, index) => (
-                <div key={index} className="mt-4">
-                  <h2 className="px-4 text-gray-400 uppercase  text-sm">
-                    {category.title}
-                  </h2>
-                  <ul className="mt-2">
-                    {category.links.map((link, i) => (
-                      <li key={i} className="group">
-                        <div
-                          className={`flex items-center px-4 py-3 text-sm font-medium hover:bg-light-gray hover:text-[#6427FE] rounded cursor-pointer ${
-                            active_lv1 === link.name ? "text-[#6427FE]" : ""
-                          }`}
-                          onClick={() => {
-                            if (link.submenu) {
-                              link.submenu && toggleSubmenu(link.name);
-                            } else {
-                              setActiveLv1(link.name);
-                              setActiveLv2("");
-                              setActiveLv3("");
-                              navigate(`/${link.link}`);
-                            }
-                          }}
-                        >
-                          {link.icon}
-                          <div className="ml-2 flex-1 font-poppins">
-                            {link.name}
-                          </div>
-                          {link.submenu && (
-                            <IoIosArrowDown
-                              size={20}
-                              className={`ml-auto transition-transform duration-200 ${
-                                openSubmenus[link.name] ? "rotate-180" : ""
-                              }`}
-                            />
-                          )}
-                          {link.notification?.is_notification && (
-                            <div className="ml-2 bg-red-500 text-white rounded-full px-2 py-1 text-xs font-poppins">
-                              {link.notification.amount}
-                            </div>
-                          )}
-                        </div>
-                        {link.submenu && openSubmenus[link.name] && (
-                          <ul className="ml-8 mt-2 space-y-1">
-                            {link.submenu.map((sublink, j) => (
-                              <li key={j}>
-                                <div
-                                  className={`flex items-center px-4 py-2 text-sm font-medium hover:bg-light-gray rounded cursor-pointer  hover:text-[#6427FE] ${
-                                    active_lv2 === sublink.name
-                                      ? "text-[#6427FE]"
-                                      : ""
-                                  } `}
-                                  onClick={() => {
-                                    if (sublink.link) {
-                                      setActiveLv1(link.name);
-                                      setActiveLv2(sublink.name);
-                                      setActiveLv3("");
-                                      navigate(`/${sublink.link}`);
-                                    } else {
-                                      sublink.submenu &&
-                                        toggleSubmenu(sublink.name);
-                                    }
-                                  }}
-                                >
-                                  {sublink.icon}
-                                  <div className="ml-2 flex-1 font-poppins">
-                                    {sublink.name}
-                                  </div>
-                                  {sublink.submenu && (
-                                    <IoIosArrowDown
-                                      size={20}
-                                      className={`ml-auto transition-transform duration-200 ${
-                                        openSubmenus[sublink.name]
-                                          ? "rotate-180"
-                                          : ""
-                                      }`}
-                                    />
-                                  )}
-                                </div>
-                                {sublink.submenu &&
-                                  openSubmenus[sublink.name] && (
-                                    <ul className="ml-8 mt-2 space-y-1">
-                                      {sublink.submenu.map((subSubLink, k) => (
-                                        <li key={k}>
-                                          <div
-                                            onClick={() => {
-                                              setActiveLv1(link.name);
-                                              setActiveLv2(sublink.name);
-                                              setActiveLv3(subSubLink.name);
-                                              navigate(`/${subSubLink.link}`);
-                                            }}
-                                            className={`flex items-center px-4 py-2 text-sm font-medium hover:bg-light-gray rounded transition duration-200 cursor-pointer  hover:text-[#6427FE] ${
-                                              active_lv3 === subSubLink.name
-                                                ? "text-[#6427FE]"
-                                                : ""
-                                            }`}
-                                          >
-                                            {subSubLink.icon}
-                                            <div className="ml-2 font-poppins">
-                                              {subSubLink.name}
-                                            </div>
-                                          </div>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  )}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+    <nav className="h-full flex flex-col" aria-label="Main navigation">
+      <div className="shrink-0 flex items-center px-4 pt-8 pb-4 border-b border-line">
+        <button
+          type="button"
+          onClick={handleBackToBrand}
+          title={can_switch_brand ? "Back to BU selection" : "Dashboard"}
+          className="flex-1 min-w-0 flex items-center justify-center"
+        >
+          <img
+            src={logo_img}
+            alt="Logo"
+            className="w-1/2 max-h-28 h-auto object-contain"
+          />
+        </button>
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setActiveMenu(false)}
+          className="lg:hidden ml-2 p-1.5 rounded-full text-primary hover:bg-light-gray"
+        >
+          <IoIosClose size={28} />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-2 mt-2">
+        {menu.map((category, index) => (
+          <div key={index} className="mb-5">
+            <h2 className="px-4 mb-2 text-sm uppercase text-gray-400 font-poppins">
+              {category.title}
+            </h2>
+            <ul className="space-y-1">
+              {category.links.map((link, i) => (
+                <MenuItem
+                  key={i}
+                  item={link}
+                  pathname={pathname}
+                  openMap={openMap}
+                  toggle={toggleSubmenu}
+                  go={(to) => navigate(`/${to}`)}
+                  parentKey=""
+                />
               ))}
-            </div>
+            </ul>
           </div>
-        </>
-      )}
-    </>
+        ))}
+      </div>
+    </nav>
   );
 };
 

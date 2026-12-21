@@ -1,13 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import cookie from "react-cookies";
 import { MdOutlineCancel } from "react-icons/md";
 import { FaUsersBetweenLines } from "react-icons/fa6";
 import { PiUserCircleFill } from "react-icons/pi";
-import { Button } from ".";
-import { userProfileData } from "../data/dummy";
-import { useStateContext } from "../contexts/ContextProvider";
-import avatar from "../assets/img/avatar.png";
 import Encryption from "../libs/encryption";
 import Swal from "sweetalert2";
 import User, {
@@ -18,9 +14,8 @@ import User, {
   SIGNAGE_MERCHANDISE_COOKIE,
   SIGNAGE_PERMISSION_COOKIE_TOKEN,
 } from "../libs/admin";
-import { BiBookContent } from "react-icons/bi";
 import User_Management from "../components/User_management";
-import { IoIosClose, IoMdEye, IoMdEyeOff } from "react-icons/io";
+import Modal, { Field, PasswordInput, UserBadge } from "./Modal";
 
 const UserProfile = ({ user, after_login, showModal, setShowModal }) => {
   const navigate = useNavigate();
@@ -144,6 +139,14 @@ const UserProfile = ({ user, after_login, showModal, setShowModal }) => {
     }
   };
 
+  const closeChangePassword = () => {
+    setChgOldPassword("");
+    setChgPassword("");
+    setChgConfirmPassword("");
+    setModalChangePassword(false);
+    setFactChgPassword(!fact_chgPassword);
+  };
+
   const handleChangePassword = (e) => {
     e.preventDefault();
     setFactChgPassword(false);
@@ -213,7 +216,7 @@ const UserProfile = ({ user, after_login, showModal, setShowModal }) => {
     <>
       {showModal && (
         <div
-          className="nav-item absolute right-1 top-16 bg-white border border-gray-500 p-8 rounded-lg w-96"
+          className="nav-item absolute right-1 top-16 bg-white border border-gray-500 p-5 sm:p-8 rounded-lg w-[calc(100vw-0.5rem)] sm:w-96 max-h-[85vh] overflow-y-auto"
           style={{ zIndex: 10, borderRight: "1px solid #dedede" }}
           ref={ref}
         >
@@ -342,13 +345,6 @@ const UserProfile = ({ user, after_login, showModal, setShowModal }) => {
       )}
 
       {showUserMng && (
-        <a
-          onClick={() => setShowUserMng(!showUserMng)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {showUserMng && (
         <User_Management
           setShowUserMng={setShowUserMng}
           showUserMng={showUserMng}
@@ -358,203 +354,73 @@ const UserProfile = ({ user, after_login, showModal, setShowModal }) => {
       )}
 
       {modal_change_password && (
-        <>
-          <a
-            onClick={() => setModalChangePassword(!modal_change_password)}
-            className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-30 backdrop-blur"
-          />
-        </>
-      )}
+        <Modal
+          level={2}
+          title="Change Password"
+          subtitle="Edit User Password"
+          onClose={closeChangePassword}
+          footer={
+            <button
+              type="submit"
+              form="change-password-form"
+              className="w-full sm:w-[315px] h-[48px] bg-primary hover:bg-primary-dark text-white font-bold font-poppins rounded-lg transition-colors"
+            >
+              Change Password
+            </button>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 max-w-4xl mx-auto py-2">
+            <UserBadge
+              username={chg_username}
+              name={`${user?.user?.firstname || ""} ${
+                user?.user?.lastname || ""
+              }`.trim()}
+              role={user?.user?.role}
+            />
 
-      {modal_change_password && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-50 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className={`absolute -top-4 -right-4 m-4 z-40`}>
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button
-                  onClick={() => {
-                    setChgOldPassword("");
-                    setChgPassword("");
-                    setChgConfirmPassword("");
-                    setModalChangePassword(!modal_change_password);
-                    setFactChgPassword(!fact_chgPassword);
-                  }}
-                >
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">
-                Change Password
-              </div>
-            </div>
-            <div className="flex justify-center items-center mt-2">
-              <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-                Edit User Password
-              </div>
-            </div>
-            <div className="h-[550px] overflow-y-auto">
-              <div className="mt-10 mx-40">
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Username :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <text
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                    >
-                      {chg_username}
-                    </text>
-                    {/* <input
-                      className={` lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      type="text"
-                      placeholder="Your Username"
-                      defaultValue={chg_username}
-                      value={chg_username}
-                      required
-                      disabled
-                    /> */}
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Current Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        setChgOldPassword(e.target.value);
-                      }}
-                      type={chg_oldpasswordVisible ? "text" : "password"}
-                      placeholder="Your Old Password"
-                      value={chg_oldPassword}
-                      required
-                      // autoComplete="oldPassword"
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setChgOldPasswordVisible(!chg_oldpasswordVisible)
-                      }
-                    >
-                      {chg_oldpasswordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      New Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        setChgPassword(e.target.value);
-                      }}
-                      type={chg_passwordVisible ? "text" : "password"}
-                      placeholder="Your New Password"
-                      value={chg_password}
-                      required
-                      // autoComplete="newPassword"
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setChgPasswordVisible(!chg_passwordVisible)
-                      }
-                    >
-                      {chg_passwordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Confirm New Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        setChgConfirmPassword(e.target.value);
-                      }}
-                      type={chg_confirmPasswordVisible ? "text" : "password"}
-                      placeholder="Confirm your Password"
-                      value={chg_confirmPassword}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setChgConfirmPasswordVisible(
-                          !chg_confirmPasswordVisible
-                        )
-                      }
-                    >
-                      {chg_confirmPasswordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="text-center mt-5">
-              <button
-                type="submit"
-                onClick={(e) => changePassword(e)}
-                className={`w-[315px] h-[48px] bg-[#6425FE] hover:bg-[#6325fe86] text-white font-bold font-poppins rounded-lg`}
-              >
-                Change Password
-              </button>
-            </div>
+            <form
+              id="change-password-form"
+              noValidate
+              onSubmit={(e) => changePassword(e)}
+              className="md:col-span-3 space-y-4"
+            >
+              <Field label="Current Password">
+                <PasswordInput
+                  placeholder="Your Old Password"
+                  value={chg_oldPassword}
+                  onChange={setChgOldPassword}
+                  visible={chg_oldpasswordVisible}
+                  onToggle={() =>
+                    setChgOldPasswordVisible(!chg_oldpasswordVisible)
+                  }
+                  autoComplete="current-password"
+                />
+              </Field>
+              <Field label="New Password">
+                <PasswordInput
+                  placeholder="Your New Password"
+                  value={chg_password}
+                  onChange={setChgPassword}
+                  visible={chg_passwordVisible}
+                  onToggle={() => setChgPasswordVisible(!chg_passwordVisible)}
+                  autoComplete="new-password"
+                />
+              </Field>
+              <Field label="Confirm New Password">
+                <PasswordInput
+                  placeholder="Confirm your Password"
+                  value={chg_confirmPassword}
+                  onChange={setChgConfirmPassword}
+                  visible={chg_confirmPasswordVisible}
+                  onToggle={() =>
+                    setChgConfirmPasswordVisible(!chg_confirmPasswordVisible)
+                  }
+                  autoComplete="new-password"
+                />
+              </Field>
+            </form>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );

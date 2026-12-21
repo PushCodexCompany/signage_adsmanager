@@ -1,11 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { AiOutlineMenu, AiOutlineSearch } from "react-icons/ai";
-import { RiNotification3Line } from "react-icons/ri";
 import { MdKeyboardArrowDown } from "react-icons/md";
 import { PiUserCircleFill } from "react-icons/pi";
 import { TooltipComponent } from "@syncfusion/ej2-react-popups";
 
-import avatar from "../assets/img/avatar.png";
 import { UserProfile } from ".";
 import { useStateContext } from "../contexts/ContextProvider";
 import User from "../libs/admin";
@@ -46,23 +44,7 @@ const Navbar_Screen_Report = ({ setSearchTermScreen, searchTermScreen }) => {
 
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    const handleResize = () => setScreenSize(window.innerWidth);
-
-    window.addEventListener("resize", handleResize);
-
-    handleResize();
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
-    if (screenSize <= 1025) {
-      setActiveMenu(false);
-    } else {
-      setActiveMenu(true);
-    }
-  }, [screenSize]);
+  // การปรับ screenSize / activeMenu ตามขนาดจอย้ายไปที่ Layout shell (App.js) แล้ว
 
   const handleActiveMenu = () => setActiveMenu(!activeMenu);
 

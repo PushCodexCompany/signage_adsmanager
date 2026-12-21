@@ -10,11 +10,16 @@ const initialState = {
 };
 
 export const ContextProvider = ({ children }) => {
-  const [screenSize, setScreenSize] = useState(undefined);
+  const [screenSize, setScreenSize] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : undefined,
+  );
   const [currentColor, setCurrentColor] = useState('#03C9D7');
   const [currentMode, setCurrentMode] = useState('Light');
   const [themeSettings, setThemeSettings] = useState(false);
-  const [activeMenu, setActiveMenu] = useState(true);
+  // เดสก์ท็อป (>= lg) เปิดเมนูไว้, แท็บเล็ต/มือถือปิดไว้ (เป็น drawer)
+  const [activeMenu, setActiveMenu] = useState(
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
   const [isClicked, setIsClicked] = useState(initialState);
 
   const setMode = (e) => {
