@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { IoIosClose, IoIosSearch } from "react-icons/io";
+import Modal from "./Modal";
+import EmptyState from "./EmptyState";
 import Navbar from "../components/Navbar_modal";
 import Filter from "../components/Filter_Add_Screen";
 import { format } from "date-fns";
-import { TooltipComponent } from "@syncfusion/ej2-react-popups";
 import User from "../libs/admin";
 import firebase_func from "../libs/firebase_func";
 import { GridTable } from "../libs/add_screen_booking_grids";
 import Permission from "../libs/permission";
 
-const Add_Screen_Booking = ({
+const Add_Screen_Event_Booking = ({
   showAddScreen,
   setShowAddScreen,
   booking_date,
@@ -209,106 +209,83 @@ const Add_Screen_Booking = ({
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-      {/* Main centered content container */}
-      <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-        <div className="sticky top-0 right-0 z-30 flex justify-end">
-          <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-            <button onClick={() => handleCloseAddScreen()}>
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
-          </div>
+    <Modal
+      title="Select Screen to Event Booking"
+      onClose={handleCloseAddScreen}
+      footer={
+        <button
+          onClick={() => handleAddScreen()}
+          className="w-full sm:w-[260px] h-12 bg-primary hover:bg-primary-dark text-white text-lg rounded-lg font-bold font-poppins transition-colors"
+        >
+          Select Screen
+        </button>
+      }
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="font-poppins text-sm lg:text-xl text-[#2F3847]">
+          {booking_date.length > 0 &&
+            `You Booking Period : ${format(
+              booking_date[0],
+              "EEE dd MMM yyyy"
+            )} - ${format(
+              booking_date[booking_date.length - 1],
+              "EEE dd MMM yyyy"
+            )}`}
         </div>
-
-        <div className="flex justify-center items-center mt-5">
-          <div className="font-poppins text-5xl text-[#2F3847] font-bold">
-            Select Screen to Event Booking
-          </div>
-        </div>
-        <div className="mt-1">
-          <div className="grid grid-cols-4">
-            <div className="flex justify-end items-center col-span-3">
-              <div className="font-poppins text-xs lg:text-xl text-[#2F3847] mr-28">
-                {`You Booking Period : ${format(
-                  booking_date[0],
-                  "EEE dd MMM yyyy"
-                )} - ${format(
-                  booking_date[booking_date.length - 1],
-                  "EEE dd MMM yyyy"
-                )}`}
-              </div>
-            </div>
-            <div className="flex justify-end items-center col-span-1 ">
-              {page_permission?.create ? (
-                <button
-                  onClick={() =>
-                    setOpenAddNewScreenModal(!openAddNewScreenModal)
-                  }
-                  className="bg-[#6425FE] hover:bg-[#3b1694] w-[200px] h-[45px] rounded-lg text-white font-poppins mr-10"
-                >
-                  Create New Screen
-                </button>
-              ) : (
-                <></>
-              )}
-            </div>
-          </div>
-        </div>
-        <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-        <Filter
-          page_name={"digiScrnMgt"}
-          filter_screen={filter_screen}
-          setFilterScreen={setFilterScreen}
-          bookingId={bookingId}
-          booking_slot={booking_slot}
-          setScreens={setScreens}
-          setAllPages={setAllPages}
-          searchTerm={searchTerm}
-          getScreenData={getScreenData}
-        />
-
-        <div className="mt-5 p-6">
-          <div className="font-poppins">
-            *Search result displays only screens available in your booking
-          </div>
-        </div>
-
-        <div className="p-4">
-          {screen.length > 0 ? (
-            <GridTable
-              screens_data={screen}
-              all_pages={all_pages}
-              checkboxes={checkboxes}
-              toggleCheckboxAddScreen={toggleCheckboxAddScreen}
-              CityData={CityData}
-              handleClickViewDetail={handleClickViewDetail}
-              selectAll={selectAll}
-              toggleAllCheckboxes={toggleAllCheckboxes}
-              searchTerm={searchTerm}
-              bookingId={bookingId}
-              booking_slot={booking_slot}
-              filter_screen={filter_screen}
-            />
-          ) : (
-            <div className="flex items-center justify-center h-[550px] text-center ">
-              <div className="font-poppins text-5xl text-[#dedede]">
-                --- No data ---
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-1 mb-3 flex items-center justify-center">
+        {page_permission?.create && (
           <button
-            onClick={() => handleAddScreen()}
-            className="w-[20%] bg-[#6425FE] hover:bg-[#3b1694] text-white text-xl py-2 rounded-lg font-bold font-poppins "
+            onClick={() => setOpenAddNewScreenModal(!openAddNewScreenModal)}
+            className="bg-primary hover:bg-primary-dark sm:w-[200px] h-11 px-5 rounded-lg text-white font-poppins transition-colors whitespace-nowrap"
           >
-            Select Screen
+            Create New Screen
           </button>
-        </div>
+        )}
       </div>
-    </div>
+
+      {/* Search Box */}
+      <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
+      <Filter
+        page_name={"digiScrnMgt"}
+        filter_screen={filter_screen}
+        setFilterScreen={setFilterScreen}
+        bookingId={bookingId}
+        booking_slot={booking_slot}
+        setScreens={setScreens}
+        setAllPages={setAllPages}
+        searchTerm={searchTerm}
+        getScreenData={getScreenData}
+      />
+
+      <div className="mt-3 font-poppins text-sm text-muted">
+        *Search result displays only screens available in your booking
+      </div>
+
+      <div className="mt-3">
+        {screen.length > 0 ? (
+          <GridTable
+            screens_data={screen}
+            all_pages={all_pages}
+            checkboxes={checkboxes}
+            toggleCheckboxAddScreen={toggleCheckboxAddScreen}
+            CityData={CityData}
+            handleClickViewDetail={handleClickViewDetail}
+            selectAll={selectAll}
+            toggleAllCheckboxes={toggleAllCheckboxes}
+            searchTerm={searchTerm}
+            bookingId={bookingId}
+            booking_slot={booking_slot}
+            filter_screen={filter_screen}
+          />
+        ) : (
+          <EmptyState
+            title="No screens found"
+            description="No screens match your search or filter."
+            className="min-h-[300px]"
+          />
+        )}
+      </div>
+    </Modal>
   );
 };
 
-export default Add_Screen_Booking;
+export default Add_Screen_Event_Booking;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { IoIosClose } from "react-icons/io";
+import Modal from "./Modal";
+import EmptyState from "./EmptyState";
 import User from "../libs/admin";
 import { FiImage, FiVideo } from "react-icons/fi";
 import { RiPlayCircleLine } from "react-icons/ri";
@@ -57,95 +58,60 @@ const View_Allocation = ({
   return (
     <>
       {!main_modal && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className="sticky top-0 right-0 z-30 flex justify-end">
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button onClick={() => handleCloseViewAllocation()}>
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content  */}
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">
-                Playlist : {playlist_name ? playlist_name : "No Playlist ..."}
-              </div>
-            </div>
-            <div className="mt-10">
-              <div className="flex flex-col justify-start items-center space-y-1 h-[550px] overflow-y-auto">
-                {playlist_content.length > 0 &&
-                  playlist_content.map((items, index) => (
-                    <div key={index} className="col-span-11">
-                      <div className="flex items-center mr-1">
-                        <div className="flex-1">
-                          <div
-                            className={`grid grid-cols-11 h-[80px] border border-gray-300 w-[265px] lg:w-[320px] shadow-sm rounded-lg`}
-                            style={{ height: `80px` }}
-                          >
-                            <div className="col-span-2 flex justify-center items-center">
-                              {items.ContentTypeName === "Video" ? (
-                                <FiVideo size={30} className="text-[#6425FE]" />
-                              ) : (
-                                <FiImage size={30} className="text-[#6425FE]" />
-                              )}
-                            </div>
-                            <div className="col-span-7 flex justify-start items-center">
-                              <div>
-                                <div className="flex justify-start items-center">
-                                  <div className="font-poppins text-[15px]">
-                                    {items.ContentName?.length > 30 ? (
-                                      <span>
-                                        {items.ContentName?.slice(0, 27) +
-                                          "..."}
-                                      </span>
-                                    ) : (
-                                      <div className="font-poppins font-bold">
-                                        {items.ContentName
-                                          ? items.ContentName
-                                          : "....."}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="flex justify-start items-center ">
-                                  <div className="font-poppins text-[#8A8A8A] text-[12px]">
-                                    File Size :{" "}
-                                    {items.ContentProperties
-                                      ? parseFloat(
-                                          JSON.parse(items.ContentProperties)
-                                            .size
-                                        ).toFixed(2)
-                                      : "....."}{" "}
-                                    MB
-                                  </div>
-                                </div>
-                                <div className="flex justify-start items-center ">
-                                  <div className="font-poppins text-[#8A8A8A] text-[12px]">
-                                    Duration : {items.duration} sec
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-span-2 flex justify-center items-center">
-                              <RiPlayCircleLine
-                                onClick={() => onClickPlay(items)}
-                                size={26}
-                                className="text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+        <Modal
+          title={`Playlist : ${
+            playlist_name ? playlist_name : "No Playlist ..."
+          }`}
+          onClose={handleCloseViewAllocation}
+        >
+          {playlist_content.length > 0 ? (
+            <div className="flex flex-wrap justify-center gap-3">
+              {playlist_content.map((items, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-3 h-[80px] px-3 border border-gray-300 shadow-sm rounded-lg w-full md:w-[calc(50%-0.375rem)] xl:w-[calc(33.333%-0.5rem)]"
+                >
+                  <div className="shrink-0">
+                    {items.ContentTypeName === "Video" ? (
+                      <FiVideo size={30} className="text-[#6425FE]" />
+                    ) : (
+                      <FiImage size={30} className="text-[#6425FE]" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className="font-poppins font-bold text-[15px] truncate"
+                      title={items.ContentName}
+                    >
+                      {items.ContentName ? items.ContentName : "....."}
                     </div>
-                  ))}
-              </div>
+                    <div className="font-poppins text-[#8A8A8A] text-[12px]">
+                      File Size :{" "}
+                      {items.ContentProperties
+                        ? parseFloat(
+                            JSON.parse(items.ContentProperties).size
+                          ).toFixed(2)
+                        : "....."}{" "}
+                      MB
+                    </div>
+                    {items.duration ? (
+                      <div className="font-poppins text-[#8A8A8A] text-[12px]">
+                        Duration : {items.duration} sec
+                      </div>
+                    ) : null}
+                  </div>
+                  <RiPlayCircleLine
+                    onClick={() => onClickPlay(items)}
+                    size={26}
+                    className="shrink-0 text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
+                  />
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
+          ) : (
+            <EmptyState title="No content in this playlist" className="min-h-[300px]" />
+          )}
+        </Modal>
       )}
 
       {modalPlayerOpen && (

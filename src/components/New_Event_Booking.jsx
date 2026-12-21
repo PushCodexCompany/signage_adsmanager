@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { IoIosClose } from "react-icons/io";
-import empty_img from "../assets/img/empty_img.png";
-import { FaPlus } from "react-icons/fa";
-import { MdOutlineModeEditOutline } from "react-icons/md";
+import ReactDOM from "react-dom";
+import Modal, { Field, Section, inputCls } from "./Modal";
 import User from "../libs/admin";
 import { useNavigate } from "react-router-dom";
 import Empty_Img from "../assets/img/empty_img.png";
@@ -11,32 +9,15 @@ import Swal from "sweetalert2";
 
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import plus_brand from "../assets/img/plus_brand.png";
 
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Filter from "../components/Filter";
-import {
-  add,
-  eachDayOfInterval,
-  endOfMonth,
-  format,
-  getDay,
-  isSameMonth,
-  parse,
-  startOfToday,
-  differenceInMonths,
-  startOfWeek,
-  endOfWeek,
-  isSameDay,
-  isBefore,
-  isToday,
-  parseISO,
-} from "date-fns";
+import { add, eachDayOfInterval, endOfMonth, format, getDay, isSameMonth, parse, startOfToday, differenceInMonths, startOfWeek, endOfWeek, isSameDay, isBefore, isToday } from "date-fns";
 import New_Booking_Steps_Modal from "./New_Booking_Steps_Modal";
 
 import useWindowDimensions from "../libs/dimension";
 
-const New_Booking = ({ setShowModalAddNewBooking }) => {
+const New_Event_Booking = ({ setShowModalAddNewBooking }) => {
   const navigate = useNavigate();
   const [step, setStep] = useState("1");
   const [merchandise, setMerchandise] = useState([]);
@@ -77,6 +58,7 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
   const [config, setConfig] = useState();
 
   const { height, width } = useWindowDimensions();
+
 
   // calendar
   const today = startOfToday();
@@ -533,14 +515,6 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
     };
 
     try {
-      const obj = {
-        BookingID: 123123123123,
-        AdvertiserLogo: select_merchandise.AdvertiserLogo,
-        AdvertiserName: select_merchandise.AdvertiserName,
-        BookingName: booking_name,
-        SlotPerDay: booking_slot,
-        booking_date,
-      };
       const data_booking = await User.createBooking(obj_save_booking, token, 2);
       if (data_booking.code === 200) {
         Swal.fire({
@@ -560,6 +534,7 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
               SlotPerDay: booking_slot,
               booking_date,
             };
+
             const replacedString = obj.BookingName.replace(/\//g, "_");
             navigate(`/event_booking/${replacedString}`, {
               state: { data: obj, isEdited: false },
@@ -597,181 +572,204 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
     },
   ];
 
+  const logoSrc = (m) =>
+    m?.AdvertiserLogo
+      ? m.AdvertiserLogo
+      : `https://ui-avatars.com/api/?name=${m?.AdvertiserName}&background=000000&color=fff`;
+
+  const portalToBody = ({ children }) =>
+    ReactDOM.createPortal(children, document.body);
+
+  const dateInputCls =
+    "font-poppins text-[#6425FE] placeholder:text-[#6425FE] text-lg h-11 w-[150px] sm:w-[170px] text-center border-2 border-line rounded-lg outline-none focus:border-primary";
+
+  const customerCard = (
+    <div className="flex flex-col items-center">
+      <img
+        className="block w-[160px] h-[160px] sm:w-[250px] sm:h-[250px] object-cover border border-gray-300 rounded-lg shadow-sm"
+        src={logoSrc(select_merchandise)}
+        alt={select_merchandise.AdvertiserName}
+      />
+      <div className="mt-3 font-poppins text-xl font-bold text-[#2F3847] text-center break-words">
+        {select_merchandise.AdvertiserName}
+      </div>
+      <div className="font-poppins text-sm text-[#6F6F6F]">
+        {select_merchandise.AccountCode}
+      </div>
+    </div>
+  );
+
+  const periodLines = (className) =>
+    selected_dates.length > 0 ? (
+      <div className={className}>
+        {formatDatesNL(selected_dates)
+          .split("\n")
+          .map((line, index) => (
+            <React.Fragment key={index}>
+              {line}
+              <br />
+            </React.Fragment>
+          ))}
+      </div>
+    ) : null;
+
   const renderStepContent = (stepID) => {
     switch (`${stepID}`) {
       case "1":
         return (
           <>
-            <div className="m-1 md:m-5 mt-24 p-2 md:p-5 rounded-3xl h-full">
-              <div className="text-[6vw] md:text-[50px] font-[700] text-center font-poppins">
-                Event Booking For
-              </div>
+            <div className="text-2xl sm:text-4xl font-bold text-center font-poppins text-[#2F3847]">
+              Event Booking For
+            </div>
 
-              <div className="w-full">
-                <Filter
-                  setFilterScreen={setFilterScreen}
-                  filter_screen={filter_screen}
-                  width={"800"}
-                />
-              </div>
+            <div className="w-full">
+              <Filter
+                setFilterScreen={setFilterScreen}
+                filter_screen={filter_screen}
+                width={"800"}
+              />
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mt-3">
-                <div className="col-span-4 flex items-center">
-                  <div className="font-poppins font-semibold text-lg md:text-2xl">
-                    Customers
-                  </div>
-                </div>
-                <div className="col-span-1 flex justify-end">
-                  <button
-                    onClick={() => setShowCreateMerchandise(true)}
-                    className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-xs md:text-sm font-poppins w-full md:w-[300px] h-[40px] md:h-[50px] rounded-md"
-                    aria-label="Add New Customer"
-                  >
-                    New Customer +
-                  </button>
-                </div>
+            <div className="flex items-center justify-between gap-3 mt-3">
+              <div className="font-poppins font-semibold text-lg md:text-2xl">
+                Customers
               </div>
-
-              <div
-                className={`w-full ${
-                  height <= 911
-                    ? "lg:h-[330px]"
-                    : height <= 1012
-                    ? "h-[400px]"
-                    : height <= 1138
-                    ? "h-[470px]"
-                    : height <= 1214
-                    ? "h-[560px]"
-                    : height <= 1366
-                    ? "h-[670px]"
-                    : "h-[1000px]"
-                } overflow-x-auto mt-2`}
+              <button
+                onClick={() => setShowCreateMerchandise(true)}
+                className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[220px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                aria-label="Add New Customer"
               >
-                <table className="min-w-full border border-gray-300">
-                  <thead>
-                    <tr>
-                      <th className="px-6 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
-                        ID
-                      </th>
-                      <th className="px-6 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
-                        Customer Name
-                      </th>
-                      <th className="px-6 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
-                        Customer
-                      </th>
-                      <th className="px-6 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
-                        Contact Name
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {merchandise.map((row) => (
+                New Customer +
+              </button>
+            </div>
+
+            <div className="w-full overflow-x-auto mt-3 rounded-xl border border-line">
+              <table className="min-w-[640px] w-full table-fixed">
+                <colgroup>
+                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "40%" }} />
+                  <col style={{ width: "20%" }} />
+                  <col style={{ width: "30%" }} />
+                </colgroup>
+                <thead className="bg-surface">
+                  <tr>
+                    {["ID", "Customer Name", "Customer", "Contact Name"].map(
+                      (t, i) => (
+                        <th
+                          key={t}
+                          className={`px-4 py-4 border-b border-gray-300 leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider ${
+                            i === 1 ? "text-left" : "text-center"
+                          }`}
+                        >
+                          {t}
+                        </th>
+                      )
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {merchandise.map((row) => {
+                    const isSelected =
+                      select_merchandise?.AdvertiserID === row?.AdvertiserID;
+                    return (
                       <tr
                         key={row.AdvertiserID}
-                        className={`cursor-pointer hover:bg-purple-300 transition ${
-                          select_merchandise?.AdvertiserID === row?.AdvertiserID
-                            ? "border-[3px] border-[#6425FE]"
-                            : "border-gray-200"
+                        className={`h-[76px] cursor-pointer transition-colors ${
+                          isSelected
+                            ? "bg-primary/15"
+                            : "hover:bg-primary/5"
                         }`}
-                        aria-selected={
-                          select_merchandise?.AdvertiserID === row?.AdvertiserID
-                        }
+                        aria-selected={isSelected}
                         onClick={() => setSelectMerchandise(row)}
                       >
-                        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
+                        <td
+                          className={`px-4 py-3 border-b border-gray-200 ${
+                            isSelected ? "border-l-4 border-l-primary" : ""
+                          }`}
+                        >
                           <div className="font-poppins text-md flex justify-center">
                             {row.AdvertiserID}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-                          <div className="font-poppins text-xl text-[#6425FE]">
+                        <td className="px-4 py-3 border-b border-gray-200">
+                          <div
+                            className="font-poppins text-lg text-[#6425FE] truncate"
+                            title={row.AdvertiserName}
+                          >
                             {row.AdvertiserName}
                           </div>
-                          <div className="font-poppins text-sm text-gray-500">
+                          <div className="font-poppins text-sm text-gray-500 truncate">
                             {row.AccountCode}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
+                        <td className="px-4 py-3 border-b border-gray-200">
                           <div className="flex items-center justify-center">
                             <img
                               loading="lazy"
-                              className="w-[60px] h-[60px] rounded-md object-contain border border-gray-300"
-                              src={
-                                row.AdvertiserLogo
-                                  ? row.AdvertiserLogo
-                                  : `https://ui-avatars.com/api/?name=${row.AdvertiserName}&background=000000&color=fff`
-                              }
+                              className="w-[52px] h-[52px] rounded-md object-contain border border-gray-300"
+                              src={logoSrc(row)}
                               alt={row.AdvertiserName}
                             />
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
-                          <div className="font-poppins text-xl flex justify-center items-center">
+                        <td className="px-4 py-3 border-b border-gray-200">
+                          <div className="font-poppins text-lg text-center truncate">
                             {row.ContactName ? row.ContactName : "Not Set"}
                           </div>
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </>
         );
-        break;
       case "2":
         return (
           <>
-            <div className="flex items-center justify-center mt-5">
-              <div className="text-[50px] font-poppins font-bold text-[#2F3847]">
-                Booking Period
-              </div>
+            <div className="text-center text-2xl sm:text-4xl font-poppins font-bold text-[#2F3847]">
+              Booking Period
             </div>
-            <div className="flex items-center justify-center mt-5">
-              <div className="flex flex-row">
-                <div className="basis-1/2">
-                  <DatePicker
-                    selected={startDate}
-                    onChange={(date) => handleStartDate(date)}
-                    selectsStart
-                    startDate={startDate}
-                    endDate={endDate}
-                    placeholderText="Start Date"
-                    onCalendarClose={handleCalendarStartClose}
-                    dateFormat="dd/MM/yyyy"
-                    minDate={currentDate}
-                    showYearDropdown
-                    showMonthDropdown
-                    dropdownMode="select"
-                    className="font-poppins text-[#6425FE] placeholder:text-[#6425FE] text-bold text-xl  pl-2 w-auto h-8 text-right"
-                  />
-                </div>
-                <div className="basis-1/4 ml-2 font-poppins text-2xl text-bold flex justify-center items-center text-[#6425FE] ">
-                  -
-                </div>
-                <div className="basis-1/2">
-                  <DatePicker
-                    selected={endDate}
-                    onChange={(date) => handleEndDate(date)}
-                    selectsEnd
-                    startDate={startDate}
-                    endDate={endDate}
-                    placeholderText="End Date"
-                    onCalendarClose={handleCalendarEndClose}
-                    dateFormat="dd/MM/yyyy"
-                    minDate={startDate || currentDate}
-                    showYearDropdown
-                    showMonthDropdown
-                    dropdownMode="select"
-                    className="font-poppins text-[#6425FE] placeholder:text-[#6425FE] text-bold text-xl  pl-2 w-auto h-8 text-left"
-                  />
-                </div>
-              </div>
+            <div className="flex items-center justify-center gap-3 mt-5">
+              <DatePicker
+                selected={startDate}
+                onChange={(date) => handleStartDate(date)}
+                selectsStart
+                startDate={startDate}
+                endDate={endDate}
+                placeholderText="Start Date"
+                onCalendarClose={handleCalendarStartClose}
+                dateFormat="dd/MM/yyyy"
+                minDate={currentDate}
+                showYearDropdown
+                showMonthDropdown
+                dropdownMode="select"
+                popperContainer={portalToBody}
+                className={dateInputCls}
+              />
+              <div className="font-poppins text-2xl text-[#6425FE]">-</div>
+              <DatePicker
+                selected={endDate}
+                onChange={(date) => handleEndDate(date)}
+                selectsEnd
+                startDate={startDate}
+                endDate={endDate}
+                placeholderText="End Date"
+                onCalendarClose={handleCalendarEndClose}
+                dateFormat="dd/MM/yyyy"
+                minDate={startDate || currentDate}
+                showYearDropdown
+                showMonthDropdown
+                dropdownMode="select"
+                popperContainer={portalToBody}
+                className={dateInputCls}
+              />
             </div>
 
-            <div className="mt-5 w-[70%] mx-auto ">
+            <div className="mt-6 w-full max-w-3xl mx-auto">
               <div className="flex items-center justify-center">
-                <div className="flex items-center justify-evenly gap-6 sm:gap-12">
+                <div className="flex items-center justify-evenly gap-4 sm:gap-12">
                   <FaAngleLeft
                     className="w-6 h-6 cursor-pointer"
                     onClick={getPrevMonth}
@@ -787,7 +785,7 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
                     return (
                       <p
                         key={index}
-                        className={`font-poppins lg:text-2xl md:text-xl ${textStyle}`}
+                        className={`font-poppins text-sm sm:text-xl lg:text-2xl ${textStyle}`}
                       >
                         {format(monthToShow, "MMM yy")}
                       </p>
@@ -799,22 +797,22 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-7 gap-4 md:gap-3 place-items-center mt-4">
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-3 place-items-center mt-4">
                 {days.map((day, idx) => (
-                  <div key={idx} className="font-poppins lg:text-sm md:text-xs">
-                    {capitalizeFirstLetter(day)}
+                  <div key={idx} className="font-poppins text-xs sm:text-sm">
+                    {capitalizeFirstLetter(day).slice(0, 3)}
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-4 sm:gap-3 mt-6 place-items-center">
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-3 mt-3">
                 {daysInMonth.map((day, idx) => (
                   <div
                     key={idx}
                     onClick={() => handleDateClick(day)}
                     className={colStartClasses[getDay(day)]}
                   >
-                    <p
-                      className={`cursor-pointer border-1 border-gray-300 hover:border-[#6425FE] flex items-center rounded-md justify-center font-poppins md:h-5 md:w-16 lg:h-8 lg:w-28 hover:text-[#6425FE] ${
+                    <div
+                      className={`cursor-pointer border border-gray-300 hover:border-[#6425FE] flex items-center rounded-md justify-center font-poppins h-9 sm:h-10 w-full hover:text-[#6425FE] ${
                         isSameMonth(day, today)
                           ? "text-gray-900"
                           : "text-gray-400"
@@ -824,539 +822,230 @@ const New_Booking = ({ setShowModalAddNewBooking }) => {
                           : isToday(day) && "bg-red-500 text-white"
                       } ${
                         selected_dates.some((date) => isSameDay(date, day))
-                          ? "bg-[#6425FE] border-3 border-[#6425FE] text-white"
+                          ? "bg-[#6425FE] border-[#6425FE] text-white hover:text-white"
                           : ""
                       } shadow-sm`}
                     >
-                      <div className="font-poppins lg:text-lg md:text-xs">
+                      <div className="font-poppins text-sm sm:text-lg">
                         {format(day, "d")}
                       </div>
-                    </p>
+                    </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-8 flex justify-center items-center">
-                {selected_dates.length > 0 ? (
+              {selected_dates.length > 0 && (
+                <div className="mt-6 flex justify-center items-center text-center">
                   <div className="font-poppins text-[#7C7B7B]">
                     {`Your Booking Period: ${formatDates(selected_dates)}`}
                   </div>
-                ) : (
-                  //    <div className="font-poppins text-[#7C7B7B]">
-                  //    {`Your Booking Period :  ${format(
-                  //      selected_dates[0],
-                  //      "EEE dd MMM yyyy"
-                  //    )} - ${format(
-                  //      selected_dates[selected_dates.length - 1],
-                  //      "EEE dd MMM yyyy"
-                  //    )}`}
-                  //  </div>
-                  <></>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </>
         );
-        break;
       case "3":
         return (
           <>
-            <div className="flex items-center justify-center mt-5">
-              <div className="text-[50px] font-poppins font-bold text-[#2F3847]">
-                Enter Event Booking Detail
-              </div>
+            <div className="text-center text-2xl sm:text-4xl font-poppins font-bold text-[#2F3847]">
+              Enter Event Booking Detail
             </div>
-            <div className="mt-6 h-[440px] overflow-y-auto">
-              <div className="flex flex-row lg:flex-row">
-                <div className="w-full lg:w-1/3 p-4">
-                  <div>
-                    <img
-                      className={`block mx-auto mt-30px w-[250px] h-[250px]  object-cover border border-gray-300 rounded-lg shadow-sm`}
-                      src={select_merchandise.AdvertiserLogo}
-                      alt={select_merchandise.AdvertiserName}
-                    />
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 items-start">
+              <div className="p-2">{customerCard}</div>
+              <Section className="lg:col-span-2">
+                <Field label="Booking Name">
+                  <input
+                    onChange={(e) => setBookingName(e.target.value)}
+                    value={booking_name ?? ""}
+                    className={inputCls}
+                    placeholder="Enter Booking Name"
+                  />
+                </Field>
+                <Field label="Number of Slot">
+                  <input
+                    maxLength={3}
+                    pattern="\d{3}"
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, "");
+                      if (value.length > 3) return;
+                      setBookingSlot(value);
+                    }}
+                    value={booking_slot ?? ""}
+                    type="number"
+                    className={inputCls}
+                    placeholder="Enter Number of Slot"
+                  />
+                  <div className="mt-1 font-poppins text-xs text-ink-soft">
+                    {`** 1 Slot มีความยาว ${config} วินาที หากคลิปที่จะลงมีความยาว ${
+                      config * 2
+                    } วินาที จะต้องจอง 2 Slot **`}
                   </div>
-                  <div className="mt-2">
-                    <div className="flex justify-center items-center">
-                      <div className="font-poppins text-xl font-bold text-[#2F3847]">
-                        {select_merchandise.AdvertiserName}
-                      </div>
+                </Field>
+                <Field label="Booking Period">
+                  {selected_dates.length > 0 && (
+                    <div className="font-poppins text-[#7C7B7B]">
+                      <div>Your Booking Period:</div>
+                      {periodLines("")}
                     </div>
-                    <div className="flex justify-center items-center">
-                      <div className="font-poppins text-sm text-[#6F6F6F]">
-                        {select_merchandise.AccountCode}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="w-full lg:w-3/5 p-4 lg:pl-8 border border-gray-300 rounded-lg shadow-sm mt-2">
-                  <div>
-                    <div className="font-poppins font-bold">Booking Name :</div>
-                  </div>
-                  <div className="mt-3">
-                    <input
-                      onChange={(e) => setBookingName(e.target.value)}
-                      value={booking_name}
-                      className="font-poppins w-[80%] h-11 text-left rounded-lg pl-2 border border-gray-300 shadow-sm"
-                      placeholder="Enter Booking Name"
-                    />
-                  </div>
-                  <div className="mt-10">
-                    <div className="font-poppins font-bold">Number of Slot</div>
-                  </div>
-                  <div className="mt-3">
-                    <input
-                      maxLength={3} // Limits to 10 characters
-                      pattern="\d{3}" // Ensures only 10 digits are entered
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, ""); // Remove non-numeric characters
-                        if (value.length > 3) return; // Prevent exceeding 10 digits
-                        setBookingSlot(value);
-                      }}
-                      value={booking_slot}
-                      type="number"
-                      className="font-poppins w-[80%] h-11 text-left rounded-lg pl-2 border border-gray-300 shadow-sm"
-                      placeholder="Enter Number of Slot"
-                    />
-                  </div>
-                  <div className="mt-1">
-                    <div className="font-poppins text-xs">
-                      {`** 1 Slot มีความยาว ${config} วินาที หากคลิปที่จะลงมีความยาว ${
-                        config * 2
-                      }
-                      วินาที จะต้องจอง 2 Slot **`}
-                    </div>
-                  </div>
-                  <div className="mt-10">
-                    <div className="font-poppins font-bold">
-                      Booking Period :
-                    </div>
-                  </div>
-                  <div className="mt-3 flex justify-start items-center">
-                    {selected_dates.length > 0 ? (
-                      <div className="font-poppins text-[#7C7B7B]">
-                        <div>Your Booking Period:</div>
-                        {formatDatesNL(selected_dates)
-                          .split("\n")
-                          .map((line, index) => (
-                            <React.Fragment key={index}>
-                              {line}
-                              <br />
-                            </React.Fragment>
-                          ))}
-                      </div>
-                    ) : (
-                      <></>
-                    )}
-                  </div>
-                </div>
-              </div>
+                  )}
+                </Field>
+              </Section>
             </div>
           </>
         );
-        break;
       case "4":
         return (
           <>
-            <div className="flex items-center justify-center mt-5">
-              <div className="text-[56px] font-poppins font-bold text-[#2F3847]">
-                Event Booking is Created
-              </div>
+            <div className="text-center text-2xl sm:text-4xl font-poppins font-bold text-[#2F3847]">
+              Event Booking is Created
             </div>
-            <div className="mt-6 h-[400px] overflow-y-auto">
-              <div className="flex flex-row lg:flex-row  justify-center items-center">
-                <div className="w-full lg:w-1/3 p-4">
-                  <div>
-                    <img
-                      className={`block mx-auto mt-30px w-[250px] h-[250px]  object-cover border border-gray-300 rounded-lg shadow-sm`}
-                      src={select_merchandise.AdvertiserLogo}
-                      alt={select_merchandise.AdvertiserName}
-                    />
-                  </div>
-                  <div className="mt-2">
-                    <div className="flex justify-center items-center">
-                      <div className="font-poppins text-xl font-bold text-[#2F3847]">
-                        {select_merchandise.AdvertiserName}
-                      </div>
-                    </div>
-                    <div className="flex justify-center items-center">
-                      <div className="font-poppins text-sm text-[#6F6F6F]">
-                        {select_merchandise.AccountCode}
-                      </div>
-                    </div>
-                  </div>
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center max-w-4xl mx-auto">
+              <div className="p-2">{customerCard}</div>
+              <Section>
+                <div className="font-poppins font-bold text-2xl sm:text-3xl underline">
+                  Booking Name
                 </div>
-                <div className="w-full lg:w-1/3 p-4 border border-gray-300">
-                  <div>
-                    <div className="font-poppins font-bold text-4xl underline">
-                      Booking Name
-                    </div>
-                  </div>
-                  <div className="mt-5">
-                    <div className="font-poppins font-bold text-2xl">
-                      {booking_name}
-                    </div>
-                  </div>
-                  <div className="mt-5">
-                    <div className="font-poppins font-bold text-2xl">
-                      {booking_slot} Slot
-                    </div>
-                  </div>
-                  <div className="mt-5 flex">
-                    {selected_dates.length > 0 ? (
-                      <div className="font-poppins font-bold text-2xl">
-                        {formatDatesNL(selected_dates)
-                          .split("\n")
-                          .map((line, index) => (
-                            <React.Fragment key={index}>
-                              {line}
-                              <br />
-                            </React.Fragment>
-                          ))}
-                      </div>
-                    ) : (
-                      <></>
-                    )}
-                    {/* <div className="font-poppins font-bold text-2xl">
-                      {`${format(
-                        selected_dates[0],
-                        "EEE dd MMM yyyy"
-                      )} - ${format(
-                        selected_dates[selected_dates.length - 1],
-                        "EEE dd MMM yyyy"
-                      )}`}
-                    </div> */}
-                  </div>
-                  <div className="mt-5">
-                    <div className="font-poppins font-bold text-4xl">
-                      is Created
-                    </div>
-                  </div>
+                <div className="font-poppins font-bold text-xl sm:text-2xl break-words">
+                  {booking_name}
                 </div>
-              </div>
+                <div className="font-poppins font-bold text-xl sm:text-2xl">
+                  {booking_slot} Slot
+                </div>
+                {periodLines("font-poppins font-bold text-xl sm:text-2xl")}
+                <div className="font-poppins font-bold text-2xl sm:text-3xl">
+                  is Created
+                </div>
+              </Section>
             </div>
-            <div className="mt-16 flex justify-center items-center space-x-6">
-              <div
+            <div className="mt-8 flex justify-center items-center">
+              <button
                 onClick={() => handleSaveBooking()}
-                className="border-2 border-[#6425FE] bg-[#6425FE] hover:bg-[#3b1694] rounded-lg w-48 h-10 flex items-center justify-center cursor-pointer"
+                className="border-2 border-primary bg-primary hover:bg-primary-dark rounded-lg w-full sm:w-48 h-11 text-white font-poppins transition-colors"
               >
-                <button className="text-white font-poppins">OK</button>
-              </div>
+                OK
+              </button>
             </div>
           </>
         );
-        break;
+      default:
+        return null;
     }
   };
 
+  const textField = (label, value, setter, extra = {}) => (
+    <Field label={label}>
+      <input
+        value={value ?? ""}
+        onChange={(e) => setter(e.target.value)}
+        className={inputCls}
+        {...extra}
+      />
+    </Field>
+  );
+
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-        {/* Main centered content container */}
-        <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-          {/* Close button - adjust positioning */}
-          <div className={`absolute -top-4 -right-4 m-4 z-30`}>
-            <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-              <button onClick={() => setShowModalAddNewBooking(false)}>
-                <IoIosClose size={25} color={"#6425FE"} />
-              </button>
-            </div>
-          </div>
-
-          {/* Content  */}
-          <New_Booking_Steps_Modal
-            options={STEP_OPTIONS}
-            currentStep={parseInt(step)}
-            handleNextStep={handleNextStep}
-            handleBackStep={handleBackStep}
-            setStep={setStep}
-          >
-            {renderStepContent(step)}
-          </New_Booking_Steps_Modal>
-        </div>
-      </div>
+      <New_Booking_Steps_Modal
+        title="New Event Booking"
+        onClose={() => setShowModalAddNewBooking(false)}
+        options={STEP_OPTIONS}
+        currentStep={parseInt(step)}
+        handleNextStep={handleNextStep}
+        handleBackStep={handleBackStep}
+        setStep={setStep}
+      >
+        {renderStepContent(step)}
+      </New_Booking_Steps_Modal>
 
       {showCreateMerchandise && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className="sticky top-0 right-0 z-30 flex justify-end">
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button onClick={() => setShowCreateMerchandise(false)}>
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content  */}
-            <div className="p-4 flex space-x-3">
+        <Modal
+          level={2}
+          title="Create Customer"
+          onClose={() => setShowCreateMerchandise(false)}
+          footer={
+            <button
+              onClick={() => handleSaveMerchandise()}
+              className="bg-primary hover:bg-primary-dark text-white font-bold w-full sm:w-[300px] h-[45px] rounded-lg font-poppins transition-colors"
+            >
+              Create
+            </button>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
+            <Section title="Customer">
+              {textField("Customer Name", merchandise_name, setMerchandiseName)}
               <div className="flex items-center justify-center">
-                <div className="font-poppins text-2xl font-bold ">
-                  Create Customer
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col lg:flex-row">
-              <div className="w-full lg:w-1/2 p-4">
-                <div className="relative">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      merchandise_name
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Customer Name
-                  </label>
-                  <div className="flex items-center">
-                    <input
-                      className="border border-gray-300 rounded-lg p-3 pr-10 w-full font-bold font-poppins focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm"
-                      value={merchandise_name}
-                      onChange={(e) => setMerchandiseName(e.target.value)}
-                    />
-                    <MdOutlineModeEditOutline className="absolute right-2 w-10 text-[#6425FE]" />
-                  </div>
-                </div>
-
-                <div className="relative mt-20 flex items-center justify-center">
-                  {preview_img ? (
-                    <img src={preview_img} className="w-1/2 rounded-xl" />
-                  ) : (
-                    <div className="flex items-center justify-center border border-[#A9A9A9] mt-3 w-[250px] h-[250px] rounded-lg">
-                      <img
-                        src={Empty_Img}
-                        className="flex items-center justify-center"
-                      />
-                    </div>
-                  )}
-                </div>
-                <div className="mt-4 flex items-center justify-center">
-                  <button
-                    onClick={() => handleButtonClick()}
-                    className="bg-[#6425FE] hover:bg-[#3b1694] text-white font-bold w-[300px] h-[45px] rounded-lg font-poppins"
-                  >
-                    Upload New Image
-                  </button>
-                  <input
-                    type="file"
-                    accept=".png, .jpg"
-                    style={{ display: "none" }}
-                    ref={fileInputRef}
-                    onChange={handleFileUpload}
+                {preview_img ? (
+                  <img
+                    src={preview_img}
+                    className="w-1/2 max-w-[250px] rounded-xl"
                   />
-                </div>
-                <div className="mt-4 flex items-center justify-center">
-                  <div className="font-poppins">
-                    Upload Customer logo to enhance BU presence333
+                ) : (
+                  <div className="flex items-center justify-center border border-[#A9A9A9] w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] rounded-lg">
+                    <img src={Empty_Img} className="max-w-full max-h-full" />
                   </div>
-                </div>
+                )}
               </div>
-              <div className="w-full lg:w-1/2 p-4 lg:pr-8 mr-5 border border-gray-300">
-                <div className="mt-3 mb-5 font-bold text-2xl font-poppins">
-                  Contact Person
-                </div>
-                <div className="flex items-center">
-                  <div className="relative w-full">
-                    <label
-                      className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                        contact_person_name
-                          ? "-top-2.5 text-xs bg-white"
-                          : "top-3 text-gray-400"
-                      }`}
-                    >
-                      Full Name
-                    </label>
-                    <input
-                      value={contact_person_name}
-                      onChange={(e) => setContactPersonName(e.target.value)}
-                      className="border border-gray-300 rounded-lg p-3 pr-10 w-full font-bold focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center mt-3">
-                  <div className="w-1/2 pr-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          contact_person_dep
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Department
-                      </label>
-                      <input
-                        value={contact_person_dep}
-                        onChange={(e) => setContactPersonDep(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full  font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                  <div className="w-1/2 pl-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          contact_person_pos
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Position
-                      </label>
-                      <input
-                        value={contact_person_pos}
-                        onChange={(e) => setContactPersonPos(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full  font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center mt-3">
-                  <div className="w-1/2 pr-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          contact_person_email
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Email
-                      </label>
-                      <input
-                        value={contact_person_email}
-                        onChange={(e) => setContactPersonEmail(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full  font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                  <div className="w-1/2 pl-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          contact_person_phone
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Phone
-                      </label>
-                      <input
-                        value={contact_person_phone}
-                        type="number"
-                        maxLength={10}
-                        pattern="\d{10}" // Ensures only 10 digits are entered
-                        onChange={(e) => {
-                          const value = e.target.value.replace(/\D/g, ""); // Remove non-numeric characters
-                          if (value.length > 10) return; // Prevent exceeding 10 digits
-                          setContactPersonPhone(value);
-                        }}
-                        className="border border-gray-300 rounded-lg p-3 w-full  font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-3 mb-5 font-bold text-2xl font-poppins">
-                  Company Info for Quotation
-                </div>
-                <div className="flex items-center mt-3">
-                  <div className="w-1/2 pr-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          company_name
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Company Name
-                      </label>
-                      <input
-                        value={company_name}
-                        onChange={(e) => setCompanyName(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                  <div className="w-1/2 pl-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          company_phone
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Company Phone
-                      </label>
-                      <input
-                        value={company_phone}
-                        onChange={(e) => setCompanyPhone(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full  font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center mt-3">
-                  <div className="w-1/2 pr-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          company_tax_id
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Tax ID
-                      </label>
-                      <input
-                        value={company_tax_id}
-                        onChange={(e) => setCompanyTaxId(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                  <div className="w-1/2 pl-2">
-                    <div className="relative ">
-                      <label
-                        className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                          company_tax_address
-                            ? "-top-2.5 text-xs bg-white"
-                            : "top-3 text-gray-400"
-                        }`}
-                      >
-                        Tax Address
-                      </label>
-                      <input
-                        value={company_tax_address}
-                        onChange={(e) => setCompanyTaxAddress(e.target.value)}
-                        className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                      />
-                    </div>
-                  </div>
-                </div>
+              <div className="flex items-center justify-center">
+                <button
+                  onClick={() => handleButtonClick()}
+                  className="bg-primary hover:bg-primary-dark text-white font-bold w-full sm:w-[300px] h-[45px] rounded-lg font-poppins transition-colors"
+                >
+                  Upload New Image
+                </button>
+                <input
+                  type="file"
+                  accept=".png, .jpg"
+                  style={{ display: "none" }}
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                />
+              </div>
+              <div className="text-center font-poppins text-sm text-muted">
+                Upload Customer logo to enhance BU presence
+              </div>
+            </Section>
 
-                <div className="flex items-center mt-3">
-                  <div className="font-poppins">
-                    Please provide details as they will be used in generating
-                    quotations for your campaigns
-                  </div>
+            <div className="space-y-4 lg:space-y-6">
+              <Section title="Contact Person">
+                {textField("Full Name", contact_person_name, setContactPersonName)}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {textField("Department", contact_person_dep, setContactPersonDep)}
+                  {textField("Position", contact_person_pos, setContactPersonPos)}
+                  {textField("Email", contact_person_email, setContactPersonEmail)}
+                  <Field label="Phone">
+                    <input
+                      value={contact_person_phone ?? ""}
+                      type="number"
+                      maxLength={10}
+                      pattern="\d{10}"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, "");
+                        if (value.length > 10) return;
+                        setContactPersonPhone(value);
+                      }}
+                      className={inputCls}
+                    />
+                  </Field>
                 </div>
-                <div className="mt-4 flex items-center justify-center">
-                  <button
-                    onClick={() => handleSaveMerchandise()}
-                    className="bg-[#6425FE] hover:bg-[#3b1694] text-white font-bold w-[300px] h-[45px] rounded-lg mt-10 font-poppins"
-                  >
-                    Create
-                  </button>
+              </Section>
+              <Section title="Company Info for Quotation">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {textField("Company Name", company_name, setCompanyName)}
+                  {textField("Company Phone", company_phone, setCompanyPhone)}
+                  {textField("Tax ID", company_tax_id, setCompanyTaxId)}
+                  {textField("Tax Address", company_tax_address, setCompanyTaxAddress)}
                 </div>
-              </div>
+                <div className="font-poppins text-sm text-muted">
+                  Please provide details as they will be used in generating
+                  quotations for your campaigns
+                </div>
+              </Section>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );
 };
 
-export default New_Booking;
+export default New_Event_Booking;

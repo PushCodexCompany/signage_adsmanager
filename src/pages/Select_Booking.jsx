@@ -14,7 +14,6 @@ import {
 } from "react-icons/io";
 import { MdOutlineModeEditOutline } from "react-icons/md";
 
-import Filter from "../components/Filter";
 import Publish_Screen_Booking from "../components/Publish_Screen_Booking";
 import Ads_Allocation_Booking from "../components/Ads_Allocation_Booking";
 import Booking_Upload_Media from "../components/Booking_Upload_Media";
@@ -364,8 +363,8 @@ const Select_Booking = () => {
     };
 
     return (
-      <div className="grid grid-cols-10 w-full">
-        <div className="col-span-9">
+      <div className="flex items-center w-full min-w-0">
+        <div className="flex-1 min-w-0">
           {editing ? (
             <input
               type="text"
@@ -374,20 +373,21 @@ const Select_Booking = () => {
               onKeyPress={handleKeyPress}
               onBlur={handleBlur}
               autoFocus
-              className="font-poppins font-semibold text-2xl w-full pl-2 rounded-lg"
+              className="font-poppins font-semibold text-xl sm:text-2xl w-full pl-2 rounded-lg outline-none"
             />
           ) : (
-            <div className="font-poppins font-semibold text-2xl w-full pl-2 rounded-lg">
+            <div
+              className="font-poppins font-semibold text-xl sm:text-2xl w-full pl-2 rounded-lg truncate"
+              title={value}
+            >
               {value}
             </div>
           )}
         </div>
-        <div className="col-span-1">
-          <RiEditLine
-            className="text-[26px] text-[#6425FE] hover:text-[#3b1694] ml-2 cursor-pointer"
-            onClick={handleClick}
-          />
-        </div>
+        <RiEditLine
+          className="shrink-0 text-[26px] text-[#6425FE] hover:text-[#3b1694] mx-2 cursor-pointer"
+          onClick={handleClick}
+        />
       </div>
     );
   };
@@ -470,537 +470,332 @@ const Select_Booking = () => {
     setOpenViewMediaAllocation(!openViewMediaAllocation);
   };
 
+  const canPublish = booking_status !== 3;
+
+  const mediaRuleText = (items) =>
+    items.ScreenRule[0].Width && items.ScreenRule[0].Height
+      ? `W ${parseInt(items.ScreenRule[0].Width, 10)} x H ${parseInt(
+          items.ScreenRule[0].Height,
+          10
+        )}`
+      : "Not Set";
+
+  const isTodayOrBefore = (bookingDate) => {
+    const now = new Date();
+    const d = new Date(bookingDate);
+    return (
+      new Date(now.getFullYear(), now.getMonth(), now.getDate()) <=
+      new Date(d.getFullYear(), d.getMonth(), d.getDate())
+    );
+  };
+
+  const actionBtn =
+    "flex-1 sm:flex-none sm:w-44 h-11 rounded-lg text-white text-sm lg:text-base bg-primary hover:bg-primary-dark font-poppins transition-colors whitespace-nowrap";
+
+  const publishText = lastest_publish_date
+    ? (() => {
+        const d = new Date(lastest_publish_date);
+        const p = (n) => String(n).padStart(2, "0");
+        return `${p(d.getDate())} ${d.toLocaleString("en-US", {
+          month: "short",
+        })} ${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(
+          d.getSeconds()
+        )} by ${lastest_publish_name}`;
+      })()
+    : "Non Publish";
+
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Booking"} lv1Url={"/booking"} lv2={bookingName} />
-        <div className="grid grid-cols-10 mt-5">
-          <div className="col-span-3 flex items-center border border-gray-300 rounded-md">
-            {booking_status !== 3 ? (
-              <EditableText initialValue={bookingName} />
-            ) : (
-              <div className="font-poppins h-[32px] font-semibold text-2xl w-full pl-2 rounded-lg">
-                {bookingName}
-              </div>
-            )}
-          </div>
-          {lastest_publish_date ? (
-            <div className="col-span-5 flex justify-start items-center pl-2">
-              <div className="text-center font-poppins text-xl">
-                Latest Publish :{" "}
-                {/* {format(new Date(lastest_publish_date), "dd MMM yyyy hh:mm:ss")}{" "} */}
-                {`${String(new Date(lastest_publish_date).getDate()).padStart(
-                  2,
-                  "0"
-                )} ${new Date(lastest_publish_date).toLocaleString("en-US", {
-                  month: "short",
-                })} ${new Date(lastest_publish_date).getFullYear()} ${String(
-                  new Date(lastest_publish_date).getHours()
-                ).padStart(2, "0")}:${String(
-                  new Date(lastest_publish_date).getMinutes()
-                ).padStart(2, "0")}:${String(
-                  new Date(lastest_publish_date).getSeconds()
-                ).padStart(2, "0")}`}{" "}
-                by {lastest_publish_name}
-              </div>
-            </div>
-          ) : (
-            <div className="col-span-5 flex justify-start items-center pl-2">
-              <div className="text-center font-poppins text-xl">
-                Latest Publish : Non Publish
-              </div>
-            </div>
-          )}
-
-          <div className="col-span-2">
-            <div className="flex justify-end space-x-1">
-              {booking_status !== 3 ? (
-                <>
-                  {page_permission?.delete ? (
-                    <button
-                      onClick={() => setShowRemoveContent(!showRemoveContent)}
-                      className="w-52 h-10 rounded-md text-white bg-[#6425FE] hover:bg-[#3b1694] font-poppins"
-                    >
-                      Remove Content
-                    </button>
-                  ) : (
-                    <></>
-                  )}
-
-                  {page_permission?.update ? (
-                    <button
-                      onClick={() => setShowPublishScreen(!showPublishScreen)}
-                      className="w-52 h-10 rounded-md text-white bg-[#6425FE] hover:bg-[#3b1694] font-poppins"
-                    >
-                      Publish
-                    </button>
-                  ) : (
-                    <></>
-                  )}
-                </>
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mt-5">
+          <div className="flex flex-col md:flex-row md:items-center gap-3 min-w-0">
+            <div className="flex items-center border border-gray-300 rounded-md min-w-0 md:w-[320px]">
+              {canPublish ? (
+                <EditableText initialValue={bookingName} />
               ) : (
-                <></>
+                <div className="font-poppins h-[32px] font-semibold text-2xl w-full pl-2 rounded-lg truncate">
+                  {bookingName}
+                </div>
               )}
             </div>
+            <div className="font-poppins text-base lg:text-xl break-words">
+              Latest Publish : {publishText}
+            </div>
           </div>
+
+          {canPublish && (
+            <div className="flex flex-wrap gap-2 xl:justify-end">
+              {page_permission?.delete && (
+                <button
+                  onClick={() => setShowRemoveContent(!showRemoveContent)}
+                  className={actionBtn}
+                >
+                  Remove Content
+                </button>
+              )}
+              {page_permission?.update && (
+                <button
+                  onClick={() => setShowPublishScreen(!showPublishScreen)}
+                  className={actionBtn}
+                >
+                  Publish
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* <Filter
-          filter_screen={filter_screen}
-          setFilterScreen={setFilterScreen}
-        /> */}
-
-        <div className="mt-7 grid grid-cols-8 md:space-x-2">
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
           {/* Left Panel */}
-          <div className="col-span-2">
-            <div>
+          <div className="rounded-2xl border border-line p-4">
+            <div className="flex flex-row lg:flex-col items-center gap-4">
               <img
-                className={`block mx-auto mt-30px lg:w-[250px] lg:h-[250px] md:w-[150px] md:h-[150px] rounded-3xl object-cover border border-gray-300 shadow-sm`}
+                className="shrink-0 w-[96px] h-[96px] sm:w-[140px] sm:h-[140px] lg:w-[220px] lg:h-[220px] rounded-3xl object-cover border border-gray-300 shadow-sm"
                 src={
                   merchandise.AdvertiserLogo
                     ? merchandise.AdvertiserLogo
-                    : `https://ui-avatars.com/api/?name=${
-                        merchandise.AdvertiserName
-                      }&background=${"000000"}&color=fff`
+                    : `https://ui-avatars.com/api/?name=${merchandise.AdvertiserName}&background=000000&color=fff`
                 }
                 alt={merchandise.AdvertiserName}
               />
-            </div>
-            <div className="mt-2">
-              <div className="flex justify-center items-center">
-                <div className="font-poppins lg:text-xl md:text-md font-bold text-[#2F3847]">
+              <div className="min-w-0 lg:text-center">
+                <div className="font-poppins text-xl font-bold text-[#2F3847] break-words">
                   {merchandise.AdvertiserName}
                 </div>
-              </div>
-              <div className="flex justify-center items-center">
-                <div className="font-poppins lg:text-sm md:text-xs text-[#6F6F6F]">
+                <div className="font-poppins text-sm text-[#6F6F6F]">
                   {merchandise.AccountCode}
                 </div>
               </div>
-              <div className="h-[360px] overflow-y-auto mt-5">
-                {screen.length > 0 &&
-                  screen.map((items, index) => (
-                    <div
-                      key={index}
-                      className="flex justify-center items-center mt-3 "
-                    >
+            </div>
+
+            <div className="mt-5 max-h-[360px] overflow-y-auto space-y-3 pr-1 custom-scrollbar">
+              {screen.length > 0 ? (
+                screen.map((items, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-3 border border-gray-300 rounded-lg px-3 py-2 min-h-[80px] shadow-sm"
+                  >
+                    <PiMonitor size={36} color={"#59606C"} className="shrink-0" />
+                    <div className="min-w-0 flex-1">
                       <div
-                        className={`border border-gray-300 rounded-lg lg:w-[80%] md:w-[100%] h-[90px] shadow-sm`}
+                        className="font-poppins text-lg font-bold truncate"
+                        title={items.ScreenName}
                       >
-                        <div className="grid grid-cols-10">
-                          <div className="col-span-2 flex justify-center items-center">
-                            <PiMonitor size={40} color={"#59606C"} />
-                          </div>
-                          <div className="col-span-6">
-                            <div className="flex justify-start items-center group relative">
-                              <div className="font-poppins lg:text-xl md:text-md font-bold">
-                                {items.ScreenName.length > 12 ? (
-                                  <>
-                                    {items.ScreenName.slice(0, 9) + "..."}
-                                    <span
-                                      style={{ pointerEvents: "none" }}
-                                      className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
-                                    >
-                                      {items.ScreenName}
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>{items.ScreenName}</>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex justify-start items-center group relative">
-                              <div className="font-poppins text-sm md:text-xs text-[#8A8A8A]">
-                                {items.ScreenLocation.length > 25 ? (
-                                  <>
-                                    {items.ScreenLocation.slice(0, 23) + "..."}
-                                    <div
-                                      style={{ pointerEvents: "none" }}
-                                      className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                                    >
-                                      {items.ScreenLocation}
-                                    </div>
-                                  </>
-                                ) : (
-                                  <>
-                                    {items.ScreenLocation || "No Location ..."}
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex justify-start items-center">
-                              {items.screen_status === 0 ? (
-                                <div className="bg-red-500 w-[6px] h-[6px]  rounded-xl"></div>
-                              ) : (
-                                <div className="bg-[#00C32B] w-[6px] h-[6px]  rounded-xl"></div>
-                              )}
-                              <div className="font-poppins text-xs p-[2px]">
-                                {items.screen_status === 0
-                                  ? "Offline"
-                                  : "Online"}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-span-2 flex flex-col justify-center items-center space-y-2">
-                            <IoIosInformationCircleOutline
-                              onClick={() => handleScreenInfo(items.ScreenID)}
-                              size={22}
-                              className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                            />
-                          </div>
+                        {items.ScreenName}
+                      </div>
+                      <div
+                        className="font-poppins text-xs text-[#8A8A8A] truncate"
+                        title={items.ScreenLocation}
+                      >
+                        {items.ScreenLocation || "No Location ..."}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div
+                          className={`w-[6px] h-[6px] rounded-xl ${
+                            items.screen_status === 0
+                              ? "bg-red-500"
+                              : "bg-[#00C32B]"
+                          }`}
+                        />
+                        <div className="font-poppins text-xs">
+                          {items.screen_status === 0 ? "Offline" : "Online"}
                         </div>
                       </div>
                     </div>
-                  ))}
-              </div>
+                    <IoIosInformationCircleOutline
+                      onClick={() => handleScreenInfo(items.ScreenID)}
+                      size={22}
+                      className="shrink-0 cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+                    />
+                  </div>
+                ))
+              ) : (
+                <div className="h-[160px] border border-dashed border-gray-300 rounded-lg flex justify-center items-center text-gray-500 text-lg text-center px-3">
+                  No Screen(s) in this booking
+                </div>
+              )}
             </div>
           </div>
           {/* Left Panel */}
 
           {/* Right Panel */}
-
-          <div className="col-span-6 border-1 border-gray-300">
-            <div className="p-3">
-              <div className="flex items-center space-x-2">
-                <div className="flex items-center space-x-2">
-                  <IoIosCalendar
-                    size={20}
-                    className="bg-[#59606C] text-[#FFFFFF] w-10 h-10 rounded-lg"
-                  />
-                  <div>
-                    <div className="flex justify-center items-center space-x-2">
-                      <div className="font-poppins lg:text-xl text-md font-bold">
-                        Booking Period :
-                      </div>
-                      <div className="font-poppins lg:text-2xl text-md">
-                        {booking_date.length > 0 && (
-                          <div>{` ${format(
-                            booking_date[0],
-                            "EEE dd MMM yyyy"
-                          )} - ${format(
-                            booking_date[booking_date.length - 1],
-                            "EEE dd MMM yyyy"
-                          )}`}</div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="font-poppins text-xs">
-                      {`You Select ${booking_slot} Slot(s)`}
-                    </div>
+          <div className="rounded-2xl border border-line p-3 sm:p-4 min-w-0">
+            <div className="flex items-center gap-3">
+              <IoIosCalendar
+                size={20}
+                className="shrink-0 bg-[#59606C] text-[#FFFFFF] w-10 h-10 rounded-lg"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <div className="font-poppins text-base lg:text-xl font-bold">
+                    Booking Period :
                   </div>
+                  {booking_date.length > 0 && (
+                    <div className="font-poppins text-base sm:text-xl lg:text-2xl">
+                      {`${format(booking_date[0], "EEE dd MMM yyyy")} - ${format(
+                        booking_date[booking_date.length - 1],
+                        "EEE dd MMM yyyy"
+                      )}`}
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              <div className="lg:w-[1140px] w-[520px] h-[630px] overflow-x-auto overflow-y-auto mt-5 scrollbar pb-[10px]">
-                <div className="grid grid-cols-12 space-x-1 mt-3">
-                  <div className="col-span-3 lg:col-span-1">
-                    <div className="min-w-[100%] ">
-                      <div className="sticky top-0 z-10">
-                        {/* Make it sticky */}
-                        <div className="flex items-center space-x-2">
-                          <div className="lg:min-w-[100px] min-w-[100px] h-[90px] bg-[#6425FE] hover:bg-[#3b1694] rounded-lg flex flex-col items-center justify-center">
-                            <div className="text-xs font-poppins text-white">
-                              Clear
-                            </div>
-                            <div className="text-xs font-poppins text-white">
-                              Selection
-                            </div>
-                          </div>
-
-                          {screen.length > 0 &&
-                            screen.map((items, screenIndex) => (
-                              <div
-                                key={screenIndex}
-                                className="h-[90px] min-w-[250px] rounded-lg bg-white flex items-center border border-gray-300 shadow-sm"
-                              >
-                                <div className="flex justify-start items-center flex-grow">
-                                  <div className="flex justify-center items-center w-1/5">
-                                    <PiMonitor size={40} color={"#59606C"} />
-                                  </div>
-                                  <div className="flex flex-col justify-center w-3/5">
-                                    <div className="font-poppins text-xl font-bold relative group">
-                                      {items.ScreenName.length > 12 ? (
-                                        <>
-                                          <div className="cursor-pointer">
-                                            {items.ScreenName.slice(0, 9) +
-                                              "..."}
-                                          </div>
-                                          <div className="absolute left-full top-1/2 transform -translate-x-1/2 mt-2 min-w-[200px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-                                            {items.ScreenName}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        <>{items.ScreenName}</>
-                                      )}
-                                    </div>
-                                    <div className="font-poppins text-sm md:text-xs text-[#8A8A8A] relative group">
-                                      {items.ScreenLocation.length > 25 ? (
-                                        <>
-                                          <div className="cursor-pointer">
-                                            {items.ScreenLocation.slice(0, 23) +
-                                              "..."}
-                                          </div>
-                                          <div className="absolute left-full top-1/2 transform -translate-x-1/2 mt-2 min-w-[200px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 ">
-                                            {items.ScreenLocation}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        <>
-                                          {items.ScreenLocation ||
-                                            "No Location ..."}
-                                        </>
-                                      )}
-                                    </div>
-                                    <div className="w-full font-poppins text-xs bg-[#FD6822] text-white rounded-lg p-[2px] mt-1">
-                                      <div className="flex items-center justify-center">
-                                        Media Rule
-                                      </div>
-                                      <div className="flex items-center justify-center">
-                                        {items.ScreenRule[0].Width &&
-                                        items.ScreenRule[0].Height
-                                          ? `W ${parseInt(
-                                              items.ScreenRule[0].Width,
-                                              10
-                                            )} x H ${parseInt(
-                                              items.ScreenRule[0].Height,
-                                              10
-                                            )}`
-                                          : "Not Set"}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="flex justify-center items-center w-1/5">
-                                    <IoIosInformationCircleOutline
-                                      onClick={() =>
-                                        handleScreenInfo(items.ScreenID)
-                                      }
-                                      size={22}
-                                      className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                        </div>
-                      </div>
-                      <div>
-                        {booking_date.length > 0 &&
-                          booking_date.map((items, index) => (
-                            <div key={index} className="mt-3 space-x-2">
-                              <div
-                                className={`lg:min-w-[20px] min-w-[100px]
-                                  ${
-                                    booking_col > 1
-                                      ? `h-[${booking_col * 50}px]`
-                                      : `h-[100px]`
-                                  } 
-                                  bg-[#59606C] rounded-lg flex flex-col justify-center items-center`}
-                              >
-                                <div className="text-xs font-poppins text-white">
-                                  {format(items, "EEE")}
-                                </div>
-                                <div className="text-3xl font-poppins text-white">
-                                  {format(items, "dd")}
-                                </div>
-                                <div className="text-xs font-poppins text-white">
-                                  {format(items, "MMM yyyy")}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-span-9 lg:col-span-11">
-                    <div className="grid grid-cols-6 ">
-                      <div className="flex space-x-2">
-                        {screen.length > 0 &&
-                          screen.map((items, screenIndex) => (
-                            <>
-                              <div
-                                key={screenIndex}
-                                className="h-[90px] min-w-[250px] rounded-lg"
-                              >
-                                <div className="grid grid-cols-10 ">
-                                  <div className="col-span-2 flex justify-center items-center">
-                                    {/* <PiMonitor size={40} color={"#59606C"} /> */}
-                                  </div>
-                                  <div className="col-span-6">
-                                    <div className="flex justify-start items-center">
-                                      <div className="font-poppins text-xl font-bold ">
-                                        {items.ScreenName.length > 12 ? (
-                                          <>
-                                            {items.ScreenName.slice(0, 9) +
-                                              "..."}
-                                            <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                              {items.ScreenName}
-                                            </span>
-                                          </>
-                                        ) : (
-                                          <>{items.ScreenName}</>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div className="flex justify-start items-center">
-                                      <div className="font-poppins text-sm md:text-xs text-[#8A8A8A]">
-                                        {items.ScreenLocation.length > 25 ? (
-                                          <>
-                                            {items.ScreenLocation.slice(0, 23) +
-                                              "..."}
-                                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                              {items.ScreenLocation}
-                                            </div>
-                                          </>
-                                        ) : (
-                                          <>
-                                            {items.ScreenLocation ||
-                                              "No Location ..."}
-                                          </>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div className="flex justify-start items-center">
-                                      <div className="w-full font-poppins text-xs bg-white text-white rounded-lg p-[2px]">
-                                        <div className="flex items-center justify-center ">
-                                          Media Rule
-                                        </div>
-                                        <div className="flex items-center justify-center">
-                                          {items.ScreenRule[0].Width &&
-                                          items.ScreenRule[0].Height
-                                            ? `W ${parseInt(
-                                                items.ScreenRule[0].Width,
-                                                10
-                                              )}` +
-                                              " x " +
-                                              `H ${parseInt(
-                                                items.ScreenRule[0].Height,
-                                                10
-                                              )}`
-                                            : "Not Set"}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="col-span-2 flex justify-center items-center">
-                                    {/* <IoIosInformationCircleOutline
-                                      onClick={() =>
-                                        handleScreenInfo(items.ScreenID)
-                                      }
-                                      size={22}
-                                      className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                                    /> */}
-                                  </div>
-                                </div>
-
-                                {items.booking_content.length > 0 &&
-                                  items.booking_content.map((items2, index) => (
-                                    <div key={index} className="mt-3 space-x-2">
-                                      <div
-                                        className={`p-2
-                                          ${
-                                            booking_col > 1
-                                              ? `h-[${booking_col * 50}px]`
-                                              : `h-[100px]`
-                                          } 
-                                         rounded-lg`}
-                                      >
-                                        <div class="flex justify-start items-center h-full">
-                                          <div className="grid grid-cols-8 space-x-1 ">
-                                            <div className="col-span-7 flex items-center justify-center">
-                                              <div className="flex flex-wrap w-full ">
-                                                {renderMediaListBox(items2)}
-                                              </div>
-                                            </div>
-                                            <div className="col-span-1 flex items-center">
-                                              {items2?.DisplaySlot > 0 ? (
-                                                new Date(
-                                                  new Date().getFullYear(),
-                                                  new Date().getMonth(),
-                                                  new Date().getDate()
-                                                ) <=
-                                                new Date(
-                                                  new Date(
-                                                    items2.BookingDate
-                                                  ).getFullYear(),
-                                                  new Date(
-                                                    items2.BookingDate
-                                                  ).getMonth(),
-                                                  new Date(
-                                                    items2.BookingDate
-                                                  ).getDate()
-                                                ) ? (
-                                                  <>
-                                                    {booking_status !== 3 ? (
-                                                      <div
-                                                        onClick={() =>
-                                                          handleSelectScreenAddmedia(
-                                                            screenIndex + 1,
-                                                            items,
-                                                            items2
-                                                          )
-                                                        }
-                                                        className="col-span-1 flex justify-center items-center cursor-pointer"
-                                                      >
-                                                        <MdOutlineModeEditOutline
-                                                          size={26}
-                                                          className="text-[#6425FE] hover:text-[#3b1694]"
-                                                        />
-                                                      </div>
-                                                    ) : (
-                                                      <MdOutlineModeEditOutline
-                                                        size={26}
-                                                        className="text-white"
-                                                      />
-                                                    )}
-                                                  </>
-                                                ) : (
-                                                  <div
-                                                    onClick={() =>
-                                                      handleViewMediaAllocation(
-                                                        screenIndex + 1,
-                                                        items,
-                                                        index
-                                                      )
-                                                    }
-                                                    className="col-span-1 flex justify-center items-center cursor-pointer"
-                                                  >
-                                                    <IoMdEye
-                                                      size={26}
-                                                      className="text-[#6425FE] hover:text-[#3b1694]"
-                                                    />
-                                                  </div>
-                                                )
-                                              ) : (
-                                                <></>
-                                              )}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  ))}
-                              </div>
-                            </>
-                          ))}
-                      </div>
-                    </div>
-                  </div>
+                <div className="font-poppins text-xs">
+                  {`You Select ${booking_slot} Slot(s)`}
                 </div>
               </div>
             </div>
-          </div>
 
+            <div className="mt-4 max-h-[70vh] overflow-auto rounded-xl border border-line custom-scrollbar">
+              <div
+                className="inline-grid gap-x-2 gap-y-3 p-2"
+                style={{
+                  gridTemplateColumns:
+                    screen.length > 0
+                      ? `100px repeat(${screen.length}, 250px)`
+                      : "100px minmax(0, 1fr)",
+                }}
+              >
+                {/* header row */}
+                <div className="sticky top-0 left-0 z-30 bg-white pb-1">
+                  <div className="w-[100px] h-[90px] bg-[#6425FE] rounded-lg flex flex-col items-center justify-center">
+                    <div className="text-xs font-poppins text-white">Clear</div>
+                    <div className="text-xs font-poppins text-white">
+                      Selection
+                    </div>
+                  </div>
+                </div>
+                {screen.length === 0 && (
+                  <div
+                    className="flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-line px-4"
+                    style={{
+                      gridColumn: 2,
+                      gridRow: `1 / span ${booking_date.length + 1}`,
+                    }}
+                  >
+                    <div className="font-poppins text-lg text-gray-500">
+                      No screens in this booking
+                    </div>
+                  </div>
+                )}
+                {screen.map((items, screenIndex) => (
+                  <div
+                    key={`h_${screenIndex}`}
+                    className="sticky top-0 z-20 bg-white pb-1"
+                  >
+                    <div className="h-[90px] rounded-lg flex items-center gap-2 px-2 border border-gray-300 shadow-sm">
+                      <PiMonitor
+                        size={36}
+                        color={"#59606C"}
+                        className="shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="font-poppins text-lg font-bold truncate"
+                          title={items.ScreenName}
+                        >
+                          {items.ScreenName}
+                        </div>
+                        <div
+                          className="font-poppins text-xs text-[#8A8A8A] truncate"
+                          title={items.ScreenLocation}
+                        >
+                          {items.ScreenLocation || "No Location ..."}
+                        </div>
+                        <div className="w-full font-poppins text-xs bg-[#FD6822] text-white rounded-lg p-[2px] text-center">
+                          <div>Media Rule</div>
+                          <div>{mediaRuleText(items)}</div>
+                        </div>
+                      </div>
+                      <IoIosInformationCircleOutline
+                        onClick={() => handleScreenInfo(items.ScreenID)}
+                        size={22}
+                        className="shrink-0 cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+                      />
+                    </div>
+                  </div>
+                ))}
+
+                {/* date rows */}
+                {booking_date.map((date, dateIndex) => (
+                  <React.Fragment key={dateIndex}>
+                    <div className="sticky left-0 z-10 bg-white">
+                      <div className="w-[100px] h-full min-h-[100px] bg-[#59606C] rounded-lg flex flex-col justify-center items-center">
+                        <div className="text-xs font-poppins text-white">
+                          {format(date, "EEE")}
+                        </div>
+                        <div className="text-3xl font-poppins text-white">
+                          {format(date, "dd")}
+                        </div>
+                        <div className="text-xs font-poppins text-white">
+                          {format(date, "MMM yyyy")}
+                        </div>
+                      </div>
+                    </div>
+                    {screen.map((items, screenIndex) => {
+                      const items2 = items.booking_content?.[dateIndex];
+                      if (!items2) {
+                        return <div key={`c_${screenIndex}_${dateIndex}`} />;
+                      }
+                      return (
+                        <div
+                          key={`c_${screenIndex}_${dateIndex}`}
+                          className="min-h-[100px] rounded-lg p-2 flex items-center gap-1"
+                        >
+                          <div className="flex flex-wrap flex-1 min-w-0">
+                            {renderMediaListBox(items2)}
+                          </div>
+                          <div className="shrink-0 w-[26px]">
+                            {items2?.DisplaySlot > 0 &&
+                              (isTodayOrBefore(items2.BookingDate) ? (
+                                canPublish ? (
+                                  <div
+                                    onClick={() =>
+                                      handleSelectScreenAddmedia(
+                                        screenIndex + 1,
+                                        items,
+                                        items2
+                                      )
+                                    }
+                                    className="flex justify-center items-center cursor-pointer"
+                                  >
+                                    <MdOutlineModeEditOutline
+                                      size={26}
+                                      className="text-[#6425FE] hover:text-[#3b1694]"
+                                    />
+                                  </div>
+                                ) : null
+                              ) : (
+                                <div
+                                  onClick={() =>
+                                    handleViewMediaAllocation(
+                                      screenIndex + 1,
+                                      items,
+                                      dateIndex
+                                    )
+                                  }
+                                  className="flex justify-center items-center cursor-pointer"
+                                >
+                                  <IoMdEye
+                                    size={26}
+                                    className="text-[#6425FE] hover:text-[#3b1694]"
+                                  />
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
           {/* Right Panel */}
         </div>
       </div>
-      {showPublishScreen && (
-        <a
-          onClick={() => setShowPublishScreen(!showPublishScreen)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
+
       {showPublishScreen && (
         <Publish_Screen_Booking
           setShowPublishScreen={setShowPublishScreen}
@@ -1013,22 +808,10 @@ const Select_Booking = () => {
         />
       )}
       {openInfoScreenModal && (
-        <a
-          onClick={() => setOpenInfoScreenModal(!openInfoScreenModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-      {openInfoScreenModal && (
         <Screen_Info
           setOpenInfoScreenModal={setOpenInfoScreenModal}
           selectInfoScreen={selectInfoScreen}
           from="edit"
-        />
-      )}
-      {openAdsAllocationModal && (
-        <a
-          onClick={() => setOpenAdsAllocationModal(!openAdsAllocationModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
       {openAdsAllocationModal && (
@@ -1094,26 +877,12 @@ const Select_Booking = () => {
         />
       )}
       {openViewMediaAllocation && (
-        <a
-          onClick={() => {
-            setOpenViewMediaAllocation(!openViewMediaAllocation);
-          }}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-      {openViewMediaAllocation && (
         <View_Allocation
           openViewMediaAllocation={openViewMediaAllocation}
           setOpenViewMediaAllocation={setOpenViewMediaAllocation}
           itemsPanel1={itemsPanel1}
           bookingId={bookingId}
           selectDateView={selectDateView}
-        />
-      )}
-      {showRemoveContent && (
-        <a
-          onClick={() => setShowRemoveContent(!showRemoveContent)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
       {showRemoveContent && (

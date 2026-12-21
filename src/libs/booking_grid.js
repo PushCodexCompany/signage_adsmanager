@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  RiDeleteBin5Line,
-  RiEditLine,
-  RiShareBoxLine,
-  RiVideoAddLine,
-} from "react-icons/ri";
+import { RiEditLine, RiVideoAddLine } from "react-icons/ri";
 
 import { MdDoNotDisturb } from "react-icons/md";
 
@@ -169,188 +164,129 @@ export const GridTable = ({
     });
   };
 
+  const statusInfo = (status) => {
+    switch (status) {
+      case 0:
+        return { text: "Published", cls: "bg-green-100 text-green-700" };
+      case 1:
+        return {
+          text: "Incomplete Booking",
+          cls: "bg-amber-100 text-amber-700",
+        };
+      case 2:
+        return { text: "Non Publish", cls: "bg-gray-100 text-gray-600" };
+      case 3:
+        return { text: "Inactive", cls: "bg-red-100 text-red-600" };
+      default:
+        return { text: "No Status", cls: "bg-gray-100 text-gray-500" };
+    }
+  };
+
+  const iconBtn = (onClick, Icon, label) => (
+    <button className="relative group" onClick={onClick}>
+      <Icon size={23} className="text-[#6425FE] hover:text-[#3b1694]" />
+      <div
+        className="absolute bottom-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 font-poppins bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
+        style={{ pointerEvents: "none" }}
+      >
+        {label}
+      </div>
+    </button>
+  );
+
   const renderTableData = () => {
     return (
       <>
-        {data?.map((row, index) => (
-          <tr key={row.BookingID}>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-md flex justify-center">
-                {row.BookingID}
-              </div>
-            </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200 ">
-              <div className="flex group relative">
+        {data?.map((row) => {
+          const status = statusInfo(row.BookingStatus);
+          return (
+            <tr key={row.BookingID} className="h-[72px]">
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="font-poppins text-md flex justify-center">
+                  {row.BookingID}
+                </div>
+              </td>
+              <td className="px-4 py-3 border-b border-gray-200">
                 <div
-                  // onClick={() => handleSelectBooking(row)}
-                  className="font-poppins text-xl  text-[#6425FE]"
+                  className="font-poppins text-lg text-[#6425FE] truncate"
+                  title={row.BookingName}
                 >
-                  {row.BookingName.length > 20 ? (
-                    <>
-                      {row.BookingName.slice(0, 17) + "..."}
-                      <span
-                        style={{ pointerEvents: "none" }}
-                        className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      >
-                        {row.BookingName}
-                      </span>
-                    </>
-                  ) : (
-                    <>{row.BookingName}</>
-                  )}
+                  {row.BookingName}
                 </div>
-              </div>
-
-              <div className="font-poppins text-sm text-gray-500">
-                {row.AdvertiserName}
-              </div>
-            </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200 ">
-              <div className="font-poppins text-md flex justify-center">
-                {format(row.BookingStartDate, "dd MMM yyyy")} -{" "}
-                {format(row.BookingEndDate, "dd MMM yyyy")}
-              </div>
-            </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="flex items-center justify-center">
-                <img
-                  className="w-[60px] h-[60px] rounded-md border border-gray-300 shadow-sm object-cover"
-                  src={
-                    row.AdvertiserLogo
-                      ? row.AdvertiserLogo
-                      : `https://ui-avatars.com/api/?name=${
-                          row.AdvertiserName
-                        }&background=${"000000"}&color=fff`
-                  }
-                  alt={row.AdvertiserName}
-                />
-              </div>
-            </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-xl flex justify-center items-center">
-                {row.TotalScreen ? row.TotalScreen : 0}
-              </div>
-            </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-xl flex justify-center items-center">
-                {row.SlotPerDay ? row.SlotPerDay : 0}
-              </div>
-            </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-md flex justify-center items-center">
-                {row.BookingStatus === 0
-                  ? "Published"
-                  : row.BookingStatus === 1
-                  ? "Incomplete Booking"
-                  : row.BookingStatus === 2
-                  ? "Non Publish"
-                  : row.BookingStatus === 3
-                  ? "Inactive"
-                  : "No Status"}
-              </div>
-            </td>
-
-            {row.BookingStatus === 1 ? (
-              <td className="px-6 py-4 text-center whitespace-nowrap border-b  border-gray-200">
-                <div className="space-x-3">
-                  {page_permission?.view ? (
-                    <button
-                      onClick={() => onClickEdit(row)}
-                      className="relative group"
-                    >
-                      <RiEditLine
-                        size={23}
-                        className="text-[#6425FE] hover:text-[#3b1694]"
-                      />
-                      <div
-                        className="absolute bottom-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 font-poppins bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                        style={{ pointerEvents: "none" }}
-                      >
-                        Complete Booking
-                      </div>
-                    </button>
-                  ) : (
-                    <></>
-                  )}
-                  {page_permission?.delete ? (
-                    <>
-                      {row.BookingStatus !== 3 ? (
-                        <button
-                          onClick={() => handleDeleteBooking(row)}
-                          className="relative group"
-                        >
-                          <MdDoNotDisturb
-                            size={23}
-                            className="text-[#6425FE] hover:text-[#3b1694]"
-                          />
-                          <div
-                            className="absolute bottom-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 font-poppins bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                            style={{ pointerEvents: "none" }}
-                          >
-                            Inactive Booking
-                          </div>
-                        </button>
-                      ) : (
-                        <></>
-                      )}
-                    </>
-                  ) : (
-                    <></>
-                  )}
+                <div
+                  className="font-poppins text-sm text-gray-500 truncate"
+                  title={row.AdvertiserName}
+                >
+                  {row.AdvertiserName}
                 </div>
               </td>
-            ) : (
-              <td className="px-6 py-4 text-center whitespace-nowrap border-b  border-gray-200">
-                <div className="space-x-3">
-                  {page_permission_content?.view ? (
-                    <button
-                      className="relative group"
-                      onClick={() => handleSelectBooking(row)}
-                    >
-                      <RiVideoAddLine
-                        size={23}
-                        className="text-[#6425FE] hover:text-[#3b1694]"
-                      />
-                      <div
-                        className="absolute bottom-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 font-poppins bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                        style={{ pointerEvents: "none" }}
-                      >
-                        Manage Content
-                      </div>
-                    </button>
-                  ) : (
-                    <></>
-                  )}
-                  {page_permission?.delete ? (
-                    <>
-                      {row.BookingStatus !== 3 ? (
-                        <button
-                          onClick={() => handleDeleteBooking(row)}
-                          className="relative group"
-                        >
-                          <MdDoNotDisturb
-                            size={23}
-                            className="text-[#6425FE] hover:text-[#3b1694]"
-                          />
-                          <div
-                            className="absolute bottom-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 font-poppins bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                            style={{ pointerEvents: "none" }}
-                          >
-                            Inactive Booking
-                          </div>
-                        </button>
-                      ) : (
-                        <></>
-                      )}
-                    </>
-                  ) : (
-                    <></>
-                  )}
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="font-poppins text-sm text-center">
+                  {format(row.BookingStartDate, "dd MMM yyyy")} -{" "}
+                  {format(row.BookingEndDate, "dd MMM yyyy")}
                 </div>
               </td>
-            )}
-          </tr>
-        ))}
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="flex items-center justify-center">
+                  <img
+                    className="w-[48px] h-[48px] rounded-md border border-gray-300 shadow-sm object-cover"
+                    src={
+                      row.AdvertiserLogo
+                        ? row.AdvertiserLogo
+                        : `https://ui-avatars.com/api/?name=${
+                            row.AdvertiserName
+                          }&background=${"000000"}&color=fff`
+                    }
+                    alt={row.AdvertiserName}
+                  />
+                </div>
+              </td>
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="font-poppins text-lg flex justify-center items-center">
+                  {row.TotalScreen ? row.TotalScreen : 0}
+                </div>
+              </td>
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="font-poppins text-lg flex justify-center items-center">
+                  {row.SlotPerDay ? row.SlotPerDay : 0}
+                </div>
+              </td>
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="flex justify-center">
+                  <div
+                    className={`font-poppins text-xs font-semibold px-3 py-1 rounded-full text-center ${status.cls}`}
+                  >
+                    {status.text}
+                  </div>
+                </div>
+              </td>
+              <td className="px-3 py-3 border-b border-gray-200">
+                <div className="flex justify-center items-center space-x-3 pr-8">
+                  {row.BookingStatus === 1
+                    ? page_permission?.view &&
+                      iconBtn(
+                        () => onClickEdit(row),
+                        RiEditLine,
+                        "Complete Booking"
+                      )
+                    : page_permission_content?.view &&
+                      iconBtn(
+                        () => handleSelectBooking(row),
+                        RiVideoAddLine,
+                        "Manage Content"
+                      )}
+                  {page_permission?.delete &&
+                    row.BookingStatus !== 3 &&
+                    iconBtn(
+                      () => handleDeleteBooking(row),
+                      MdDoNotDisturb,
+                      "Inactive Booking"
+                    )}
+                </div>
+              </td>
+            </tr>
+          );
+        })}
       </>
     );
   };
@@ -406,29 +342,39 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1  bg-gray-200 z-10">
+        <div className="w-auto min-h-[780px] overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[1100px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "6%" }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "10%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
-                <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[10px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   ID
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Booking Name
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[300px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Start Date - End Date
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[150px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Customer
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[150px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Screens
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[150px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Slots
                 </th>
-                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[250px]">
+                <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   Content Status
                 </th>
                 <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
@@ -439,7 +385,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

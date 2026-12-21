@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Header, Navbar } from "../components";
 import { useLocation } from "react-router-dom";
-import {
-  IoIosPlayCircle,
-  IoIosCalendar,
-  IoIosInformationCircleOutline,
-  IoMdTrash,
-} from "react-icons/io";
+import { IoIosCalendar, IoIosInformationCircleOutline, IoMdTrash } from "react-icons/io";
 
 import { RiEditLine } from "react-icons/ri";
 import { PiMonitor } from "react-icons/pi";
@@ -19,7 +14,6 @@ import New_Screen from "../components/New_Screen";
 import "react-datepicker/dist/react-datepicker.css";
 import User from "../libs/admin";
 
-import Filter from "../components/Filter";
 import Add_Screen_Event_Booking from "../components/Add_Screen_Event_Booking";
 import Swal from "sweetalert2";
 import Detail_Screen_Booking from "../components/Detail_Screen_Booking";
@@ -789,634 +783,375 @@ const Create_Event_Booking = () => {
     };
 
     return (
-      <div className="grid grid-cols-6">
-        <div className="col-span-3 ">
-          <div className="flex">
-            {editing ? (
-              <input
-                type="text"
-                value={value}
-                onChange={handleChange}
-                onKeyPress={handleKeyPress}
-                onBlur={handleBlur}
-                autoFocus
-                className="font-poppins font-semibold text-2xl w-[95%] pl-2 border border-gray-200 rounded-lg"
-              />
-            ) : (
-              <div className="font-poppins font-semibold text-2xl w-[95%] pl-2 border border-gray-200 rounded-lg">
-                {value}
-              </div>
-            )}
+      <div className="flex items-center gap-2">
+        {editing ? (
+          <input
+            type="text"
+            value={value}
+            onChange={handleChange}
+            onKeyPress={handleKeyPress}
+            onBlur={handleBlur}
+            autoFocus
+            className="font-poppins font-semibold text-xl sm:text-2xl w-full max-w-xl px-3 py-1 border border-gray-300 rounded-lg outline-none focus:border-primary"
+          />
+        ) : (
+          <div
+            className="font-poppins font-semibold text-xl sm:text-2xl px-3 py-1 border border-gray-200 rounded-lg truncate max-w-xl"
+            title={value}
+          >
+            {value}
           </div>
-        </div>
-        <div className="col-span-3">
-          <div className="flex justify-start items-center">
-            {page_permission?.update ? (
-              <RiEditLine
-                className="text-[26px] text-[#6425FE] hover:text-[#3b1694] ml-2 cursor-pointer"
-                onClick={handleClick}
-              />
-            ) : (
-              <></>
-            )}
-          </div>
-        </div>
+        )}
+        {page_permission?.update && (
+          <RiEditLine
+            className="shrink-0 text-[26px] text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
+            onClick={handleClick}
+          />
+        )}
       </div>
     );
   };
 
+  const isSelectedCell = (screenIndex, dateIndex) =>
+    bookingSelect?.some(
+      (b) => b.screenIndex === screenIndex && b.dateIndex === dateIndex
+    );
+
+  const cellInfo = (screenIndex, dateIndex, cell) => {
+    const selected = isSelectedCell(screenIndex, dateIndex);
+    const free = cell.MaxSlot - parseInt(cell.UsedTotal);
+    const used = parseInt(cell.UsedTotal);
+
+    if (selected && cell.UsedSlot > 0) {
+      return {
+        bg: "bg-[#FD6822] cursor-pointer",
+        text: "text-white",
+        label: `Booked ${used}/${cell.MaxSlot}`,
+      };
+    }
+    if (selected) {
+      return {
+        bg: "bg-[#FFBD49] cursor-pointer",
+        text: "text-[#4A4A4A]",
+        label: `Selected ${used + booking_slot}/${cell.MaxSlot}`,
+      };
+    }
+    if (free >= booking_slot) {
+      return {
+        bg: "bg-[#018C41] cursor-pointer",
+        text: "text-white",
+        label: `Available ${used}/${cell.MaxSlot}`,
+      };
+    }
+    return {
+      bg: "bg-[#5C5C5C] pointer-events-none",
+      text: "text-white",
+      label:
+        free === 0
+          ? `Full ${used}/${cell.MaxSlot}`
+          : parseInt(cell.MaxSlot) - used <= booking_slot
+          ? `Not Available ${used}/${cell.MaxSlot}`
+          : "",
+    };
+  };
+
+  const handleCellClick = (screenIndex, dateIndex, items, cell) => {
+    if (!(page_permission?.create || page_permission?.update)) return;
+    if (cell.UsedSlot > 0) {
+      handleRemoveScreen(screenIndex, dateIndex, items);
+    } else if (cell.MaxSlot - parseInt(cell.UsedTotal) > 0) {
+      handleSelectScreen(screenIndex, dateIndex, items);
+    }
+  };
+
+  const mediaRuleText = (items) => {
+    const parts = (items.Media_Rules || "").split("x");
+    return `W ${parts[0]} x H ${parts[1]}`;
+  };
+
+  const canEdit = page_permission?.create || page_permission?.update;
+
+  const actionBtn =
+    "flex-1 sm:flex-none sm:w-44 h-11 rounded-lg text-white text-sm lg:text-base bg-primary hover:bg-primary-dark font-poppins transition-colors whitespace-nowrap";
+
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
-        <Header
-          lv1={"Event Booking"}
-          lv1Url={"/event_booking"}
-          lv2={bookingName}
-        />
-        <div className="grid grid-cols-10 mt-5">
-          <div className="col-span-6">
-            {/* <div className="font-poppins font-semibold text-2xl w-[95%] pl-2"> */}
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
+        <Header lv1={"Event Booking"} lv1Url={"/event_booking"} lv2={bookingName} />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mt-5">
+          <div className="min-w-0 lg:flex-1">
             <EditableText initialValue={bookingName} />
-            {/* </div> */}
           </div>
-          <div className="col-span-4">
-            <div className="flex justify-end space-x-1">
-              <>
-                {page_permission?.create || page_permission?.update ? (
-                  <>
-                    <button
-                      onClick={() => setShowAddScreen(true)}
-                      className="w-52 h-10 rounded-md text-white lg:text-base md:text-[12px] bg-[#6425FE] hover:bg-[#3b1694] font-poppins"
-                    >
-                      Add Screen+
-                    </button>
-                    <button
-                      onClick={() => handleSaveScreen()}
-                      className="w-52 h-10 rounded-md text-white lg:text-base md:text-[12px] bg-[#6425FE] hover:bg-[#3b1694] font-poppins"
-                    >
-                      Save Draft
-                    </button>
-                    <button
-                      onClick={() => handleConfirmbooking()}
-                      className="w-52 h-10 rounded-md text-white lg:text-base md:text-[12px] bg-[#6425FE] hover:bg-[#3b1694] font-poppins"
-                    >
-                      Confirm Booking
-                    </button>
-                  </>
-                ) : (
-                  <></>
-                )}
-              </>
+          {canEdit && (
+            <div className="flex flex-wrap gap-2 lg:justify-end">
+              <button onClick={() => setShowAddScreen(true)} className={actionBtn}>
+                Add Screen+
+              </button>
+              <button onClick={() => handleSaveScreen()} className={actionBtn}>
+                Save Draft
+              </button>
+              <button
+                onClick={() => handleConfirmbooking()}
+                className={actionBtn}
+              >
+                Confirm Booking
+              </button>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* <Filter
-          setFilterScreen={setFilterScreen}
-          filter_screen={filter_screen}
-        /> */}
-
-        <div className="mt-7 grid grid-cols-8 md:space-x-2">
-          <div className="col-span-2">
-            <div>
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
+          {/* Left Panel */}
+          <div className="rounded-2xl border border-line p-4">
+            <div className="flex flex-row lg:flex-col items-center gap-4">
               <img
-                className={`block mx-auto mt-30px lg:w-[250px] lg:h-[250px] md:w-[150px] md:h-[150px] rounded-3xl object-cover border border-gray-300 shadow-sm`}
+                className="shrink-0 w-[96px] h-[96px] sm:w-[140px] sm:h-[140px] lg:w-[220px] lg:h-[220px] rounded-3xl object-cover border border-gray-300 shadow-sm"
                 src={
                   merchandise.AdvertiserLogo
                     ? merchandise.AdvertiserLogo
-                    : `https://ui-avatars.com/api/?name=${
-                        merchandise.AdvertiserName
-                      }&background=${"000000"}&color=fff`
+                    : `https://ui-avatars.com/api/?name=${merchandise.AdvertiserName}&background=000000&color=fff`
                 }
                 alt={merchandise.AdvertiserName}
               />
-            </div>
-            <div className="mt-2">
-              <div className="flex justify-center items-center">
-                <div className="font-poppins lg:text-xl md:text-md font-bold text-[#2F3847]">
+              <div className="min-w-0 lg:text-center">
+                <div className="font-poppins text-xl font-bold text-[#2F3847] break-words">
                   {merchandise.AdvertiserName}
                 </div>
-              </div>
-              <div className="flex justify-center items-center">
-                <div className="font-poppins lg:text-sm md:text-xs text-[#6F6F6F]">
+                <div className="font-poppins text-sm text-[#6F6F6F]">
                   {merchandise.AccountCode}
                 </div>
               </div>
-              <div className="h-[360px] overflow-y-auto mt-5">
-                {screenData.length > 0 ? (
-                  screenData.map((items, index) => (
-                    <div
-                      key={index}
-                      className="flex justify-center items-center mt-3 "
-                    >
-                      <div
-                        className={`border border-gray-300 rounded-lg lg:w-[80%] md:w-[100%] h-[90px] shadow-sm`}
-                        // onClick={() => toggleScreenFromAllScreen(items)}
-                      >
-                        <div className="grid grid-cols-10 md:space-x-1">
-                          <div className="col-span-2 flex justify-center items-center">
-                            <PiMonitor size={40} color={"#59606C"} />
-                          </div>
-                          <div className="col-span-6">
-                            <div className="flex justify-start items-center group relative ">
-                              <div className="font-poppins lg:text-xl md:text-md font-bold">
-                                {items.ScreenName.length > 15 ? (
-                                  <>
-                                    {items.ScreenName.slice(0, 12) + "..."}
-                                    <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-                                      {items.ScreenName}
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>{items.ScreenName}</>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex justify-start items-center group relative">
-                              <div className="font-poppins text-sm md:text-xs text-[#8A8A8A]">
-                                {items.ScreenLocation.length > 25 ? (
-                                  <>
-                                    {items.ScreenLocation.slice(0, 23) + "..."}
-                                    <div
-                                      style={{ pointerEvents: "none" }}
-                                      className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                    >
-                                      {items.ScreenLocation}
-                                    </div>
-                                  </>
-                                ) : (
-                                  <>
-                                    {items.ScreenLocation || "No Location ..."}
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex justify-start items-center">
-                              {items.screen_status === 0 ||
-                              !items.screen_status ? (
-                                <div className="bg-red-500 w-[6px] h-[6px]  rounded-xl"></div>
-                              ) : (
-                                <div className="bg-[#00C32B] w-[6px] h-[6px]  rounded-xl"></div>
-                              )}
-                              <div className="font-poppins text-xs p-[2px]">
-                                {items.screen_status === 0 ||
-                                !items.screen_status
-                                  ? "Offline"
-                                  : "Online"}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-span-2 flex flex-col justify-center items-center space-y-2">
-                            <IoIosInformationCircleOutline
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSelectInfoScreen(items, "right");
-                                // const data = findScreenData(items, "info");
-                                // handleSelectInfoScreen(data, "left");
-                              }}
-                              size={22}
-                              className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                            />
+            </div>
 
-                            {screenData.some(
-                              (screen) => screen.ScreenID === items.ScreenID
-                            ) && (
-                              <>
-                                {page_permission?.delete ? (
-                                  <>
-                                    <IoMdTrash
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleDeleteClick(items);
-                                      }}
-                                      size={22}
-                                      className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                                    />
-                                    {/* {deleteModalIndex[index] && (
-                                      <div className="absolute left-[200px] lg:left-[600px] lg:top-[680px] flex items-center">
-                                        <div className="bg-black bg-opacity-80 w-[400px] h-[130px] p-8 rounded shadow-sm">
-                                          <p className="font-poppins text-xs text-white">
-                                            Do You Want to Delete This Screen ?
-                                          </p>
-                                          <div className="flex justify-center items-center mt-5">
-                                            <button
-                                              className="bg-[#6425FE] hover:bg-[#3b1694] w-[76px] h-[30px] text-white font-poppins text-xs px-4 py-2 mr-2 rounded"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleConfirmDelete(
-                                                  index,
-                                                  items.ScreenID
-                                                );
-                                              }}
-                                            >
-                                              Yes
-                                            </button>
-                                            <button
-                                              className="bg-[#6425FE] hover:bg-[#3b1694] w-[76px] h-[30px] text-white font-poppins text-xs px-4 py-2 rounded"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleCancelDelete(index);
-                                              }}
-                                            >
-                                              No
-                                            </button>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    )} */}
-                                  </>
-                                ) : (
-                                  <></>
-                                )}
-                              </>
-                            )}
-                          </div>
+            <div className="mt-5 max-h-[360px] overflow-y-auto space-y-3 pr-1 custom-scrollbar">
+              {screenData.length > 0 ? (
+                screenData.map((items, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-3 border border-gray-300 rounded-lg px-3 py-2 min-h-[80px] shadow-sm"
+                  >
+                    <PiMonitor size={36} color={"#59606C"} className="shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className="font-poppins text-lg font-bold truncate"
+                        title={items.ScreenName}
+                      >
+                        {items.ScreenName}
+                      </div>
+                      <div
+                        className="font-poppins text-xs text-[#8A8A8A] truncate"
+                        title={items.ScreenLocation}
+                      >
+                        {items.ScreenLocation || "No Location ..."}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div
+                          className={`w-[6px] h-[6px] rounded-xl ${
+                            items.screen_status === 0 || !items.screen_status
+                              ? "bg-red-500"
+                              : "bg-[#00C32B]"
+                          }`}
+                        />
+                        <div className="font-poppins text-xs">
+                          {items.screen_status === 0 || !items.screen_status
+                            ? "Offline"
+                            : "Online"}
                         </div>
                       </div>
                     </div>
-                  ))
-                ) : (
-                  <div className="h-[400px] border border-gray-300 flex justify-center items-center text-gray-500 text-2xl">
-                    No Screen(s) Selected
+                    <div className="shrink-0 flex flex-col items-center gap-2">
+                      <IoIosInformationCircleOutline
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectInfoScreen(items, "right");
+                        }}
+                        size={22}
+                        className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+                      />
+                      {page_permission?.delete && (
+                        <IoMdTrash
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteClick(items);
+                          }}
+                          size={22}
+                          className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+                        />
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
+                ))
+              ) : (
+                <div className="h-[160px] border border-dashed border-gray-300 rounded-lg flex justify-center items-center text-gray-500 text-lg text-center px-3">
+                  No Screen(s) Selected
+                </div>
+              )}
             </div>
           </div>
           {/* Left Panel */}
 
           {/* Right Panel */}
-          <div className="col-span-6 border-1 border-gray-300">
-            <div className="p-3">
-              <div className="flex items-center space-x-2">
-                <div className="flex items-center space-x-2">
-                  <IoIosCalendar
-                    size={20}
-                    className="bg-[#59606C] text-[#FFFFFF] w-10 h-10 rounded-lg"
-                  />
-                  <div>
-                    <div className="flex justify-center items-center space-x-2">
-                      <div className="font-poppins lg:text-xl text-md font-bold">
-                        Booking Period :
-                      </div>
-                      <div className="font-poppins lg:text-2xl text-xl  ">
-                        {booking_date.length > 0 && (
-                          <div>{` ${format(
-                            booking_date[0],
-                            "EEE dd MMM yyyy"
-                          )} - ${format(
-                            booking_date[booking_date.length - 1],
-                            "EEE dd MMM yyyy"
-                          )}`}</div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="font-poppins text-xs">
-                      {`You Select ${booking_slot} Slot(s)`}
-                    </div>
+          <div className="rounded-2xl border border-line p-3 sm:p-4 min-w-0">
+            <div className="flex items-center gap-3">
+              <IoIosCalendar
+                size={20}
+                className="shrink-0 bg-[#59606C] text-[#FFFFFF] w-10 h-10 rounded-lg"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <div className="font-poppins text-base lg:text-xl font-bold">
+                    Booking Period :
                   </div>
+                  {booking_date.length > 0 && (
+                    <div className="font-poppins text-base sm:text-xl lg:text-2xl">
+                      {`${format(booking_date[0], "EEE dd MMM yyyy")} - ${format(
+                        booking_date[booking_date.length - 1],
+                        "EEE dd MMM yyyy"
+                      )}`}
+                    </div>
+                  )}
+                </div>
+                <div className="font-poppins text-xs">
+                  {`You Select ${booking_slot} Slot(s)`}
                 </div>
               </div>
+            </div>
 
-              <div className="lg:w-[1140px] w-[520px] h-[630px] overflow-x-auto overflow-y-auto  mt-5">
-                <div className="grid grid-cols-12 space-x-1 mt-3">
-                  <div className="col-span-3 lg:col-span-1">
-                    <div className="min-w-[100%]">
-                      <div className="sticky top-0 z-10">
-                        <div className="flex items-center space-x-2">
-                          {bookingSelect.length <= 0 ? (
-                            <div
-                              onClick={() => {
-                                if (
-                                  page_permission?.create ||
-                                  page_permission?.update
-                                ) {
-                                  handleSelectAllAvilable();
-                                }
-                              }}
-                              className="lg:min-w-[100px] min-w-[100px h-[90px] bg-[#6425FE] hover:bg-[#3b1694] rounded-lg flex flex-col items-center justify-center cursor-pointer"
-                            >
-                              <div className="text-xs font-poppins text-white">
-                                Select all
-                              </div>
-                              <div className="text-xs font-poppins text-white">
-                                available
-                              </div>
-                            </div>
-                          ) : (
-                            <div
-                              onClick={() => {
-                                if (
-                                  page_permission?.create ||
-                                  page_permission?.update
-                                ) {
-                                  handleDeselectAllAvilable();
-                                }
-                              }}
-                              className="lg:min-w-[100px] min-w-[100px h-[90px] bg-[#6425FE] hover:bg-[#3b1694] rounded-lg flex flex-col items-center justify-center cursor-pointer"
-                            >
-                              <div className="text-xs font-poppins text-white">
-                                Deselect All
-                              </div>
-                            </div>
-                          )}
-
-                          {screenData.length > 0 &&
-                            screenData.map((items, screenIndex) => (
-                              <>
-                                <div
-                                  key={screenIndex}
-                                  className="h-[90px] min-w-[250px] rounded-lg bg-white flex items-center border border-gray-300 shadow-sm"
-                                >
-                                  <div className="grid grid-cols-12">
-                                    <div className="col-span-2 flex justify-center items-center">
-                                      <PiMonitor size={40} color={"#59606C"} />
-                                    </div>
-                                    <div className="col-span-9">
-                                      <div className="flex justify-start items-center">
-                                        <div className="font-poppins text-xl font-bold relative group">
-                                          {items.ScreenName.length > 12 ? (
-                                            <>
-                                              {items.ScreenName.slice(0, 9) +
-                                                "..."}
-                                              <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                                {items.ScreenName}
-                                              </div>
-                                            </>
-                                          ) : (
-                                            <>{items.ScreenName}</>
-                                          )}
-                                        </div>
-                                      </div>
-                                      <div className="flex justify-start items-center">
-                                        <div className="font-poppins text-xs">
-                                          Max Capacity {items.MaxSlot}/Day
-                                        </div>
-                                      </div>
-                                      <div className="flex justify-start items-center">
-                                        <div className="w-full font-poppins text-xs bg-[#FD6822] text-white rounded-lg p-[2px]">
-                                          <div className="flex items-center justify-center ">
-                                            Media Rule
-                                          </div>
-                                          <div className="flex items-center justify-center">
-                                            {`W ${
-                                              items.Media_Rules.split("x")[0]
-                                            } x H ${
-                                              items.Media_Rules.split("x")[1]
-                                            }`}
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div className="col-span-1 flex justify-center items-center">
-                                      <IoIosInformationCircleOutline
-                                        onClick={() =>
-                                          handleSelectInfoScreen(items, "right")
-                                        }
-                                        size={22}
-                                        className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </>
-                            ))}
+            <div className="mt-4 max-h-[70vh] overflow-auto rounded-xl border border-line custom-scrollbar">
+              <div
+                className="inline-grid gap-x-2 gap-y-3 p-2"
+                style={{
+                  gridTemplateColumns:
+                    screenData.length > 0
+                      ? `100px repeat(${screenData.length}, 250px)`
+                      : "100px minmax(0, 1fr)",
+                }}
+              >
+                {/* header row */}
+                <div className="sticky top-0 left-0 z-30 bg-white pb-1">
+                  {bookingSelect.length <= 0 ? (
+                    <div
+                      onClick={() => canEdit && handleSelectAllAvilable()}
+                      className="w-[100px] h-[90px] bg-[#6425FE] hover:bg-[#3b1694] rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors"
+                    >
+                      <div className="text-xs font-poppins text-white">
+                        Select all
+                      </div>
+                      <div className="text-xs font-poppins text-white">
+                        available
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={() => canEdit && handleDeselectAllAvilable()}
+                      className="w-[100px] h-[90px] bg-[#6425FE] hover:bg-[#3b1694] rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors"
+                    >
+                      <div className="text-xs font-poppins text-white">
+                        Deselect All
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {screenData.length === 0 && (
+                  <div
+                    className="flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-line px-4"
+                    style={{
+                      gridColumn: 2,
+                      gridRow: `1 / span ${booking_date.length + 1}`,
+                    }}
+                  >
+                    <div className="font-poppins text-lg text-gray-500">
+                      No screens added yet
+                    </div>
+                    <div className="font-poppins text-sm text-muted mt-1">
+                      {page_permission?.update
+                        ? "Click “Add Screen+” to choose the screens for this booking."
+                        : "There are no screens in this booking."}
+                    </div>
+                  </div>
+                )}
+                {screenData.map((items, screenIndex) => (
+                  <div
+                    key={`h_${screenIndex}`}
+                    className="sticky top-0 z-20 bg-white pb-1"
+                  >
+                    <div className="h-[90px] rounded-lg flex items-center gap-2 px-2 border border-gray-300 shadow-sm">
+                      <PiMonitor
+                        size={36}
+                        color={"#59606C"}
+                        className="shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="font-poppins text-lg font-bold truncate"
+                          title={items.ScreenName}
+                        >
+                          {items.ScreenName}
+                        </div>
+                        <div className="font-poppins text-xs">
+                          Max Capacity {items.MaxSlot}/Day
+                        </div>
+                        <div className="w-full font-poppins text-xs bg-[#FD6822] text-white rounded-lg p-[2px] text-center">
+                          <div>Media Rule</div>
+                          <div>{mediaRuleText(items)}</div>
                         </div>
                       </div>
+                      <IoIosInformationCircleOutline
+                        onClick={() => handleSelectInfoScreen(items, "right")}
+                        size={22}
+                        className="shrink-0 cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+                      />
+                    </div>
+                  </div>
+                ))}
 
-                      <div>
-                        {booking_date.length > 0 &&
-                          booking_date.map((items, index) => (
-                            <div key={index} className="mt-3 space-x-2">
-                              <div
-                                className={`lg:min-w-[100px] min-w-[100px] h-[80px] bg-[#59606C] rounded-lg flex flex-col justify-center items-center`}
-                              >
-                                <div className="text-xs font-poppins text-white">
-                                  {format(items, "EEE")}
-                                </div>
-                                <div className="text-3xl font-poppins text-white">
-                                  {format(items, "dd")}
-                                </div>
-                                <div className="text-xs font-poppins text-white">
-                                  {format(items, "MMM yyyy")}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
+                {/* date rows */}
+                {booking_date.map((date, dateIndex) => (
+                  <React.Fragment key={dateIndex}>
+                    <div className="sticky left-0 z-10 bg-white">
+                      <div className="w-[100px] h-[80px] bg-[#59606C] rounded-lg flex flex-col justify-center items-center">
+                        <div className="text-xs font-poppins text-white">
+                          {format(date, "EEE")}
+                        </div>
+                        <div className="text-3xl font-poppins text-white">
+                          {format(date, "dd")}
+                        </div>
+                        <div className="text-xs font-poppins text-white">
+                          {format(date, "MMM yyyy")}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="col-span-9 lg:col-span-11">
-                    <div className="grid grid-cols-6 ">
-                      <div className="flex space-x-2">
-                        {screenData.length > 0 &&
-                          screenData.map((items, screenIndex) => (
-                            <>
-                              <div
-                                key={screenIndex}
-                                className="h-[90px] min-w-[250px] rounded-lg "
-                              >
-                                <div className="grid grid-cols-10">
-                                  <div className="col-span-2 flex justify-center items-center">
-                                    {/* <PiMonitor size={40} color={"#59606C"} /> */}
-                                  </div>
-                                  <div className="col-span-6">
-                                    <div className="flex justify-start items-center">
-                                      <div className="font-poppins text-xl font-bold relative group">
-                                        {items.ScreenName.length > 12 ? (
-                                          <>
-                                            {items.ScreenName.slice(0, 9) +
-                                              "..."}
-                                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                              {items.ScreenName}
-                                            </div>
-                                          </>
-                                        ) : (
-                                          <>{items.ScreenName}</>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div className="flex justify-start items-center">
-                                      <div className="font-poppins text-xs">
-                                        Max Capacity {items.MaxSlot}/Day
-                                      </div>
-                                    </div>
-                                    <div className="flex justify-start items-center">
-                                      <div className="w-full font-poppins text-xs bg-[#FD6822] text-white rounded-lg p-[2px]">
-                                        <div className="flex items-center justify-center ">
-                                          Media Rule
-                                        </div>
-                                        <div className="flex items-center justify-center">
-                                          {`W ${
-                                            items.Media_Rules.split("x")[0]
-                                          } x H ${
-                                            items.Media_Rules.split("x")[1]
-                                          }`}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="col-span-2 flex justify-center items-center">
-                                    {/* <IoIosInformationCircleOutline
-                                      onClick={() =>
-                                        handleSelectInfoScreen(items, "right")
-                                      }
-                                      size={22}
-                                      className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
-                                    /> */}
-                                  </div>
-                                </div>
-                                <div className="pl-[10px] mt-[23px] space-y-3">
-                                  {items.booking !== undefined &&
-                                    items.booking
-                                      .slice(0, booking_date.length)
-                                      .map((items2, dateIndex) => (
-                                        <div
-                                          key={dateIndex}
-                                          onClick={() => {
-                                            if (
-                                              page_permission?.create ||
-                                              page_permission?.update
-                                            ) {
-                                              if (items2.UsedSlot > 0) {
-                                                handleRemoveScreen(
-                                                  screenIndex,
-                                                  dateIndex,
-                                                  items
-                                                );
-                                              } else if (
-                                                items2.MaxSlot -
-                                                  parseInt(items2.UsedTotal) >
-                                                0
-                                              ) {
-                                                handleSelectScreen(
-                                                  screenIndex,
-                                                  dateIndex,
-                                                  items
-                                                );
-                                              }
-                                            }
-                                          }}
-                                          className={`${
-                                            bookingSelect?.some(
-                                              (bookingItem) =>
-                                                bookingItem.screenIndex ===
-                                                  screenIndex &&
-                                                bookingItem.dateIndex ===
-                                                  dateIndex &&
-                                                items2.UsedSlot > 0
-                                            )
-                                              ? "bg-[#FD6822] cursor-pointer"
-                                              : bookingSelect?.some(
-                                                  (bookingItem) =>
-                                                    bookingItem.screenIndex ===
-                                                      screenIndex &&
-                                                    bookingItem.dateIndex ===
-                                                      dateIndex
-                                                )
-                                              ? "bg-[#FFBD49] cursor-pointer"
-                                              : items2.MaxSlot -
-                                                  parseInt(items2.UsedTotal) >=
-                                                booking_slot
-                                              ? "bg-[#018C41] cursor-pointer"
-                                              : "bg-[#5C5C5C] pointer-events-none"
-                                          } h-[80px] min-w-[250px] rounded-lg flex justify-center items-center`}
-                                        >
-                                          <div
-                                            className={`font-poppins ${
-                                              bookingSelect?.some(
-                                                (bookingItem) =>
-                                                  bookingItem.screenIndex ===
-                                                    screenIndex &&
-                                                  bookingItem.dateIndex ===
-                                                    dateIndex &&
-                                                  items2.UsedSlot > 0
-                                              )
-                                                ? "text-white"
-                                                : bookingSelect?.some(
-                                                    (bookingItem) =>
-                                                      bookingItem.screenIndex ===
-                                                        screenIndex &&
-                                                      bookingItem.dateIndex ===
-                                                        dateIndex
-                                                  )
-                                                ? "text-[#4A4A4A]"
-                                                : items2.MaxSlot -
-                                                    parseInt(
-                                                      items2.UsedTotal
-                                                    ) >=
-                                                  booking_slot
-                                                ? "text-white"
-                                                : "text-white"
-                                            }`}
-                                          >
-                                            {bookingSelect?.some(
-                                              (bookingItem) =>
-                                                bookingItem.screenIndex ===
-                                                  screenIndex &&
-                                                bookingItem.dateIndex ===
-                                                  dateIndex &&
-                                                items2.UsedSlot > 0
-                                            )
-                                              ? `Booked ${parseInt(
-                                                  items2.UsedTotal
-                                                )}/${items2.MaxSlot}`
-                                              : bookingSelect?.some(
-                                                  (bookingItem) =>
-                                                    bookingItem.screenIndex ===
-                                                      screenIndex &&
-                                                    bookingItem.dateIndex ===
-                                                      dateIndex
-                                                )
-                                              ? `Selected ${
-                                                  parseInt(items2.UsedTotal) +
-                                                  booking_slot
-                                                }/${items2.MaxSlot}`
-                                              : items2.MaxSlot -
-                                                  parseInt(items2.UsedTotal) >=
-                                                booking_slot
-                                              ? `Available ${parseInt(
-                                                  items2.UsedTotal
-                                                )}/${items2.MaxSlot}`
-                                              : items2.MaxSlot -
-                                                  parseInt(items2.UsedTotal) ===
-                                                0
-                                              ? `Full ${parseInt(
-                                                  items2.UsedTotal
-                                                )}/${items2.MaxSlot}`
-                                              : parseInt(items2.MaxSlot) -
-                                                  parseInt(items2.UsedTotal) <=
-                                                booking_slot
-                                              ? `Not Available ${parseInt(
-                                                  items2.UsedTotal
-                                                )}/${items2.MaxSlot}`
-                                              : ""}
-                                          </div>
-                                        </div>
-                                      ))}
-                                </div>
-                              </div>
-                            </>
-                          ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    {screenData.map((items, screenIndex) => {
+                      const cell = items.booking?.[dateIndex];
+                      if (!cell) {
+                        return (
+                          <div key={`c_${screenIndex}_${dateIndex}`} />
+                        );
+                      }
+                      const info = cellInfo(screenIndex, dateIndex, cell);
+                      return (
+                        <div
+                          key={`c_${screenIndex}_${dateIndex}`}
+                          onClick={() =>
+                            handleCellClick(screenIndex, dateIndex, items, cell)
+                          }
+                          className={`${info.bg} h-[80px] rounded-lg flex justify-center items-center`}
+                        >
+                          <div className={`font-poppins ${info.text}`}>
+                            {info.label}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           </div>
           {/* Right Panel */}
         </div>
       </div>
-
-      {showAddScreen && (
-        <a
-          onClick={() => setShowAddScreen(!showAddScreen)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
 
       {showAddScreen && (
         <Add_Screen_Event_Booking
@@ -1446,13 +1181,6 @@ const Create_Event_Booking = () => {
       )}
 
       {openInfoScreenModal && (
-        <a
-          onClick={() => setOpenInfoScreenModal(!openInfoScreenModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {openInfoScreenModal && (
         <Screen_Info
           setOpenInfoScreenModal={setOpenInfoScreenModal}
           selectInfoScreen={selectInfoScreen}
@@ -1464,13 +1192,6 @@ const Create_Event_Booking = () => {
         <New_Screen
           setOpenAddNewScreenModal={setOpenAddNewScreenModal}
           openAddNewScreenModal={openAddNewScreenModal}
-        />
-      )}
-
-      {openConfirmBookingModal && (
-        <a
-          onClick={() => setOpenConfirmBookingModal(!openConfirmBookingModal)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 

@@ -5,6 +5,7 @@ import { GridTable } from "../libs/booking_grid";
 import useCheckPermission from "../libs/useCheckPermission";
 import New_Booking from "../components/New_Booking";
 import Filter from "../components/Filter";
+import EmptyState from "../components/EmptyState";
 import User from "../libs/admin";
 import Permission from "../libs/permission";
 import Swal from "sweetalert2";
@@ -14,6 +15,7 @@ const Booking = () => {
   const { token } = User.getCookieData();
   const [showModalAddNewBooking, setShowModalAddNewBooking] = useState(false);
   const [booking_data, setBookingData] = useState([]);
+  const [booking_loaded, setBookingLoaded] = useState(false);
   const [all_pages, setAllPages] = useState(null);
   const [filter_screen, setFilterScreen] = useState([]);
   const [searchTerm, setSearchTerm] = useState(null);
@@ -30,6 +32,14 @@ const Booking = () => {
   }, []);
 
   const getBookingData = async () => {
+    try {
+      await loadBookingData();
+    } finally {
+      setBookingLoaded(true);
+    }
+  };
+
+  const loadBookingData = async () => {
     if (searchTerm === null) {
       const data = await User.getBooking(token, 1);
       setBookingData(data.booking);
@@ -78,25 +88,19 @@ const Booking = () => {
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Digital Booking"} />
-        <div className="grid grid-cols-10 mt-10">
-          <div className="col-span-6">
-            <div className="font-poppins font-semibold text-2xl">
-              Digital Booking
-            </div>
+        <div className="flex items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="font-poppins font-semibold text-xl sm:text-2xl">
+            Digital Booking
           </div>
-          {page_permission?.create ? (
-            <div className="col-span-4 flex justify-end">
-              <button
-                onClick={() => setShowModalAddNewBooking(true)}
-                className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-full lg:w-[300px] lg:h-[45px] rounded-md shadow-sm"
-              >
-                New Booking +
-              </button>
-            </div>
-          ) : (
-            <></>
+          {page_permission?.create && (
+            <button
+              onClick={() => setShowModalAddNewBooking(true)}
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[220px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              New Booking +
+            </button>
           )}
         </div>
 
@@ -122,20 +126,18 @@ const Booking = () => {
             />
           </div>
         ) : (
-          <div className="flex items-center justify-center h-[550px] text-center ">
-            <div className="font-poppins text-5xl text-[#dedede]">
-              --- No data ---
-            </div>
-          </div>
+          <EmptyState
+            loading={!booking_loaded}
+            title="No bookings found"
+            description={
+              filter_screen.length > 0 || searchTerm
+                ? "No bookings match your search or filter."
+                : "There are no bookings to display yet."
+            }
+            className="min-h-[360px]"
+          />
         )}
       </div>
-
-      {showModalAddNewBooking && (
-        <a
-          onClick={() => setShowModalAddNewBooking(!showModalAddNewBooking)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
 
       {showModalAddNewBooking && (
         <New_Booking setShowModalAddNewBooking={setShowModalAddNewBooking} />

@@ -1,13 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { BiLinkAlt, BiUnlink } from "react-icons/bi";
-import { RiDeleteBin5Line, RiEditLine, RiCalendar2Fill } from "react-icons/ri";
 import User from "../libs/admin";
-import Swal from "sweetalert2";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import firebase_func from "../libs/firebase_func";
-import { filter } from "lodash";
 
 export const GridTable = ({
   screens_data,
@@ -178,8 +174,8 @@ export const GridTable = ({
             const status_screen = row?.screen_status === 1 ? true : false;
 
             return (
-              <tr key={row.id}>
-                <td className="px-6 py-4 whitespace-nowrap border-b border-gray-200">
+              <tr key={row.ScreenID} className="h-[72px]">
+                <td className="px-6 py-4 border-b border-gray-200">
                   <div className="flex items-center">
                     <input
                       type="checkbox"
@@ -189,22 +185,13 @@ export const GridTable = ({
                     />
                   </div>
                 </td>
-                <td className="px-2 py-4 whitespace-nowrap border-b  border-gray-200">
-                  <div className="flex items-center group relative">
-                    <div className="font-poppins text-lg font-bold">
-                      {row.ScreenName.length > 20 ? (
-                        <>
-                          {row.ScreenName.slice(0, 17) + "..."}
-                          <div
-                            style={{ pointerEvents: "none" }}
-                            className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 "
-                          >
-                            {row.ScreenName}
-                          </div>
-                        </>
-                      ) : (
-                        <>{row.ScreenName}</>
-                      )}
+                <td className="px-2 py-4 border-b  border-gray-200">
+                  <div className="flex items-center min-w-0">
+                    <div
+                      className="font-poppins text-lg font-bold truncate"
+                      title={row.ScreenName}
+                    >
+                      {row.ScreenName}
                     </div>
                     {row.screen_status === 1 ? (
                       <div className="bg-[#00C32B] w-1 h-1 rounded-full ml-2"></div>
@@ -213,19 +200,13 @@ export const GridTable = ({
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-4 whitespace-nowrap border-b  border-gray-200">
-                  <div className="flex justify-start items-center group relative">
-                    <div className="font-poppins text-sm text-[#59606C] font-bold ">
-                      {row.ScreenLocation.length > 39 ? (
-                        <>
-                          {row.ScreenLocation.slice(0, 36) + "..."}
-                          <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-                            {row.ScreenLocation}
-                          </span>
-                        </>
-                      ) : (
-                        <>{row.ScreenLocation}</>
-                      )}
+                <td className="px-3 py-4 border-b  border-gray-200">
+                  <div className="flex justify-start items-center min-w-0">
+                    <div
+                      className="font-poppins text-sm text-[#59606C] font-bold truncate"
+                      title={row.ScreenLocation}
+                    >
+                      {row.ScreenLocation}
                     </div>
                   </div>
                   <div className="font-poppins text-sm font-bold">
@@ -233,7 +214,7 @@ export const GridTable = ({
                       ?.NameEN || "No Data"}
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+                <td className="px-6 py-4 border-b  border-gray-200">
                   <div className="font-poppins font-bold">
                     {row?.ScreenRule[0]?.Width && row?.ScreenRule[0]?.Height
                       ? `W ${parseInt(row.ScreenRule[0].Width, 10)}` +
@@ -242,7 +223,7 @@ export const GridTable = ({
                       : "Not Set"}
                   </div>
                 </td>
-                <td className="px-1 py-4 whitespace-nowrap border-b border-gray-200">
+                <td className="px-1 py-4 border-b border-gray-200">
                   <div className="flex flex-wrap">
                     {row.ScreenTag.length > 0 ? (
                       row.ScreenTag.map((items, index) => (
@@ -279,10 +260,10 @@ export const GridTable = ({
                     )}
                   </div>
                 </td>
-                <td className="px-6 py-4 text-center whitespace-nowrap border-b  border-gray-200">
-                  <div className="space-x-2">
+                <td className="px-6 py-4 text-center border-b  border-gray-200">
+                  <div className="flex justify-center">
                     <button
-                      className="w-36 h-6 bg-[#6425FE] text-white text-sm font-poppins rounded-md"
+                      className="px-4 h-8 whitespace-nowrap bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins rounded-md transition-colors"
                       onClick={() => handleClickViewDetail(row)}
                     >
                       View Detail
@@ -348,9 +329,17 @@ export const GridTable = ({
   return (
     <>
       <div>
-        <div className="w-auto h-[300px] overflow-auto">
-          <table className="min-w-full table-auto border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-10">
+        <div className="w-auto overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[900px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "6%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "18%" }} />
+            </colgroup>
+            <thead className="bg-surface">
               <tr>
                 <th className="px-6 py-4 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   <label className="inline-flex items-center space-x-2">
@@ -404,7 +393,7 @@ export const GridTable = ({
             <tbody>{renderTableData()}</tbody>
           </table>
         </div>
-        <div className="flex justify-center items-center mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
           <IoIosArrowBack
             onClick={handlePrevPage}
             size={26}

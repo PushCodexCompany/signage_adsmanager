@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { AiOutlineCloudUpload, AiOutlineCloseCircle } from "react-icons/ai";
-import { IoIosClose, IoIosAddCircle } from "react-icons/io";
-import { BsCheckCircle, BsUpload, BsTrash } from "react-icons/bs";
+import { IoIosAddCircle } from "react-icons/io";
+import Modal from "./Modal";
+import { BsUpload, BsTrash } from "react-icons/bs";
 import Swal from "sweetalert2";
 import User from "../libs/admin";
-import { values } from "lodash";
 
 const Booking_Upload_Media = ({
   setOpenModalUploadMedia,
@@ -449,31 +448,24 @@ const Booking_Upload_Media = ({
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-      {/* Main centered content container */}
-      <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-        {/* Close button - adjust positioning */}
-        <div className="sticky top-0 right-0 z-30 flex justify-end">
-          <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-            <button
-              onClick={() => {
-                setOpenModalUploadMedia(!openModalUploadNewMedia);
-                // setOpenAdsAllocationModal(!openAdsAllocationModal);
-                setUploads({});
-              }}
-            >
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
-          </div>
-        </div>
-
-        {/* Content  */}
-        <div className="flex justify-center items-center mt-8">
-          <div className="font-poppins text-5xl font-bold">New Media</div>
-        </div>
-        <div className="flex justify-center items-center mt-2"></div>
-
-        <div className="mt-5 p-5 h-[500px] overflow-y-auto space-y-2 ">
+    <Modal
+      level={2}
+      title="New Media"
+      onClose={() => {
+        setOpenModalUploadMedia(!openModalUploadNewMedia);
+        setUploads({});
+      }}
+      footer={
+        <button
+          onClick={() => handleUploadMediaByBooking()}
+          className="bg-primary hover:bg-primary-dark disabled:bg-[#bda5fa] w-full sm:w-72 h-12 text-white font-poppins rounded-lg transition-colors"
+          disabled={disableButton}
+        >
+          Submit
+        </button>
+      }
+    >
+      <div className="space-y-2">
           {uploads.length > 0 ? (
             uploads.map((upload) => (
               <div
@@ -583,19 +575,8 @@ const Booking_Upload_Media = ({
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="flex justify-center items-center mt-1">
-          <button
-            onClick={() => handleUploadMediaByBooking()}
-            className={`bg-[#6425FE] disabled:bg-[#bda5fa] w-72 h-10 text-white font-poppins rounded-lg`}
-            disabled={disableButton}
-          >
-            Submit
-          </button>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

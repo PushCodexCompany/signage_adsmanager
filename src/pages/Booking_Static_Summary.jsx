@@ -6,7 +6,6 @@ import { PiMonitor } from "react-icons/pi";
 import { format } from "date-fns";
 import User from "../libs/admin";
 import Swal from "sweetalert2";
-import firebase_func from "../libs/firebase_func";
 
 const Booking_Summary = () => {
   useCheckPermission();
@@ -92,242 +91,140 @@ const Booking_Summary = () => {
   //   setData(screens_data);
   // };
 
+  const logo = merchandise?.AdvertiserLogo
+    ? merchandise.AdvertiserLogo
+    : `https://ui-avatars.com/api/?name=${merchandise?.AdvertiserName}&background=000000&color=fff`;
+
+  const SummaryRow = ({ label, children }) => (
+    <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)] gap-1 sm:gap-4 items-center py-4 border-b border-line last:border-0">
+      <div className="font-poppins text-base lg:text-xl font-bold text-ink-soft">
+        {label}
+      </div>
+      <div className="font-poppins text-base lg:text-xl font-bold min-w-0 break-words">
+        {children}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header
           lv1={"Static Booking"}
           lv1Url={"/static_booking"}
           lv2={"booking_static_pricing_summary"}
         />
-        <div className="mt-5">
-          <div className="font-poppins font-semibold text-2xl w-[95%] pl-2">
-            Booking Static Pricing Summary
-          </div>
+        <div className="mt-6 md:mt-10 font-poppins font-semibold text-xl sm:text-2xl">
+          Booking Static Pricing Summary
         </div>
-        <div className="mt-7 grid grid-cols-8 space-x-1">
+
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
           {/* Left Panel */}
-          <div className="col-span-3 lg:col-span-2 border border-[#CDCDCD] rounded-lg">
-            <div className="p-4">
-              <div className="flex justify-center items-center">
-                <div className="grid grid-cols-5 space-x-3">
-                  <div className="col-span-2">
-                    <img
-                      className={`block mx-auto mt-30px w-[100px] h-[100px] lg:w-[75px] lg:h-[75px] rounded-lg object-cover`}
-                      src={
-                        merchandise.AdvertiserLogo
-                          ? merchandise.AdvertiserLogo
-                          : `https://ui-avatars.com/api/?name=${
-                              merchandise.AdvertiserName
-                            }&background=${"000000"}&color=fff`
-                      }
-                      alt={merchandise.AdvertiserName}
-                    />
-                  </div>
-                  <div className="col-span-3 mt-3">
-                    <div className="font-poppins text-[18px] font-bold">
-                      {booking_name}
-                    </div>
-                    {/* <div className="font-poppins text-[12px] text-[#59606C]">
-                      CDS-BT-230101-004
-                    </div> */}
-                  </div>
-                </div>
+          <div className="rounded-2xl border border-line p-4">
+            <div className="flex items-center gap-4">
+              <img
+                className="shrink-0 w-[64px] h-[64px] rounded-xl object-cover border border-gray-300"
+                src={logo}
+                alt={merchandise?.AdvertiserName}
+              />
+              <div
+                className="font-poppins text-lg font-bold break-words min-w-0"
+                title={booking_name}
+              >
+                {booking_name}
               </div>
-              <div className="h-[550px] overflow-y-auto mt-5">
-                {screen.length > 0 &&
-                  screen.map((items, index) => (
-                    <div
-                      key={index}
-                      className="flex justify-center items-center mt-2 "
-                    >
+            </div>
+            <div className="mt-4 space-y-2 lg:max-h-[560px] overflow-y-auto pr-1">
+              {screen.length > 0 &&
+                screen.map((items, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-3 border border-gray-300 rounded-lg p-2 shadow-sm"
+                  >
+                    <PiMonitor size={40} color={"#59606C"} className="shrink-0" />
+                    <div className="min-w-0 flex-1">
                       <div
-                        className={`border border-gray-300 rounded-lg w-[90%] h-[75px] shadow-sm`}
+                        className="font-poppins font-bold truncate"
+                        title={items.ScreenName}
                       >
-                        <div className="grid grid-cols-10">
-                          <div className="col-span-2 flex justify-center items-center">
-                            <PiMonitor size={45} color={"#59606C"} />
-                          </div>
-                          <div className="col-span-6">
-                            <div className="flex justify-start items-center group relative">
-                              <div className="font-poppins md:text-lg lg:text-md font-bold">
-                                {items.ScreenName.length > 15 ? (
-                                  <>
-                                    {items.ScreenName.slice(0, 12) + "..."}
-                                    <span
-                                      style={{ pointerEvents: "none" }}
-                                      className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                                    >
-                                      {items.ScreenName}
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>{items.ScreenName}</>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex justify-start items-center group relative">
-                              <div className="font-poppins text-sm text-[#8A8A8A]">
-                                {items.ScreenLocation.length > 25 ? (
-                                  <>
-                                    {items.ScreenLocation.slice(0, 23) + "..."}
-                                    <div
-                                      style={{ pointerEvents: "none" }}
-                                      className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[150px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
-                                    >
-                                      {items.ScreenLocation}
-                                    </div>
-                                  </>
-                                ) : (
-                                  <>
-                                    {items.ScreenLocation || "No Location ..."}
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex justify-start items-center space-x-1">
-                              {items.screen_status === 0 ? (
-                                <div className="bg-red-500 w-[6px] h-[6px]  rounded-xl"></div>
-                              ) : (
-                                <div className="bg-[#00C32B] w-[6px] h-[6px]  rounded-xl"></div>
-                              )}
-                              <div className="font-poppins text-xs p-[2px]">
-                                {items.screen_status === 0
-                                  ? "Offline"
-                                  : "Online"}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-span-2 flex flex-col justify-center items-center mr-3">
-                            <div className="border border-[#6425FE] w-[50px] rounded-md">
-                              <div className="flex justify-center items-center">
-                                <div className="font-poppins text-[12px] font-bold">
-                                  {items.screen_booking_amount} Slots
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                        {items.ScreenName}
+                      </div>
+                      <div
+                        className="font-poppins text-sm text-[#8A8A8A] truncate"
+                        title={items.ScreenLocation}
+                      >
+                        {items.ScreenLocation || "No Location ..."}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div
+                          className={`w-[6px] h-[6px] rounded-full ${
+                            items.screen_status === 0
+                              ? "bg-red-500"
+                              : "bg-[#00C32B]"
+                          }`}
+                        />
+                        <div className="font-poppins text-xs">
+                          {items.screen_status === 0 ? "Offline" : "Online"}
                         </div>
                       </div>
                     </div>
-                  ))}
-              </div>
+                    <div className="shrink-0 border border-primary rounded-md px-2 py-0.5 font-poppins text-xs font-bold whitespace-nowrap">
+                      {items.screen_booking_amount} Slots
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
-          {/* Left Panel */}
 
           {/* Right Panel */}
-          <div className="col-span-5 lg:col-span-6 border border-[#CDCDCD] rounded-lg">
-            <div className="p-4">
-              <div className="flex justify-center items-center mt-20">
-                <div className="font-poppins text-[48px] font-bold">
-                  {booking_name} Summary
-                </div>
+          <div className="rounded-2xl border border-line p-4 sm:p-6 lg:p-8">
+            <div className="text-center">
+              <div className="font-poppins text-2xl sm:text-4xl font-bold break-words">
+                {booking_name} Summary
               </div>
-              <div className="flex justify-center items-center text-center">
-                <div className="font-poppins text-[#8A8A8A] text-[18px] ">
-                  Review an Estimated Advertising Costs for Your Booking
-                </div>
-              </div>
-              <div className="flex justify-center items-center mt-10">
-                <div className="grid grid-cols-8 space-x-3 w-full">
-                  <div className="col-span-2" />
-                  <div className="col-span-2 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold ">
-                      Period:
-                    </div>
-                  </div>
-                  <div className="col-span-4 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold">
-                      {period.length > 0 && (
-                        <div>{` ${format(
-                          period[0],
-                          "EEE dd MMM yyyy"
-                        )} - ${format(
-                          period[period.length - 1],
-                          "EEE dd MMM yyyy"
-                        )}`}</div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-center items-center mt-5">
-                <div className="grid grid-cols-8 space-x-3 w-full">
-                  <div className="col-span-1 lg:col-span-2" />
-                  <div className="col-span-3 lg:col-span-2 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold ">
-                      Slot Per Day:
-                    </div>
-                  </div>
-                  <div className="col-span-4 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold">
-                      {slotPerDays}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-center items-center mt-5">
-                <div className="grid grid-cols-8 space-x-3 w-full">
-                  <div className="col-span-1 lg:col-span-2" />
-                  <div className="col-span-3 lg:col-span-2 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold ">
-                      Customer:
-                    </div>
-                  </div>
-                  <div className="col-span-4 flex justify-start items-center">
-                    <img
-                      className={`block mt-30px w-[56px] h-[56px] rounded-lg object-cover`}
-                      src={
-                        merchandise.AdvertiserLogo
-                          ? merchandise.AdvertiserLogo
-                          : `https://ui-avatars.com/api/?name=${
-                              merchandise.AdvertiserName
-                            }&background=${"000000"}&color=fff`
-                      }
-                      alt={merchandise.AdvertiserName}
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-center items-center mt-5">
-                <div className="grid grid-cols-8 space-x-3 w-full">
-                  <div className="col-span-2" />
-                  <div className="col-span-2 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold ">
-                      Total Slot:
-                    </div>
-                  </div>
-                  <div className="col-span-4 flex justify-start items-center">
-                    <div className="font-poppins text-[18px] lg:text-[24px] font-bold">
-                      {total_slot}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-center items-center space-x-3 mt-10">
-                <button
-                  onClick={() => navigate(-1)}
-                  className="border border-[#6425FE] w-[187px] h-[48px] rounded-lg font-poppins font-bold text-[#6425FE]"
-                >
-                  Back
-                </button>
-                <button
-                  onClick={() => handleConfirmBooking()}
-                  className="bg-[#6425FE] w-[187px] h-[48px] rounded-lg font-poppins font-bold text-white"
-                >
-                  Confirm
-                </button>
-              </div>
-              <div className="flex justify-center items-center space-x-3 mt-3">
-                <div className="font-poppins text-[15px]">
-                  Please Confirm to Proceed
-                </div>
+              <div className="mt-2 font-poppins text-[#8A8A8A] text-base sm:text-lg">
+                Review an Estimated Advertising Costs for Your Booking
               </div>
             </div>
+
+            <div className="mt-8 max-w-3xl mx-auto">
+              <SummaryRow label="Period:">
+                {period.length > 0 &&
+                  `${format(period[0], "EEE dd MMM yyyy")} - ${format(
+                    period[period.length - 1],
+                    "EEE dd MMM yyyy"
+                  )}`}
+              </SummaryRow>
+              <SummaryRow label="Slot Per Day:">{slotPerDays}</SummaryRow>
+              <SummaryRow label="Customer:">
+                <img
+                  className="w-[56px] h-[56px] rounded-lg object-cover border border-gray-300"
+                  src={logo}
+                  alt={merchandise?.AdvertiserName}
+                />
+              </SummaryRow>
+              <SummaryRow label="Total Slot:">{total_slot}</SummaryRow>
+            </div>
+
+            <div className="mt-8 flex flex-col sm:flex-row justify-center items-center gap-3">
+              <button
+                onClick={() => navigate(-1)}
+                className="border border-primary hover:bg-primary/5 w-full sm:w-[187px] h-12 rounded-lg font-poppins font-bold text-primary transition-colors"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => handleConfirmBooking()}
+                className="bg-primary hover:bg-primary-dark w-full sm:w-[187px] h-12 rounded-lg font-poppins font-bold text-white transition-colors"
+              >
+                Confirm
+              </button>
+            </div>
+            <div className="mt-3 text-center font-poppins text-sm">
+              Please Confirm to Proceed
+            </div>
           </div>
-          {/* Right Panel */}
         </div>
       </div>
     </>

@@ -1,8 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { IoIosClose } from "react-icons/io";
+import Modal from "./Modal";
 import { PiWarningCircleFill } from "react-icons/pi";
-import _ from "lodash";
 import Swal from "sweetalert2";
 import User from "../libs/admin";
 
@@ -115,64 +114,37 @@ const Confirm_Static_Booking = ({
     return result;
   };
 
-  return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-      {/* Main centered content container */}
-      <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-        {/* Close button - adjust positioning */}
-        <div className="sticky top-0 right-0 z-30 flex justify-end">
-          <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-            <button
-              onClick={() =>
-                setOpenConfirmBookingModal(!openConfirmBookingModal)
-              }
-            >
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
-          </div>
-        </div>
+  const closeModal = () => setOpenConfirmBookingModal(false);
 
-        {/* Content  */}
-        <div className="mt-28">
-          <div className="p-3">
-            <div className="flex justify-center items-center">
-              <PiWarningCircleFill size={200} color="#2F3847" />
-            </div>
-            <div className="flex justify-center items-center text-center ">
-              <div className="font-poppins text-4xl font-bold">
-                ยืนยัน Confirm Booking?
-              </div>
-            </div>
-            <div className="flex justify-center items-center text-center mt-3">
-              <div className="font-poppins text-lg ">
-                ยืนยัน Confirm Booking : {bookingName}
-                <br /> <b>Important:</b> เมื่อ Confirm Booking แล้ว
-                จะไม่สามารถแก้ไข Slot ของ Media ได้อีก <br /> กดปุ่ม ‘ยืนยัน’
-                เพื่อดำเนินการต่อไป.
-              </div>
-            </div>
-            <div className="flex justify-center items-center text-center mt-5">
-              <button
-                onClick={() => handleConfirmBookingScreen()}
-                className="bg-[#6425FE] hover:bg-[#3b1694] w-[300px] h-[48px] rounded-lg text-white font-poppins font-bold"
-              >
-                ยืนยัน
-              </button>
-            </div>
-            <div className="flex justify-center items-center text-center mt-3">
-              <button
-                onClick={() =>
-                  setOpenConfirmBookingModal(!openConfirmBookingModal)
-                }
-                className="border-2 border-[#6425FE]  w-[300px] h-[48px] rounded-lg text-[#6425FE] font-poppins font-bold"
-              >
-                ยกเลิก
-              </button>
-            </div>
-          </div>
+  return (
+    <Modal title="Confirm Booking" onClose={closeModal}>
+      <div className="flex flex-col items-center justify-center text-center min-h-full py-4">
+        <PiWarningCircleFill size={140} color="#2F3847" />
+        <div className="font-poppins text-2xl sm:text-4xl font-bold mt-2">
+          ยืนยัน Confirm Booking?
+        </div>
+        <div className="font-poppins text-base sm:text-lg mt-3 max-w-2xl">
+          ยืนยัน Confirm Booking : {bookingName}
+          <br /> <b>Important:</b> เมื่อ Confirm Booking แล้ว
+          จะไม่สามารถแก้ไข Slot ของ Media ได้อีก <br /> กดปุ่ม ‘ยืนยัน’
+          เพื่อดำเนินการต่อไป.
+        </div>
+        <div className="flex flex-col items-center gap-3 mt-6 w-full">
+          <button
+            onClick={() => handleConfirmBookingScreen()}
+            className="bg-primary hover:bg-primary-dark w-full sm:w-[300px] h-12 rounded-lg text-white font-poppins font-bold transition-colors"
+          >
+            ยืนยัน
+          </button>
+          <button
+            onClick={closeModal}
+            className="border-2 border-primary hover:bg-primary/5 w-full sm:w-[300px] h-12 rounded-lg text-primary font-poppins font-bold transition-colors"
+          >
+            ยกเลิก
+          </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

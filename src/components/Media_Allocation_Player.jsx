@@ -1,5 +1,5 @@
 import React from "react";
-import { IoIosClose } from "react-icons/io";
+import Modal from "./Modal";
 import ReactPlayer from "react-player";
 
 const Media_Player = ({
@@ -21,79 +21,55 @@ const Media_Player = ({
     ? parseInt(contentProperties.height)
     : 100;
 
-  // Determine if image is horizontal or vertical
   const isHorizontal = width > height;
-  const baseWidth = isHorizontal ? "600px" : "400px";
-  const baseHeight = isHorizontal ? "400px" : "600px";
-  const lgWidth = isHorizontal ? "890px" : "500px";
-  const lgHeight = isHorizontal ? "500px" : "890px";
+  const size = mediaDisplay.ContentProperties
+    ? parseFloat(JSON.parse(mediaDisplay.ContentProperties).size).toFixed(2)
+    : "0";
+
+  const handleClose = () => {
+    setModalPlayerOpen(!modalPlayerOpen);
+    setMediaDisplay([]);
+    setMainModal(!main_modal);
+  };
 
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-      {/* Main centered content container */}
-      <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-        {/* Close button - adjust positioning */}
-        <div className="sticky top-0 right-0 z-30 flex justify-end">
-          <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-            <button
-              onClick={() => {
-                setModalPlayerOpen(!modalPlayerOpen);
-                setMediaDisplay([]);
-                setMainModal(!main_modal);
-              }}
-            >
-              <IoIosClose size={25} color={"#6425FE"} />
-            </button>
+    <Modal
+      level={3}
+      title={`Media : ${
+        mediaDisplay.ContentName ? mediaDisplay.ContentName : "No Media Name ..."
+      }`}
+      subtitle={`Media Size : ${size} MB`}
+      onClose={handleClose}
+    >
+      <div className="h-full flex items-center justify-center">
+        {mediaDisplay.ContentTypeName === "Image" ? (
+          <img
+            className="block mx-auto max-w-full max-h-[55vh] object-contain rounded-2xl"
+            src={mediaDisplay.ContentSource}
+            alt={mediaDisplay.ContentName}
+          />
+        ) : (
+          <div
+            className={`w-full max-h-[55vh] ${
+              isHorizontal
+                ? "max-w-3xl aspect-video"
+                : "max-w-[280px] aspect-[9/16]"
+            }`}
+          >
+            <ReactPlayer
+              className="react-player"
+              url={mediaDisplay.ContentSource}
+              muted
+              loop
+              playing
+              width="100%"
+              height="100%"
+              controls={true}
+            />
           </div>
-        </div>
-
-        {/* Content  */}
-        <div className="flex justify-center items-center text-center mt-5">
-          <div className="font-poppins text-xl lg:text-4xl font-bold">
-            Media :{" "}
-            {mediaDisplay.ContentName
-              ? mediaDisplay.ContentName
-              : "No Media Name ..."}
-          </div>
-        </div>
-        <div className="mt-10">
-          <div className="flex justify-center items-center">
-            {mediaDisplay.ContentTypeName === "Image" ? (
-              <img
-                className={`block mx-auto mt-30px w-[${baseWidth}] h-[${baseHeight}] lg:w-[${lgWidth}] lg:h-[${lgHeight}] object-cover rounded-3xl`}
-                src={mediaDisplay.ContentSource}
-                alt={mediaDisplay.ContentName}
-              />
-            ) : (
-              <ReactPlayer
-                className="react-player"
-                url={mediaDisplay.ContentSource}
-                muted
-                autoplay
-                loop
-                playing
-                width={isHorizontal ? "60%" : "20%"}
-                height={isHorizontal ? "60%" : "20%"}
-                controls={true}
-              />
-            )}
-          </div>
-          <div className="mt-5 mb-5">
-            <div className="flex justify-center items-center">
-              <div className="font-poppins text-2xl">
-                <b>Media Size :</b>{" "}
-                {mediaDisplay.ContentProperties
-                  ? parseFloat(
-                      JSON.parse(mediaDisplay.ContentProperties).size
-                    ).toFixed(2)
-                  : "0"}{" "}
-                MB
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };
 

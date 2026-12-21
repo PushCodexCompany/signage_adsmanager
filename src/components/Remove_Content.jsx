@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   IoIosClose,
   IoIosCloseCircle,
@@ -6,6 +6,8 @@ import {
   IoIosRemoveCircle,
   IoIosAddCircle,
 } from "react-icons/io";
+import ReactDOM from "react-dom";
+import Modal, { Section } from "./Modal";
 import { format } from "date-fns";
 import Remove_From_Screen from "./Remove_From_Screen";
 import DatePicker from "react-datepicker";
@@ -277,257 +279,155 @@ const Remove_Content = ({
     });
   };
 
+  const portalToBody = ({ children }) =>
+    ReactDOM.createPortal(children, document.body);
+
+  const dpCls =
+    "p-2 rounded-lg border border-gray-300 shadow-sm w-full text-sm font-poppins";
+
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-        {/* Main centered content container */}
-        <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-          {/* Close button - adjust positioning */}
-          <div className="sticky top-0 right-0 z-30 flex justify-end">
-            <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-              <button onClick={() => setShowRemoveContent(!showRemoveContent)}>
-                <IoIosClose size={25} color={"#6425FE"} />
-              </button>
+      <Modal
+        title="Deallocation"
+        subtitle="Define when and where your advertisements will be displayed for maximum impact."
+        onClose={() => setShowRemoveContent(!showRemoveContent)}
+        footer={
+          <button
+            onClick={() => handleRemoveContent()}
+            className="w-full sm:w-[260px] h-12 bg-primary hover:bg-primary-dark rounded-lg text-white font-poppins font-bold transition-colors"
+          >
+            Confirm
+          </button>
+        }
+      >
+        <div className="max-w-3xl mx-auto space-y-4">
+          <Section title="Booking Period">
+            <div className="font-poppins font-medium text-lg">
+              {booking_date.length > 0 &&
+                `${format(booking_date[0], "EEE dd MMM yyyy")} - ${format(
+                  booking_date[booking_date.length - 1],
+                  "EEE dd MMM yyyy"
+                )}`}
             </div>
-          </div>
-          <div className="p-3">
-            <div className="flex flex-col lg:flex-row">
-              <div className="w-full p-1">
-                <div className="mt-10">
-                  <div className="flex justify-center items-center">
-                    <div className="font-poppins text-[#2F3847] text-[44px] font-bold">
-                      Deallocation
-                    </div>
-                  </div>
-                  <div className="flex justify-center items-center">
-                    <div className="font-poppins text-[#2F3847] text-[14px] text-center">
-                      Define when and where your advertisements will be
-                      displayed for maximum impact.
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-10 h-[450px] lg:h-[450px]">
-                  {/* Booking Period */}
-                  <div className="grid grid-cols-12">
-                    <div className="col-span-1" />
-                    <div className="col-span-3 flex justify-end items-center">
-                      <div className="font-poppins font-bold">
-                        Booking Period :
-                      </div>
-                    </div>
-                    <div className="col-span-1" />
-                    <div className="col-span-6">
-                      <div className="font-poppins font-medium  text-lg">
-                        {` ${format(
-                          booking_date[0],
-                          "EEE dd MMM yyyy"
-                        )} - ${format(
-                          booking_date[booking_date.length - 1],
-                          "EEE dd MMM yyyy"
-                        )}`}
-                      </div>
-                    </div>
-                    <div className="col-span-1" />
-                  </div>
-                  {/* Remove from Screen */}
-                  <div className="grid grid-cols-12 mt-5">
-                    <div className="col-span-1" />
-                    <div className="col-span-3 mt-2 flex justify-end items-center">
-                      <div className="font-poppins font-bold">
-                        Remove from Screens :
-                      </div>
-                    </div>
-                    <div className="col-span-1" />
-                    <div className="col-span-4 border border-[#D9D9D9] rounded-md shadow-sm">
-                      <div className="p-2">
-                        <div className="grid grid-cols-5">
-                          <div className="col-span-4">
-                            <div className="flex flex-wrap">
-                              {screenRemoveContent.length > 0 &&
-                                screenRemoveContent.map((screen, index) => (
-                                  <div
-                                    key={index}
-                                    className="border border-gray-300 rounded-sm bg-[#D9D9D9] flex justify-center items-center mb-1 mr-1 px-2 py-1"
-                                    style={{ flexBasis: "calc(50% - 8px)" }}
-                                  >
-                                    <div className="font-poppins text-xs font-bold">
-                                      {screen.ScreenName}
-                                    </div>
+          </Section>
 
-                                    <IoIosClose
-                                      size={20}
-                                      className="cursor-pointer text-[#6425FE]"
-                                      onClick={() =>
-                                        handleDeleteScreenFromRemoveContent(
-                                          index,
-                                          screen.ScreenID
-                                        )
-                                      }
-                                    />
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                          <div className="col-span-1">
-                            <div className="flex justify-between items-center">
-                              {screenRemoveContent.length > 1 && (
-                                <IoIosCloseCircle
-                                  onClick={() => {
-                                    const filteredScreen = screen.filter(
-                                      (screen) =>
-                                        screen.ScreenID === screenSelect
-                                    );
-                                    const output = {
-                                      [screenSelect]: true,
-                                    };
-                                    setCheckboxes(output);
-                                    setScreenRemoveContent(filteredScreen);
-                                  }}
-                                  size={24}
-                                  className="mt-1 text-[#6425FE] hover:text-[#3b1694]"
-                                />
-                              )}
-
-                              <div className="flex justify-center items-center w-full">
-                                <IoIosAdd
-                                  size={24}
-                                  className="mt-1 text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
-                                  onClick={handleToggleDropdownRemoveScreen}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-span-3" />
-                  </div>
-                  {/* Remove from Periods */}
-                  <div className="grid grid-cols-12 mt-5">
-                    <div className="col-span-1" />
-                    <div className="col-span-3 flex justify-end items-start pt-3">
-                      <div className="font-poppins font-bold">
-                        Remove from Periods :
-                      </div>
-                    </div>
-                    <div className="col-span-1" />
-                    <div
-                      className={`col-span-4 space-y-1 ${
-                        datePickers.length > 3
-                          ? "h-[300px] lg:h-[300px] overflow-y-auto"
-                          : ""
-                      }`}
-                    >
-                      {datePickers.map((items, index) => (
-                        <div
-                          key={index}
-                          className="grid grid-cols-6 border border-[#D9D9D9] rounded-md "
-                        >
-                          <div className="col-span-2 p-2 flex justify-center items-center">
-                            <div className="font-poppins">
-                              <DatePicker
-                                selected={items.startDate}
-                                selectsStart
-                                startDate={new Date()}
-                                endDate={items.endDate}
-                                minDate={new Date()}
-                                maxDate={booking_date[booking_date.length - 1]}
-                                dateFormat="yyyy-MM-dd"
-                                onChange={(date) =>
-                                  handleStartDateChange(index, date)
-                                }
-                                className="p-2 rounded-lg shadow-sm w-full text-xs"
-                              />
-                            </div>
-                          </div>
-                          <div className="col-span-1 p-2 flex justify-center items-center">
-                            -
-                          </div>
-                          <div className="col-span-2 p-2">
-                            <div className="font-poppins">
-                              <DatePicker
-                                selected={items.endDate}
-                                selectsEnd
-                                startDate={new Date()}
-                                endDate={items.endDate}
-                                minDate={new Date()}
-                                maxDate={booking_date[booking_date.length - 1]}
-                                dateFormat="yyyy-MM-dd"
-                                onChange={(date) =>
-                                  handleEndDateChange(index, date)
-                                }
-                                className="p-2 rounded-lg shadow-sm w-full text-xs"
-                              />
-                            </div>
-                          </div>
-                          <div className="col-span-1 p-2 flex justify-center items-center">
-                            <IoIosRemoveCircle
-                              size={24}
-                              className="mt-1 ml-2 text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
-                              onClick={() => handleRemoveDatePicker(index)}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                      <div className="grid grid-cols-5 border border-[#D9D9D9] rounded-md shadow-sm">
-                        <div className="col-span-4">
-                          <div className="p-2">
-                            <div className="flex flex-wrap">
-                              <div className="font-poppins text-[#AFAFAF]">
-                                Add Period
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-span-1">
-                          <div className="p-2">
-                            <div className="flex justify-center items-center">
-                              <IoIosAddCircle
-                                size={24}
-                                onClick={handleAddDatePicker}
-                                className="mt-1 text-[#6425FE] hover:text-[#3b1694]"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-span-3" />
-                  </div>
-                </div>
-                <div>
+          <Section title="Remove from Screens">
+            <div className="flex items-start gap-2 border border-[#D9D9D9] rounded-md shadow-sm p-2">
+              <div className="flex flex-wrap gap-1 flex-1 min-w-0">
+                {screenRemoveContent.map((screen, index) => (
                   <div
-                    className={`grid grid-cols-10 
-                    `}
+                    key={index}
+                    className="border border-gray-300 rounded-sm bg-[#D9D9D9] flex items-center px-2 py-1 max-w-full"
                   >
-                    <div className="col-span-2" />
-                    <div className="col-span-7">
-                      <div className="flex">
-                        <div className="font-poppins">
-                          <b>Note :</b> Modifications made will only affect the
-                          screens and periods within the booked timeframe.
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-span-1" />
-                  </div>
-                  <div className="flex justify-center items-center space-x-2 mt-3">
-                    <button
-                      onClick={() => handleRemoveContent()}
-                      className="w-[250px] h-[48px] bg-[#6425FE] hover:bg-[#3b1694] rounded-md text-white font-poppins font-bold"
+                    <div
+                      className="font-poppins text-xs font-bold truncate"
+                      title={screen.ScreenName}
                     >
-                      Confirm
-                    </button>
-                    {/* <button className="w-[250px] h-[48px] border border-[#6425FE] rounded-md text-[#6425FE] font-poppins font-bold">
-                      Clear Slot
-                    </button> */}
+                      {screen.ScreenName}
+                    </div>
+                    <IoIosClose
+                      size={20}
+                      className="shrink-0 cursor-pointer text-[#6425FE]"
+                      onClick={() =>
+                        handleDeleteScreenFromRemoveContent(
+                          index,
+                          screen.ScreenID
+                        )
+                      }
+                    />
                   </div>
-                </div>
+                ))}
+              </div>
+              <div className="shrink-0 flex items-center gap-1">
+                {screenRemoveContent.length > 1 && (
+                  <IoIosCloseCircle
+                    onClick={() => {
+                      const filteredScreen = screen.filter(
+                        (screen) => screen.ScreenID === screenSelect
+                      );
+                      const output = {
+                        [screenSelect]: true,
+                      };
+                      setCheckboxes(output);
+                      setScreenRemoveContent(filteredScreen);
+                    }}
+                    size={24}
+                    className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+                  />
+                )}
+                <IoIosAdd
+                  size={24}
+                  className="text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
+                  onClick={handleToggleDropdownRemoveScreen}
+                />
               </div>
             </div>
+          </Section>
+
+          <Section title="Remove from Periods">
+            <div
+              className={`space-y-2 ${
+                datePickers.length > 3 ? "max-h-[300px] overflow-y-auto pr-1" : ""
+              }`}
+            >
+              {datePickers.map((items, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-2 border border-[#D9D9D9] rounded-md p-2"
+                >
+                  <div className="flex-1 min-w-0 font-poppins">
+                    <DatePicker
+                      selected={items.startDate}
+                      selectsStart
+                      startDate={new Date()}
+                      endDate={items.endDate}
+                      minDate={new Date()}
+                      maxDate={booking_date[booking_date.length - 1]}
+                      dateFormat="yyyy-MM-dd"
+                      onChange={(date) => handleStartDateChange(index, date)}
+                      popperContainer={portalToBody}
+                      className={dpCls}
+                    />
+                  </div>
+                  <div className="shrink-0">-</div>
+                  <div className="flex-1 min-w-0 font-poppins">
+                    <DatePicker
+                      selected={items.endDate}
+                      selectsEnd
+                      startDate={new Date()}
+                      endDate={items.endDate}
+                      minDate={new Date()}
+                      maxDate={booking_date[booking_date.length - 1]}
+                      dateFormat="yyyy-MM-dd"
+                      onChange={(date) => handleEndDateChange(index, date)}
+                      popperContainer={portalToBody}
+                      className={dpCls}
+                    />
+                  </div>
+                  <IoIosRemoveCircle
+                    size={24}
+                    className="shrink-0 text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
+                    onClick={() => handleRemoveDatePicker(index)}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between border border-[#D9D9D9] rounded-md shadow-sm p-2">
+              <div className="font-poppins text-[#AFAFAF]">Add Period</div>
+              <IoIosAddCircle
+                size={24}
+                onClick={handleAddDatePicker}
+                className="cursor-pointer text-[#6425FE] hover:text-[#3b1694]"
+              />
+            </div>
+          </Section>
+
+          <div className="font-poppins text-sm">
+            <b>Note :</b> Modifications made will only affect the screens and
+            periods within the booked timeframe.
           </div>
         </div>
-      </div>
+      </Modal>
 
       {isRemoveFromScreen && (
         <Remove_From_Screen
