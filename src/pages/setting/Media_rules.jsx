@@ -7,6 +7,7 @@ import User from "../../libs/admin";
 import Permission from "../../libs/permission";
 import Swal from "sweetalert2";
 import Filter from "../../components/Filter";
+import EmptyState from "../../components/EmptyState";
 
 const Media_rules = () => {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ const Media_rules = () => {
   const [page_permission, setPagePermission] = useState([]);
   const [filter_screen, setFilterScreen] = useState([]);
   const [searchTerm, setSearchTerm] = useState(null);
+  const [rules_loaded, setRulesLoaded] = useState(false);
 
   useEffect(() => {
     getMediaRulesData();
@@ -26,6 +28,14 @@ const Media_rules = () => {
   }, []);
 
   const getMediaRulesData = async () => {
+    try {
+      await loadMediaRulesData();
+    } finally {
+      setRulesLoaded(true);
+    }
+  };
+
+  const loadMediaRulesData = async () => {
     const { token } = User.getCookieData();
     const media_rules = await User.getMediaRules(token);
     setMediaRulesData(media_rules);
@@ -59,29 +69,23 @@ const Media_rules = () => {
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Setting"} lv2={"media_rule"} />
-        <div className="grid grid-cols-10 mt-10">
-          <div className="col-span-6">
-            <div className="font-poppins font-semibold text-2xl">
-              Media Rule
-            </div>
+        <div className="flex items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="font-poppins font-semibold text-xl sm:text-2xl">
+            Media Rule
           </div>
-          {page_permission?.create ? (
-            <div className="col-span-4 flex justify-end">
-              <button
-                onClick={() =>
-                  navigate("/setting/media_rule/create", {
-                    state: { isView: false },
-                  })
-                }
-                className="bg-[#6425FE]  hover:bg-[#3b1694] text-white text-sm font-poppins w-full lg:w-[300px] lg:h-[45px] rounded-md shadow-sm"
-              >
-                New Media Rule +
-              </button>
-            </div>
-          ) : (
-            <></>
+          {page_permission?.create && (
+            <button
+              onClick={() =>
+                navigate("/setting/media_rule/create", {
+                  state: { isView: false },
+                })
+              }
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[220px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              New Media Rule +
+            </button>
           )}
         </div>
         <Filter
@@ -89,7 +93,7 @@ const Media_rules = () => {
           filter_screen={filter_screen}
           page_name={"mdRule"}
         />
-        <div className="mt-5">
+        <div className="mt-2">
           {media_rules.length > 0 ? (
             <GridTable
               media_rules={media_rules}
@@ -97,11 +101,11 @@ const Media_rules = () => {
               page_permission={page_permission}
             />
           ) : (
-            <div className="flex items-center justify-center h-[550px] text-center ">
-              <div className="font-poppins text-5xl text-[#dedede]">
-                --- No Media rule(s) ---
-              </div>
-            </div>
+            <EmptyState
+              loading={!rules_loaded}
+              title="No media rules found"
+              className="min-h-[360px]"
+            />
           )}
         </div>
       </div>

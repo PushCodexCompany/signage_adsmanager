@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header, Navbar } from "../../../components";
+import EmptyState from "../../../components/EmptyState";
 import { RiDeleteBin5Line, RiEditLine } from "react-icons/ri";
 import useCheckPermission from "../../../libs/useCheckPermission";
 import Encryption from "../../../libs/encryption";
@@ -12,6 +13,7 @@ import Edit_Role_permission from "../../../components/Edit_Role_permission";
 
 const Role_permission = () => {
   useCheckPermission();
+  const [searchTerm, setSearchTerm] = useState(null);
   const navigate = useNavigate();
   const [child_permissions, setChildPermission] = useState([]);
   const [select_role, setSelectRole] = useState(0);
@@ -24,7 +26,7 @@ const Role_permission = () => {
   const { permission } = User.getPermission();
 
   const [page_permission, setPagePermission] = useState([]);
-  const [searchTerm, setSearchTerm] = useState(null);
+  const [roles_loaded, setRolesLoaded] = useState(false);
 
   useEffect(() => {
     getPermission();
@@ -32,6 +34,14 @@ const Role_permission = () => {
   }, []);
 
   const getPermission = async () => {
+    try {
+      await loadPermission();
+    } finally {
+      setRolesLoaded(true);
+    }
+  };
+
+  const loadPermission = async () => {
     const user_permission = await User.getUserRoles(token);
     // const child_permission = user_permission?.map((item) => {
     //   const convertedPermissions =
@@ -239,14 +249,14 @@ const Role_permission = () => {
       };
 
       return (
-        <div className="col-span-1">
-          <div className="grid grid-rows-5 gap-4">
+        <div className="col-span-1 rounded-xl border border-line p-4">
+          <div className="flex flex-col gap-3">
             <div className="flex justify-start items-center group relative">
               <div className="font-poppins text-md font-bold">
                 {fullTitle ? (
                   <>
                     {title}
-                    <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 min-w-[200px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                    <span className="absolute top-full left-0 mt-2 min-w-[200px] w-auto p-2 bg-black text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                       {fullTitle[0].toUpperCase() + fullTitle.slice(1)}
                     </span>
                   </>
@@ -257,10 +267,10 @@ const Role_permission = () => {
             </div>
             {filteredItems.map((item, index) => (
               <div
-                className="grid grid-cols-4 space-x-4 lg:space-x-2"
+                className="flex items-center gap-3"
                 key={index}
               >
-                <div className="col-span-1">
+                <div className="shrink-0">
                   <label className="inline-flex items-center space-x-2">
                     <input
                       type="checkbox"
@@ -293,8 +303,8 @@ const Role_permission = () => {
                     </span>
                   </label>
                 </div>
-                <div className="col-span-3">
-                  <div className="font-poppins md:text-xs md:mt-[2px] lg:mt-0 lg:text-base">
+                <div>
+                  <div className="font-poppins text-sm">
                     {item[0].toUpperCase() + item.slice(1)}
                   </div>
                 </div>
@@ -326,13 +336,13 @@ const Role_permission = () => {
 
       return (
         <>
-          <div className="grid grid-cols-7 mt-5">
-            <div className="col-span-3">
+          <div className="mt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {/* ------------------ */}
               {Object.keys(data).map((item, index) => (
-                <div className="mb-5" key={index}>
-                  <div className="grid grid-cols-7 gap-4">
-                    <div className="col-span-1 flex items-center justify-center">
+                <div className="rounded-xl border border-line p-4" key={index}>
+                  <div className="flex items-center gap-4">
+                    <div className="shrink-0 flex items-center justify-center">
                       <label className="inline-flex items-center">
                         <input
                           type="checkbox"
@@ -365,8 +375,8 @@ const Role_permission = () => {
                         </span>
                       </label>
                     </div>
-                    <div className="col-span-6">
-                      <div className="font-poppins font-bold">
+                    <div className="min-w-0">
+                      <div className="font-poppins font-semibold text-sm">
                         {item
                           .replace(/_/g, " ")
                           .replace(
@@ -391,54 +401,38 @@ const Role_permission = () => {
 
     return (
       <>
-        <div className="flex flex-wrap">
-          <div className="w-full">
-            <div className="rounded-lg h-[50px] flex items-center mt-3 ">
-              <div className="flex flex-col lg:flex-row">
-                <div className="w-full lg:w-3/4 flex justify-center items-center">
-                  <a
-                    className={
-                      "w-[full] lg:w-[300px] font-poppins text-base font-bold  px-5 py-3  rounded block leading-normal " +
-                      (openTab === 1
-                        ? "text-white bg-[#6425FE] border border-gray-300 "
-                        : "text-[#6425FE] bg-white border border-gray-300")
-                    }
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setOpenTab(1);
-                    }}
-                    data-toggle="tab"
-                    href="#link1"
-                    role="tablist"
-                  >
-                    Page Permission
-                  </a>
-                  <a
-                    className={
-                      "w-[full] lg:w-[300px] font-poppins text-base font-bold  px-5 py-3  rounded block leading-normal " +
-                      (openTab === 2
-                        ? "text-white bg-[#6425FE] border border-gray-300 "
-                        : "text-[#6425FE] bg-white border border-gray-300")
-                    }
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setOpenTab(2);
-                    }}
-                    data-toggle="tab"
-                    href="#link2"
-                    role="tablist"
-                  >
-                    Other Permission
-                  </a>
-                </div>
-              </div>
+        <div className="w-full">
+          <div>
+            <div className="flex gap-2 mt-3">
+              <button
+                type="button"
+                className={`flex-1 sm:flex-none sm:w-[240px] font-poppins text-sm sm:text-base font-semibold px-5 h-11 rounded-lg border transition-colors ${
+                  openTab === 1
+                    ? "text-white bg-primary border-primary"
+                    : "text-primary bg-white border-gray-300 hover:bg-primary/5"
+                }`}
+                onClick={() => setOpenTab(1)}
+              >
+                Page Permission
+              </button>
+              <button
+                type="button"
+                className={`flex-1 sm:flex-none sm:w-[240px] font-poppins text-sm sm:text-base font-semibold px-5 h-11 rounded-lg border transition-colors ${
+                  openTab === 2
+                    ? "text-white bg-primary border-primary"
+                    : "text-primary bg-white border-gray-300 hover:bg-primary/5"
+                }`}
+                onClick={() => setOpenTab(2)}
+              >
+                Other Permission
+              </button>
             </div>
-            <div className="flex flex-col min-w-0  w-full mb-6 ">
+            <div className="flex flex-col min-w-0 w-full mb-2 ">
               <div className={openTab === 1 ? "block" : "hidden"} id="link1">
-                <div className="p-4">
+                <div className="pt-4">
                   <>
                     {/* 1st */}
-                    <div className=" grid grid-cols-5 gap-4 mb-11 mt-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 mt-2">
                       {roleData?.permissions?.userMgt && (
                         // areAllFalse(roleData.permissions?.brand) &&
                         <CheckboxGroup
@@ -623,7 +617,7 @@ const Role_permission = () => {
                 </div>
               </div>
               <div className={openTab === 2 ? "block" : "hidden"} id="link2">
-                <div className="p-4">
+                <div className="pt-4">
                   <OtherBoxGroup data={roleData?.other_permission} />
                 </div>
               </div>
@@ -637,95 +631,106 @@ const Role_permission = () => {
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header
           lv1={"Setting"}
           lv2={"User Management"}
           lv3={"role_permission"}
         />
-        <div className="font-poppins font-semibold text-2xl mt-10">
+        <div className="font-poppins font-semibold text-xl sm:text-2xl mt-6 md:mt-10">
           Role And Permission
         </div>
-        <div className="mt-7 grid grid-cols-7 gap-2">
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-7 gap-4">
           {/* Left Panel */}
-          <div className="bg-[#E8E8E8] col-span-2 h-[800px]">
-            <div className="p-3">
-              <div className="font-poppins font-bold text-2xl">User Role</div>
-              {page_permission?.create ? (
+          <div className="lg:col-span-2 rounded-2xl border border-line bg-surface p-4 min-h-[240px] max-h-[420px] lg:max-h-none lg:h-[calc(100vh-280px)] overflow-y-auto custom-scrollbar">
+            <div className="flex items-center justify-between gap-3">
+              <div className="font-poppins font-semibold text-xl">User Role</div>
+              {page_permission?.create && (
                 <button
-                  className="lg:w-[40%] w-[60%]  h-[40px] mt-3 bg-[#6425FE]  hover:bg-[#3b1694] text-white font-poppins rounded-lg shadow-sm"
+                  className="h-10 px-4 bg-primary hover:bg-primary-dark text-white text-sm font-poppins rounded-lg shadow-sm transition-colors whitespace-nowrap"
                   onClick={() => createNewRole()}
                 >
                   New Role +
                 </button>
-              ) : (
-                ""
               )}
-              {child_permissions.length > 0 &&
-                child_permissions.map((items, index) => (
-                  <>
-                    <div
-                      key={index}
-                      className={`grid grid-cols-7 gap-2 mt-5 
-                  ${
+            </div>
+            <div className="mt-4 space-y-2">
+              {child_permissions.map((items, index) => (
+                <div
+                  key={items.RoleID ?? index}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 min-h-[56px] cursor-pointer transition-colors ${
                     index === select_role
-                      ? "text-white bg-[#6425FE] h-[55px] border rounded-lg shadow-sm"
-                      : ""
-                  } 
-                  cursor-pointer`}
-                      onClick={() => selectRolePermission(index)}
-                    >
-                      <div className="col-span-5 ml-2">
-                        <div className={`font-poppins text-2xl`}>
-                          <div>{items.RoleName}</div>
-                        </div>
-                        <div className="text-xs">{`${
-                          items.RoleDesc ? items.RoleDesc : "No Description"
-                        }`}</div>
-                      </div>
-
-                      <div className="col-span-2">
-                        <div className="flex justify-center items-center mt-3 space-x-4">
-                          {page_permission?.update ? (
-                            <button onClick={() => handleEditRoleName(items)}>
-                              <RiEditLine
-                                size={20}
-                                className={`${
-                                  index === select_role
-                                    ? "text-white hover:text-gray-500"
-                                    : "text-[#6425FE] hover:text-[#3b1694]"
-                                }`}
-                              />
-                            </button>
-                          ) : (
-                            ""
-                          )}
-
-                          {page_permission?.delete ? (
-                            <button onClick={() => handleDeleteRoleName(index)}>
-                              <RiDeleteBin5Line
-                                size={20}
-                                className={`${
-                                  index === select_role
-                                    ? "text-white hover:text-gray-500"
-                                    : "text-[#6425FE] hover:text-[#3b1694]"
-                                }`}
-                              />
-                            </button>
-                          ) : (
-                            ""
-                          )}
-                        </div>
-                      </div>
+                      ? "text-white bg-primary shadow-sm"
+                      : "bg-white hover:bg-primary/5"
+                  }`}
+                  onClick={() => selectRolePermission(index)}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-poppins text-base truncate" title={items.RoleName}>
+                      {items.RoleName}
                     </div>
-                  </>
-                ))}
+                    <div
+                      className={`text-xs truncate ${
+                        index === select_role ? "text-white/80" : "text-muted"
+                      }`}
+                      title={items.RoleDesc}
+                    >
+                      {items.RoleDesc ? items.RoleDesc : "No Description"}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {page_permission?.update && (
+                      <button
+                        className="p-1.5"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditRoleName(items);
+                        }}
+                      >
+                        <RiEditLine
+                          size={20}
+                          className={
+                            index === select_role
+                              ? "text-white hover:text-gray-300"
+                              : "text-primary hover:text-primary-dark"
+                          }
+                        />
+                      </button>
+                    )}
+                    {page_permission?.delete && (
+                      <button
+                        className="p-1.5"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteRoleName(index);
+                        }}
+                      >
+                        <RiDeleteBin5Line
+                          size={20}
+                          className={
+                            index === select_role
+                              ? "text-white hover:text-gray-300"
+                              : "text-primary hover:text-primary-dark"
+                          }
+                        />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {child_permissions.length === 0 && (
+                <EmptyState
+                  loading={!roles_loaded}
+                  title="No roles found"
+                  className="py-8"
+                />
+              )}
             </div>
           </div>
           {/* Left Panel */}
 
           {/* Right Panel */}
-          <div className="col-span-5 bg-[#FAFAFA] w-full">
+          <div className="lg:col-span-5 rounded-2xl border border-line bg-white p-4 min-w-0">
             {child_permissions.length > 0 && (
               <Tabs roleData={child_permissions[select_role]} />
             )}
@@ -735,25 +740,11 @@ const Role_permission = () => {
       </div>
 
       {modalCreateRole && (
-        <a
-          onClick={() => setModalCreateRole(!modalCreateRole)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {modalCreateRole && (
         <Create_Role_Permission
           setModalCreateRole={setModalCreateRole}
           modalCreateRole={modalCreateRole}
           getPermission={getPermission}
           page_permission={page_permission}
-        />
-      )}
-
-      {modalEditRole && (
-        <a
-          onClick={() => setModalEditRole(!modalEditRole)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 

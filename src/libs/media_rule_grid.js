@@ -4,8 +4,9 @@ import { RiDeleteBin5Line, RiEditLine } from "react-icons/ri";
 import { FiExternalLink } from "react-icons/fi";
 import User from "../libs/admin";
 import Swal from "sweetalert2";
-import { IoIosClose } from "react-icons/io";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
+import Modal from "../components/Modal";
+import EmptyState from "../components/EmptyState";
 
 export const GridTable = ({
   media_rules,
@@ -24,6 +25,34 @@ export const GridTable = ({
   const [pageInput, setPageInput] = useState("");
 
   const navigate = useNavigate();
+
+  // Rule list paging (client side)
+  const RULES_PER_PAGE = 10;
+  const [rulePage, setRulePage] = useState(1);
+  const [rulePageInput, setRulePageInput] = useState("");
+  const ruleTotalPages = Math.max(
+    1,
+    Math.ceil((media_rules?.length || 0) / RULES_PER_PAGE)
+  );
+  const safeRulePage = Math.min(rulePage, ruleTotalPages);
+  const pagedRules = (media_rules || []).slice(
+    (safeRulePage - 1) * RULES_PER_PAGE,
+    safeRulePage * RULES_PER_PAGE
+  );
+
+  const buildPageList = (cur, total) => {
+    if (total <= 4) return Array.from({ length: total }, (_, i) => i + 1);
+    if (cur <= 4) return [1, 2, 3, 4, "...", total];
+    if (cur >= total - 3)
+      return [1, "...", total - 3, total - 2, total - 1, total];
+    return [1, "...", cur - 1, cur, cur + 1, "...", total];
+  };
+
+  const goRulePage = (page) => {
+    const n = Number(page);
+    if (n >= 1 && n <= ruleTotalPages) setRulePage(n);
+    setRulePageInput("");
+  };
 
   const onClickEdit = (data) => {
     if (data.Height === "") {
@@ -215,7 +244,7 @@ export const GridTable = ({
           const status_screen = row?.screen_status ? row?.screen_status : false;
 
           return (
-            <tr key={row.ScreenID}>
+            <tr key={row.ScreenID} className="h-[56px]">
               <td className="px-1 py-4 whitespace-nowrap border-b  border-gray-200">
                 <div className="flex items-center justify-center">
                   <div className="font-poppins text-md font-bold ">
@@ -225,7 +254,7 @@ export const GridTable = ({
               </td>
               <td className="px-1 py-4 whitespace-nowrap border-b  border-gray-200">
                 <div className="flex">
-                  <div className="font-poppins text-md font-bold truncate max-w-[100px]">
+                  <div className="font-poppins text-md font-bold truncate max-w-full">
                     <div className="flex">
                       {row.ScreenName}
                       {status_screen === 1 ? (
@@ -239,7 +268,7 @@ export const GridTable = ({
               </td>
               <td className="px-1 py-2 whitespace-nowrap border-b border-gray-200">
                 <div className="flex justify-start items-center group relative">
-                  <div className="font-poppins text-md text-[#59606C] font-medium truncate max-w-[300px]">
+                  <div className="font-poppins text-md text-[#59606C] font-medium truncate max-w-full">
                     {row.ScreenLocation.length > 39 ? (
                       <>
                         {row.ScreenLocation.slice(0, 36) + "..."}
@@ -322,9 +351,20 @@ export const GridTable = ({
 
   return (
     <>
-      <div className="w-auto h-[480px] overflow-auto">
-        <table className="min-w-full border border-gray-300">
-          <thead className="sticky -top-1  bg-gray-200 z-10">
+      <div
+        className={`w-auto overflow-x-auto rounded-xl border border-line ${
+          ruleTotalPages > 1 ? "min-h-[700px]" : ""
+        }`}
+      >
+        <table className="min-w-[800px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "30%" }} />
+              <col style={{ width: "34%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "16%" }} />
+            </colgroup>
+          <thead className="sticky top-0 bg-surface z-10">
             <tr>
               <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[100px]">
                 ID
@@ -344,46 +384,37 @@ export const GridTable = ({
             </tr>
           </thead>
           <tbody>
-            {media_rules.map((row) => (
-              <tr key={row.MediaRuleID}>
-                <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+            {pagedRules.map((row) => (
+              <tr key={row.MediaRuleID} className="h-[64px]">
+                <td className="px-6 py-3 border-b border-gray-200">
                   <div className="font-poppins text-md flex justify-center">
                     {row.MediaRuleID}
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-                  <div className="font-poppins text-lg text-[#59606C] flex justify-center">
+                <td className="px-6 py-3 border-b border-gray-200">
+                  <div
+                    className="font-poppins text-lg text-[#59606C] truncate text-center"
+                    title={row.MediaRuleName}
+                  >
                     {row.MediaRuleName}
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-                  <div className="flex flex-wrap  justify-center">
-                    <div
-                      className="bg-[#D9D9D9] flex justify-center h-[25px] items-center mb-1 mr-1 shadow-sm"
-                      style={{ flexBasis: "calc(45% - 8px)" }}
-                    >
-                      <div className="font-poppins text-sm font-bold text-[#6425FE] ">
-                        Resolution :
-                        {row.Width && row.Height
-                          ? `W ${parseFloat(
-                              row.Width
-                            ).toString()} x H ${parseFloat(
-                              row.Height
-                            ).toString()}`
-                          : "Not Set"}
-                      </div>
+                <td className="px-6 py-3 border-b border-gray-200">
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <div className="bg-[#D9D9D9] px-2 h-[25px] flex items-center shadow-sm rounded-sm font-poppins text-sm font-bold text-[#6425FE]">
+                      Resolution :{" "}
+                      {row.Width && row.Height
+                        ? `W ${parseFloat(row.Width).toString()} x H ${parseFloat(
+                            row.Height
+                          ).toString()}`
+                        : "Not Set"}
                     </div>
-                    <div
-                      className="bg-[#D9D9D9] flex justify-center h-[25px] items-center mb-1 mr-1 shadow-sm"
-                      style={{ flexBasis: "calc(35% - 8px)" }}
-                    >
-                      <div className="font-poppins text-sm font-bold text-[#6425FE] ">
-                        Ads Capacity : {row.AdsCapacity}
-                      </div>
+                    <div className="bg-[#D9D9D9] px-2 h-[25px] flex items-center shadow-sm rounded-sm font-poppins text-sm font-bold text-[#6425FE]">
+                      Ads Capacity : {row.AdsCapacity}
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+                <td className="px-6 py-3 border-b border-gray-200">
                   <div className="flex items-center justify-center">
                     {row.TotalInUse > 0 ? (
                       <div
@@ -401,7 +432,7 @@ export const GridTable = ({
                     )}
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+                <td className="px-6 py-3 border-b border-gray-200">
                   <div className="space-x-2 flex justify-center">
                     <button
                       className="relative group "
@@ -477,78 +508,60 @@ export const GridTable = ({
         </table>
       </div>
 
-      {modalViewScreen && (
-        <a
-          onClick={() => setModalViewScreen(!modalViewScreen)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
+      {ruleTotalPages > 1 && (
+        <div className="flex flex-wrap justify-center items-center gap-y-3 mt-6">
+          <IoIosArrowBack
+            onClick={() => goRulePage(safeRulePage - 1)}
+            size={26}
+            className={
+              safeRulePage === 1
+                ? "text-[#bfbfbf]"
+                : "cursor-pointer hover:text-[#bfbfbf]"
+            }
+          />
+          {buildPageList(safeRulePage, ruleTotalPages).map((number, index) => (
+            <button
+              key={index}
+              className={`px-3 py-1 mx-1 ${
+                safeRulePage === number
+                  ? "text-[#6425FE] rounded-md border border-[#6425FE]"
+                  : "text-[#bfbfbf]"
+              } font-poppins font-bold`}
+              onClick={() => number !== "..." && goRulePage(number)}
+              disabled={number === "..."}
+            >
+              {number}
+            </button>
+          ))}
+          <IoIosArrowForward
+            onClick={() => goRulePage(safeRulePage + 1)}
+            size={26}
+            className={
+              safeRulePage === ruleTotalPages
+                ? "text-[#bfbfbf]"
+                : "cursor-pointer hover:text-[#bfbfbf]"
+            }
+          />
+          <div className="font-poppins font-bold ml-2">Go to</div>
+          <input
+            type="number"
+            min={1}
+            value={rulePageInput}
+            onKeyPress={(e) => e.key === "Enter" && goRulePage(rulePageInput)}
+            onChange={(e) => setRulePageInput(e.target.value)}
+            onBlur={() => goRulePage(rulePageInput)}
+            className="w-[50px] h-[35px] ml-1 mr-1 border border-gray-300 rounded-sm pl-1 font-poppins"
+          />
+          <div className="font-poppins font-bold">Page</div>
+        </div>
       )}
 
       {modalViewScreen && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className={`absolute -top-4 -right-4 m-4 z-40`}>
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button
-                  onClick={() => {
-                    setModalViewScreen(!modalViewScreen);
-                  }}
-                >
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">Screen List</div>
-            </div>
-            <div className="h-[550px] overflow-y-auto">
-              <div className="mt-10 mx-10">
-                {screen_data?.length > 0 ? (
-                  <div className="w-auto h-[480px] overflow-auto ">
-                    <table className="min-w-full border border-gray-300">
-                      <thead>
-                        <tr>
-                          <th className="px-1 py-5 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-medium text-[#59606C] tracking-wider w-[50px]">
-                            ID
-                          </th>
-                          <th className="px-1 py-2 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-medium text-[#59606C] tracking-wider w-[130px]">
-                            Screen Name
-                          </th>
-                          <th className="px-1 py-2 border-b border-gray-300 text-left leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[300px]">
-                            Location
-                          </th>
-                          <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[150px]">
-                            Media Rule
-                          </th>
-                          <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[130px]">
-                            Slot Per Day
-                          </th>
-                          <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[130px]">
-                            Loop Duration
-                          </th>
-                          <th className="px-1 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider w-[400px]">
-                            Tag
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>{renderTableData()}</tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-center h-[550px] text-center ">
-                    <div className="font-poppins text-5xl text-[#dedede]">
-                      --- No data ---
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex justify-center items-center mt-6">
+        <Modal
+          title="Screen List"
+          onClose={() => setModalViewScreen(false)}
+          footer={
+            <div className="flex flex-wrap justify-center items-center gap-y-3">
               <IoIosArrowBack
                 onClick={handlePrevPage}
                 size={26}
@@ -580,8 +593,41 @@ export const GridTable = ({
               />
               <div className="font-poppins font-bold">Page</div>
             </div>
-          </div>
-        </div>
+          }
+        >
+          {screen_data?.length > 0 ? (
+            <div className="rounded-xl border border-line overflow-x-auto">
+              <table className="min-w-[900px] w-full table-fixed">
+                <colgroup>
+                  <col style={{ width: "6%" }} />
+                  <col style={{ width: "16%" }} />
+                  <col style={{ width: "20%" }} />
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: "9%" }} />
+                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "27%" }} />
+                </colgroup>
+                <thead className="bg-surface">
+                  <tr>
+                    {["ID", "Screen Name", "Location", "Media Rule", "Slot Per Day", "Loop Duration", "Tag"].map((h, i) => (
+                      <th
+                        key={h}
+                        className={`px-3 py-4 border-b border-line text-[15px] font-poppins font-medium text-[#59606C] ${
+                          i === 1 || i === 2 ? "text-left" : "text-center"
+                        }`}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>{renderTableData()}</tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyState title="No data found" className="min-h-[320px]" />
+          )}
+        </Modal>
       )}
     </>
   );

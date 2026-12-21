@@ -3,6 +3,8 @@ import Swal from "sweetalert2";
 import User from "../libs/admin";
 import Permission from "../libs/permission";
 import { IoIosClose } from "react-icons/io";
+import Modal, { Field, Section, inputCls } from "./Modal";
+import EmptyState from "./EmptyState";
 
 const Edit_tag_category = ({
   setModalEditCategory,
@@ -251,185 +253,141 @@ const Edit_tag_category = ({
     }
   };
 
+  const closeModal = () => setModalEditCategory(false);
+
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-        {/* Main centered content container */}
-        <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-          {/* Close button - adjust positioning */}
-          <div className="sticky top-0 right-0 z-30 flex justify-end">
-            <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-              <button onClick={() => setModalEditCategory(!modalEditCategory)}>
-                <IoIosClose size={25} color={"#6425FE"} />
-              </button>
-            </div>
-          </div>
+      <Modal
+        title="Edit Tag"
+        onClose={closeModal}
+        footer={
+          <button
+            type="button"
+            onClick={() => handleCreateOrUpdateTagCategory()}
+            className={`w-full sm:w-[315px] h-12 ${
+              isEdit
+                ? "bg-primary hover:bg-primary-dark"
+                : "bg-gray-500 hover:bg-gray-600"
+            } text-white font-bold font-poppins rounded-lg transition-colors`}
+          >
+            Save
+          </button>
+        }
+      >
+        <div className="grid gap-4 lg:gap-6 lg:grid-cols-2 items-start">
+          <Section title="Tag">
+            <Field label="Tag Name">
+              <input
+                type="text"
+                value={new_categoy_name.name ?? ""}
+                onChange={(e) => handleNewCategoryTag(e, "name")}
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Tag Description">
+              <input
+                type="text"
+                value={new_categoy_name.description ?? ""}
+                onChange={(e) => handleNewCategoryTag(e, "description")}
+                className={inputCls}
+              />
+            </Field>
+          </Section>
 
-          {/* Content  */}
-          <div className="flex justify-center items-center mt-8">
-            <div className="font-poppins text-5xl font-bold">Edit Tag</div>
-          </div>
-          <div className="flex justify-center items-center mt-10">
-            <div className="grid grid-cols-6 gap-2">
-              <div className="col-span-3 flex items-center justify-start">
-                <div className="font-poppins">Tag Name:</div>
-              </div>
-              <div className="col-span-3">
-                <input
-                  type="text"
-                  value={new_categoy_name.name}
-                  onChange={(e) => handleNewCategoryTag(e, "name")}
-                  className="w-full p-2  border border-gray-300 rounded-lg shadow-sm"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="flex justify-center items-center mt-10">
-            <div className="grid grid-cols-6 gap-2">
-              <div className="col-span-3 flex items-center justify-start">
-                <div className="font-poppins">Tag Description:</div>
-              </div>
-              <div className="col-span-3 ">
-                <input
-                  type="text"
-                  value={new_categoy_name.description}
-                  onChange={(e) => handleNewCategoryTag(e, "description")}
-                  className="w-full p-2  border border-gray-300 rounded-lg shadow-sm"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="p-4">
-            <div className="font-poppins text-xl">Tag Options</div>
-            <div className="grid grid-cols-7 gap-2 mt-5">
-              <div className="col-span-6  h-12">
-                <input
-                  type="text"
-                  className="w-[100%] h-[100%] border border-gray-300 rounded-md pl-4 placeholder-ml-2 shadow-sm"
-                  placeholder="กรอกชื่อ Tag Option"
-                  value={new_tag}
-                  onChange={(e) => setNewTag(e.target.value)}
-                  disabled={
-                    page_permission?.create || page_permission?.update
-                      ? false
-                      : true
-                  }
-                />
-              </div>
-              {page_permission?.create || page_permission?.update ? (
-                <div className="col-span-1 h-12">
-                  <button
-                    onClick={() => addNewTag()}
-                    className="w-[100%] h-[100%] rounded-lg bg-[#6425FE]  hover:bg-[#3b1694] font-poppins text-white shadow-sm "
-                  >
-                    Add Tag Option
-                  </button>
-                </div>
-              ) : (
-                <></>
+          <Section title="Tag Options">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                className={inputCls}
+                placeholder="กรอกชื่อ Tag Option"
+                value={new_tag ?? ""}
+                onChange={(e) => setNewTag(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addNewTag()}
+                disabled={
+                  page_permission?.create || page_permission?.update
+                    ? false
+                    : true
+                }
+              />
+              {(page_permission?.create || page_permission?.update) && (
+                <button
+                  type="button"
+                  onClick={() => addNewTag()}
+                  className="shrink-0 h-[46px] px-5 rounded-lg bg-primary hover:bg-primary-dark font-poppins text-white shadow-sm transition-colors whitespace-nowrap"
+                >
+                  Add Tag Option
+                </button>
               )}
             </div>
-            <div className="flex flex-wrap h-[300px] overflow-y-auto mt-3">
+            <div className="max-h-[320px] overflow-y-auto">
               {tag_data.length > 0 ? (
-                tag_data.map((items, index) => (
-                  <div
-                    key={index}
-                    className="border border-gray-300 h-[35px] rounded-lg flex justify-center items-center mb-1 mr-1  shadow-sm"
-                    style={{
-                      flexBasis: `calc(25% - 5px)`, // Increased width and adjusted spacing
-                    }}
-                  >
-                    {page_permission?.delete ? (
-                      <div className="flex justify-center items-center mr-1 ml-1">
+                <div className="flex flex-wrap gap-2">
+                  {tag_data.map((items, index) => (
+                    <div
+                      key={items.TagID ?? index}
+                      className="inline-flex items-center gap-1 pl-1 pr-3 h-9 border border-gray-300 rounded-lg shadow-sm font-poppins text-sm"
+                    >
+                      {page_permission?.delete && (
                         <IoIosClose
+                          size={22}
                           onClick={() => removeTag(items)}
-                          className="text-[#6425FE] hover:text-[#3b1694] cursor-pointer"
+                          className="text-primary hover:text-primary-dark cursor-pointer"
                         />
-                      </div>
-                    ) : (
-                      <></>
-                    )}
-
-                    {page_permission?.update ? (
-                      <div
-                        onClick={() => handleEditTag(items)}
-                        className="flex-grow lg:text-sm md:text-xs font-poppins flex justify-center cursor-pointer"
-                      >
-                        {items.TagName}
-                      </div>
-                    ) : (
-                      <div className="flex-grow lg:text-sm md:text-xs font-poppins flex justify-center ">
-                        {items.TagName}
-                      </div>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="flex justify-center items-center w-full h-[300px]">
-                  <span className="text-gray-300 text-4xl">No Tag(s)</span>
+                      )}
+                      {page_permission?.update ? (
+                        <div
+                          onClick={() => handleEditTag(items)}
+                          className="cursor-pointer pl-2"
+                        >
+                          {items.TagName}
+                        </div>
+                      ) : (
+                        <div className="pl-2">{items.TagName}</div>
+                      )}
+                    </div>
+                  ))}
                 </div>
+              ) : (
+                <EmptyState title="No Tag(s)" className="py-8" />
               )}
             </div>
-          </div>
-          <div className="flex justify-center items-center mt-5">
+          </Section>
+        </div>
+      </Modal>
+
+      {modalEditTag && (
+        <Modal
+          title="Edit Tag"
+          level={2}
+          onClose={() => setModalEditTag(false)}
+          footer={
             <button
-              onClick={() => handleCreateOrUpdateTagCategory()}
-              className={`w-[315px] h-[48px]  ${
-                isEdit
-                  ? "bg-[#6425FE] hover:bg-[#6325fe86]"
-                  : "bg-gray-500 hover:bg-gray-800"
-              } text-white font-bold font-poppins rounded-lg`}
+              type="button"
+              onClick={() => handleEditTagName()}
+              className="w-full sm:w-[260px] h-12 bg-primary hover:bg-primary-dark text-white font-poppins font-semibold rounded-lg transition-colors"
             >
               Save
             </button>
+          }
+        >
+          <div className="max-w-xl mx-auto">
+            <Section>
+              <Field label="Tag Name">
+                <input
+                  type="text"
+                  value={select_tag.TagName ?? ""}
+                  onChange={(e) =>
+                    setSelectTag({
+                      ...select_tag,
+                      TagName: e.target.value,
+                    })
+                  }
+                  className={inputCls}
+                />
+              </Field>
+            </Section>
           </div>
-        </div>
-      </div>
-
-      {modalEditTag && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            <div className="sticky top-0 right-0 z-30 flex justify-end">
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button onClick={() => setModalEditTag(!modalEditTag)}>
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">Edit Tag</div>
-            </div>
-            <div className="flex justify-center items-center mt-10">
-              <div className="grid grid-cols-6 gap-2">
-                <div className="col-span-3 flex items-center justify-start">
-                  <div className="font-poppins">Tag Name:</div>
-                </div>
-                <div className="col-span-3">
-                  <input
-                    type="text"
-                    value={select_tag.TagName}
-                    onChange={(e) =>
-                      setSelectTag({
-                        ...select_tag,
-                        TagName: e.target.value,
-                      })
-                    }
-                    className="w-full p-2  border rounded"
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex justify-center items-center mt-10">
-              <button
-                onClick={() => handleEditTagName()}
-                className="bg-[#6425FE] hover:bg-[#3b1694] w-[20%] h-[40px] text-white font-poppins flex justify-center items-center rounded-lg"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </>
   );

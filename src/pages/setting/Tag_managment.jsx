@@ -8,6 +8,7 @@ import Permission from "../../libs/permission";
 import Create_Tag_Category from "../../components/Create_Tag_Category";
 import Swal from "sweetalert2";
 import Edit_tag_category from "../../components/Edit_tag_category";
+import EmptyState from "../../components/EmptyState";
 
 const Tag_managment = () => {
   useCheckPermission();
@@ -134,127 +135,125 @@ const Tag_managment = () => {
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Setting"} lv2={"tag_management"} />
-        <div className="font-poppins font-semibold text-2xl mt-10">
+        <div className="font-poppins font-semibold text-xl sm:text-2xl mt-6 md:mt-10">
           Tag Management
         </div>
 
-        <div className="mt-7 grid grid-cols-7 gap-2">
+        <div className="mt-5 grid grid-cols-1 lg:grid-cols-7 gap-4">
           {/* Left Panel */}
-          <div className="bg-[#E8E8E8] col-span-2 h-[800px]">
-            <div className="p-3">
-              <div className="font-poppins font-bold text-2xl">Tag</div>
-              {page_permission?.create ? (
-                <div
+          <div className="lg:col-span-2 bg-surface rounded-xl p-3 flex flex-col min-h-[320px] max-h-[420px] lg:max-h-none lg:h-[calc(100vh-280px)]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="font-poppins font-bold text-xl sm:text-2xl">
+                Tag
+              </div>
+              {page_permission?.create && (
+                <button
+                  type="button"
                   onClick={() => handleNewTagCategory()}
-                  className="w-[150px] h-[40px] mt-3 bg-[#6425FE]  hover:bg-[#3b1694] text-white font-poppins flex justify-center items-center rounded-lg cursor-pointer shadow-sm"
+                  className="h-10 px-4 bg-primary hover:bg-primary-dark text-white font-poppins rounded-lg shadow-sm transition-colors"
                 >
-                  <button>New Tag +</button>
-                </div>
-              ) : (
-                ""
+                  New Tag +
+                </button>
               )}
+            </div>
 
-              <div className="h-[700px] overflow-y-auto">
-                {category_data.length > 0 &&
-                  category_data.map((items, key) => (
-                    <>
-                      <div
-                        key={key}
-                        className={`grid grid-cols-7 gap-2 mt-5 
-                  ${
-                    items.TagCategoryID === select_cat.TagCategoryID
-                      ? "text-white bg-[#6425FE] h-[55px] border rounded-lg shadow-sm"
-                      : ""
-                  } 
-                  cursor-pointer`}
-                        onClick={() => handleSelectTagCategory(items)}
-                      >
-                        <div className="col-span-5 ml-2">
-                          <div className={`font-poppins text-2xl`}>
-                            {items.TagCategoryName}
-                          </div>
-                          <div className="text-xs">
-                            {items.TagDesc || "No Description"}
-                          </div>
+            <div className="mt-3 flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
+              {category_data.length > 0 &&
+                category_data.map((items) => {
+                  const active =
+                    items.TagCategoryID === select_cat.TagCategoryID;
+                  return (
+                    <div
+                      key={items.TagCategoryID}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && handleSelectTagCategory(items)
+                      }
+                      onClick={() => handleSelectTagCategory(items)}
+                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg cursor-pointer border transition-colors ${
+                        active
+                          ? "text-white bg-primary border-primary shadow-sm"
+                          : "bg-white border-transparent hover:border-primary/40"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-poppins text-lg truncate">
+                          {items.TagCategoryName}
                         </div>
-
-                        <div className="col-span-2">
-                          <div className="flex justify-center items-center mt-3 space-x-4">
-                            {page_permission?.update ? (
-                              <button
-                                onClick={() =>
-                                  setModalEditCategory(!modalEditCategory)
-                                }
-                              >
-                                <RiEditLine
-                                  size={20}
-                                  className={`${
-                                    items.TagCategoryID ===
-                                    select_cat.TagCategoryID
-                                      ? "text-white hover:text-gray-500"
-                                      : "text-[#6425FE] hover:text-[#3b1694]"
-                                  }`}
-                                />
-                              </button>
-                            ) : (
-                              <></>
-                            )}
-                            {page_permission?.delete ? (
-                              <button>
-                                <RiDeleteBin5Line
-                                  onClick={() => handleDeleteCategoryTag(items)}
-                                  size={20}
-                                  className={`${
-                                    items.TagCategoryID ===
-                                    select_cat.TagCategoryID
-                                      ? "text-white hover:text-gray-500"
-                                      : "text-[#6425FE] hover:text-[#3b1694]"
-                                  }`}
-                                />
-                              </button>
-                            ) : (
-                              <></>
-                            )}
-                          </div>
+                        <div
+                          className={`text-xs truncate ${
+                            active ? "text-white/80" : "text-muted"
+                          }`}
+                        >
+                          {items.TagDesc || "No Description"}
                         </div>
                       </div>
-                    </>
-                  ))}
-              </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        {page_permission?.update && (
+                          <button
+                            type="button"
+                            aria-label="Edit category"
+                            onClick={() =>
+                              setModalEditCategory(!modalEditCategory)
+                            }
+                          >
+                            <RiEditLine
+                              size={20}
+                              className={
+                                active
+                                  ? "text-white hover:text-gray-300"
+                                  : "text-primary hover:text-primary-dark"
+                              }
+                            />
+                          </button>
+                        )}
+                        {page_permission?.delete && (
+                          <button
+                            type="button"
+                            aria-label="Delete category"
+                            onClick={() => handleDeleteCategoryTag(items)}
+                          >
+                            <RiDeleteBin5Line
+                              size={20}
+                              className={
+                                active
+                                  ? "text-white hover:text-gray-300"
+                                  : "text-primary hover:text-primary-dark"
+                              }
+                            />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           </div>
           {/* Left Panel */}
+
           {/* Right Panel */}
-          <div className="col-span-5 bg-[#FAFAFA] w-full">
-            <div className="p-3">
-              <div className="font-poppins font-bold text-2xl">
-                Tag Options : {select_cat.TagCategoryName}
-              </div>
-              <div className="col-span-5 mt-10 h-[600px] overflow-y-auto">
-                <div className="flex flex-wrap">
-                  {tag_data.length > 0 ? (
-                    tag_data.map((items, index) => (
-                      <div
-                        key={index}
-                        className="border border-gray-300 h-[35px] rounded-lg flex justify-center items-center mb-1 mr-1 shadow-sm"
-                        style={{
-                          flexBasis: `calc(30% - 5px)`, // Increased width and adjusted spacing
-                        }}
-                      >
-                        <div className="flex-grow lg:text-sm md:text-xs font-poppins flex justify-center ">
-                          {items.TagName}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="flex justify-center items-center w-full h-[600px] ">
-                      <span className="text-gray-300 text-4xl">No Tag(s)</span>
+          <div className="lg:col-span-5 bg-[#FAFAFA] rounded-xl p-3 flex flex-col min-h-[320px] lg:h-[calc(100vh-280px)]">
+            <div className="font-poppins font-bold text-xl sm:text-2xl">
+              Tag Options : {select_cat.TagCategoryName}
+            </div>
+            <div className="mt-4 flex-1 min-h-0 overflow-y-auto">
+              {tag_data.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {tag_data.map((items, index) => (
+                    <div
+                      key={items.TagID ?? index}
+                      className="px-4 h-9 border border-gray-300 rounded-lg bg-white flex items-center shadow-sm font-poppins text-sm"
+                    >
+                      {items.TagName}
                     </div>
-                  )}
+                  ))}
                 </div>
-              </div>
+              ) : (
+                <EmptyState title="No Tag(s)" className="h-full" />
+              )}
             </div>
           </div>
           {/* Right Panel */}
@@ -262,24 +261,10 @@ const Tag_managment = () => {
       </div>
 
       {modalCreateNewCategory && (
-        <a
-          onClick={() => setModalCreateNewCategory(!modalCreateNewCategory)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
-
-      {modalCreateNewCategory && (
         <Create_Tag_Category
           setModalCreateNewCategory={setModalCreateNewCategory}
           modalCreateNewCategory={modalCreateNewCategory}
           getCategoryTag={getCategoryTag}
-        />
-      )}
-
-      {modalEditCategory && (
-        <a
-          onClick={() => setModalEditCategory(!modalEditCategory)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
         />
       )}
 

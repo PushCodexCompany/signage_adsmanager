@@ -1,19 +1,25 @@
 import { useState, useEffect } from "react";
+import Modal, {
+  Field,
+  Section,
+  inputCls,
+  logoOf,
+  PasswordInput,
+  SelectorButton,
+  Thumbs,
+  UserBadge,
+  SelectCard,
+} from "../components/Modal";
 import { useNavigate } from "react-router-dom";
-import { IoIosClose } from "react-icons/io";
 import { RiDeleteBin5Line, RiEditLine } from "react-icons/ri";
 import { MdLockReset } from "react-icons/md";
-import { PiCaretUpDown } from "react-icons/pi";
 import User from "../libs/admin";
 import Encryption from "../libs/encryption";
 import Swal from "sweetalert2";
-import empty_img from "../assets/img/empty_img.png";
 import {
   IoIosArrowBack,
   IoIosArrowForward,
   IoMdKey,
-  IoMdEye,
-  IoMdEyeOff,
 } from "react-icons/io";
 
 export const GridTable = ({
@@ -798,7 +804,11 @@ export const GridTable = ({
     <>
       {oldModal && (
         <div>
-          <div className="w-auto h-[480px] overflow-auto">
+          <div
+            className={`w-auto overflow-auto ${
+              bg ? "h-[480px]" : "max-h-[calc(88vh-360px)] min-h-[220px]"
+            }`}
+          >
             <table className="min-w-full border border-gray-300">
               <thead className="sticky -top-1 bg-gray-200 z-10">
                 <tr>
@@ -867,878 +877,333 @@ export const GridTable = ({
         </div>
       )}
 
+      {/* Edit User */}
       {modal_edit && (
-        <>
-          {bg ? (
-            <a
-              onClick={() => setModalEdit(!modal_edit)}
-              className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-            />
-          ) : (
-            <></>
-          )}
-        </>
-      )}
-
-      {modal_edit && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className={`absolute -top-4 -right-4 m-4 z-40`}>
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button
-                  onClick={() => {
-                    setOldModal(!oldModal);
-                    setModalEdit(!modal_edit);
+        <Modal
+          level={2}
+          title="Edit User"
+          subtitle="Edit User To Unleash The Power Of Digital Advertising"
+          onClose={() => {
+            setOldModal(!oldModal);
+            setModalEdit(!modal_edit);
+          }}
+          footer={
+            <button
+              type="button"
+              onClick={() => handleSaveEdit(edit_id)}
+              className={`w-full sm:w-[315px] h-[48px] ${
+                isEdit
+                  ? "bg-primary hover:bg-primary-dark"
+                  : "bg-gray-500 hover:bg-gray-800"
+              } text-white font-bold font-poppins rounded-lg transition-colors`}
+            >
+              Save
+            </button>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 py-2">
+            <Section title="Profile">
+              <Field label="Username">
+                <div className="w-full py-2 px-3 border-2 rounded-2xl font-poppins bg-surface text-ink break-all">
+                  {edit_username}
+                </div>
+              </Field>
+              <Field label="Name">
+                <input
+                  className={inputCls}
+                  onChange={(e) => {
+                    setIsEdit(dump_name !== e.target.value);
+                    setEditName(e.target.value);
                   }}
+                  type="text"
+                  placeholder="Your Name"
+                  value={edit_name ?? ""}
+                />
+              </Field>
+              <Field label="Last Name">
+                <input
+                  className={inputCls}
+                  onChange={(e) => {
+                    setIsEdit(dump_lastname !== e.target.value);
+                    setEditLastname(e.target.value);
+                  }}
+                  type="text"
+                  placeholder="Your Lastname"
+                  value={edit_lastname ?? ""}
+                />
+              </Field>
+              <Field label="Email">
+                <input
+                  className={inputCls}
+                  onChange={(e) => {
+                    setIsEdit(dump_email !== e.target.value);
+                    setEditEmail(e.target.value);
+                  }}
+                  type="text"
+                  placeholder="Your Email"
+                  value={edit_email ?? ""}
+                  autoFocus
+                />
+              </Field>
+            </Section>
+
+            <Section title="Access">
+              <Field label="Role">
+                <select
+                  name="role"
+                  id="role"
+                  onClick={toggleStatusSelect}
+                  onChange={(e) => {
+                    setIsEdit(dump_roleName !== parseInt(e.target.value));
+                    setEditRolename(parseInt(e.target.value));
+                  }}
+                  value={edit_rolename}
+                  className={inputCls}
                 >
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">Edit User</div>
-            </div>
-            <div className="flex justify-center items-center mt-2">
-              <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-                Edit User To Unleash The Power Of Digital Advertising
-              </div>
-            </div>
-            <div className="h-[550px] overflow-y-auto">
-              <div className="mt-10 mx-40">
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Username :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <text className="lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins">
-                      {edit_username}
-                    </text>
-                    {/* <input
-                      className={` lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => setEditUsername(e.target.value)}
-                      type="text"
-                      placeholder="Your Username"
-                      defaultValue={edit_username}
-                      value={edit_username}
-                      required
-                      disabled
-                      // autoComplete="username"
-                    /> */}
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2">
-                      Name :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        if (dump_name !== e.target.value) {
-                          setIsEdit(true);
-                        } else {
-                          setIsEdit(false);
-                        }
-                        setEditName(e.target.value);
-                      }}
-                      type="text"
-                      placeholder="Your Name"
-                      defaultValue={edit_name}
-                      value={edit_name}
-                      required
-                      // autoComplete="name"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2">
-                      Last Name :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        if (dump_lastname !== e.target.value) {
-                          setIsEdit(true);
-                        } else {
-                          setIsEdit(false);
-                        }
-                        setEditLastname(e.target.value);
-                      }}
-                      type="text"
-                      placeholder="Your Lastname"
-                      defaultValue={edit_lastname}
-                      value={edit_lastname}
-                      required
-                      // autoComplete="lastname"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Email :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <input
-                      className={` lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        if (dump_email !== e.target.value) {
-                          setIsEdit(true);
-                        } else {
-                          setIsEdit(false);
-                        }
-                        setEditEmail(e.target.value);
-                      }}
-                      type="text"
-                      placeholder="Your Email"
-                      defaultValue={edit_email}
-                      value={edit_email}
-                      required
-                      autoFocus
-                      // autoComplete="email"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Role :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <select
-                      name="role"
-                      id="role"
-                      onClick={toggleStatusSelect}
-                      onChange={(e) => {
-                        if (dump_roleName !== parseInt(e.target.value)) {
-                          setIsEdit(true);
-                        } else {
-                          setIsEdit(false);
-                        }
-                        setEditRolename(parseInt(e.target.value));
-                      }}
-                      value={edit_rolename}
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                    >
-                      <option value="null">-- Please Select Role ---</option>
-                      {default_roles.map((items) => (
-                        <option value={items.RoleID}>{items.RoleName}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Status :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <select
-                      name="status"
-                      id="status"
-                      onClick={toggleStatusSelect}
-                      onChange={(e) => {
-                        if (dump_status !== parseInt(e.target.value)) {
-                          setIsEdit(true);
-                        } else {
-                          setIsEdit(false);
-                        }
-                        setEditActivate(parseInt(e.target.value));
-                      }}
-                      value={edit_activate}
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                    >
-                      <option value="1">Activated</option>
-                      <option value="0">Inactive</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2">
-                      BU :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <div className="relative lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins">
-                      <button
-                        onClick={() => setShowBrandModal(true)}
-                        name="brand"
-                        className="block appearance-none w-full  text-left  rounded p-1 pr-6 focus:outline-none"
-                      >
-                        Select BU
-                      </button>
-                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                        <PiCaretUpDown size={20} color="#6425FE" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right"></div>
-                  </div>
-                  <div className="col-span-8">
-                    {reg_brand.length > 0 && (
-                      <div className="flex items-center space-x-4">
-                        {reg_brand.map((item, index) => (
-                          <div key={index} className="flex">
-                            <img
-                              className="block ml-auto mr-auto w-12 h-12 rounded-lg object-contain border border-[#dedede]"
-                              src={getImgBrand(item)}
-                              alt={item?.name}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2">
-                      Customer :
-                    </div>
-                  </div>
-                  <div className="col-span-8">
-                    <div className="relative lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins">
-                      <button
-                        onClick={() => setShowMerchandiseModal(true)}
-                        name="Customer"
-                        className="block appearance-none w-full  text-left  rounded p-1 pr-6 focus:outline-none"
-                      >
-                        Select Customer
-                      </button>
-                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                        <PiCaretUpDown size={20} color="#6425FE" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right"></div>
-                  </div>
-                  <div className="col-span-8">
-                    {reg_merchandise.length > 0 && (
-                      <div className="flex items-center space-x-4">
-                        {reg_merchandise.map((item, index) => (
-                          <div key={index} className="flex">
-                            <img
-                              className="block ml-auto mr-auto w-12 h-12 rounded-lg object-contain  border border-[#dedede] "
-                              src={getImgMerchandise(item)}
-                              alt={item?.name}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="text-center mt-5">
-              <button
-                type="submit"
-                onClick={() => handleSaveEdit(edit_id)}
-                className={`w-[315px] h-[48px]  ${
-                  isEdit
-                    ? "bg-[#6425FE] hover:bg-[#6325fe86]"
-                    : "bg-gray-500 hover:bg-gray-800"
-                } text-white font-bold font-poppins rounded-lg`}
-              >
-                Save
-              </button>
-            </div>
+                  <option value="null">-- Please Select Role ---</option>
+                  {default_roles.map((items) => (
+                    <option key={items.RoleID} value={items.RoleID}>
+                      {items.RoleName}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Status">
+                <select
+                  name="status"
+                  id="status"
+                  onClick={toggleStatusSelect}
+                  onChange={(e) => {
+                    setIsEdit(dump_status !== parseInt(e.target.value));
+                    setEditActivate(parseInt(e.target.value));
+                  }}
+                  value={edit_activate}
+                  className={inputCls}
+                >
+                  <option value="1">Activated</option>
+                  <option value="0">Inactive</option>
+                </select>
+              </Field>
+              <Field label="BU">
+                <SelectorButton
+                  label="Select BU"
+                  onClick={() => setShowBrandModal(true)}
+                />
+                <Thumbs ids={reg_brand} getImg={getImgBrand} />
+              </Field>
+              <Field label="Customer">
+                <SelectorButton
+                  label="Select Customer"
+                  onClick={() => setShowMerchandiseModal(true)}
+                />
+                <Thumbs ids={reg_merchandise} getImg={getImgMerchandise} />
+              </Field>
+            </Section>
           </div>
-        </div>
+        </Modal>
       )}
 
+      {/* Change Password */}
       {modal_change_password && (
-        <>
-          {bg ? (
-            <a
-              onClick={() => setModalChangePassword(!modal_change_password)}
-              className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-            />
-          ) : (
-            <></>
-          )}
-        </>
-      )}
-
-      {modal_change_password && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className={`absolute -top-4 -right-4 m-4 z-40`}>
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button
-                  onClick={() => {
-                    setChgOldPassword("");
-                    setChgPassword("");
-                    setChgConfirmPassword("");
-                    setOldModal(!oldModal);
-                    setModalChangePassword(!modal_change_password);
-                    setIsDisableNavbar(false);
-                  }}
-                >
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">
-                Change Password
-              </div>
-            </div>
-            <div className="flex justify-center items-center mt-2">
-              <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-                Edit User Password
-              </div>
-            </div>
-            <div className="h-[550px] overflow-y-auto">
-              <div className="mt-10 mx-40">
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Username :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center  ">
-                    <text
-                      className={` lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                    >
-                      {chg_username}
-                    </text>
-                    {/* <input
-                      className={` lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      type="text"
-                      placeholder="Your Username"
-                      defaultValue={chg_username}
-                      value={chg_username}
-                      required
-                      disabled
-                    /> */}
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4 ">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Current Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className="lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins"
-                      onChange={(e) => {
-                        setChgOldPassword(e.target.value);
-                      }}
-                      type={chg_oldpasswordVisible ? "text" : "password"}
-                      placeholder="Your Old Password"
-                      value={chg_oldPassword}
-                      required
-                      // autoComplete="oldPassword"
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setChgOldPasswordVisible(!chg_oldpasswordVisible)
-                      }
-                    >
-                      {chg_oldpasswordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      New Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        setChgPassword(e.target.value);
-                      }}
-                      type={chg_passwordVisible ? "text" : "password"}
-                      placeholder="Your New Password"
-                      value={chg_password}
-                      required
-                      // autoComplete="newPassword"
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setChgPasswordVisible(!chg_passwordVisible)
-                      }
-                    >
-                      {chg_passwordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Confirm New Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        setChgConfirmPassword(e.target.value);
-                      }}
-                      type={chg_confirmPasswordVisible ? "text" : "password"}
-                      placeholder="Confirm your Password"
-                      value={chg_confirmPassword}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setChgConfirmPasswordVisible(
-                          !chg_confirmPasswordVisible
-                        )
-                      }
-                    >
-                      {chg_confirmPasswordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="text-center mt-5">
-              <button
-                type="submit"
-                onClick={(e) => handleChangePassword(e)}
-                className={`w-[315px] h-[48px] bg-[#6425FE] hover:bg-[#6325fe86] text-white font-bold font-poppins rounded-lg`}
-              >
-                Change Password
-              </button>
-            </div>
+        <Modal
+          level={2}
+          title="Change Password"
+          subtitle="Edit User Password"
+          onClose={() => {
+            setChgOldPassword("");
+            setChgPassword("");
+            setChgConfirmPassword("");
+            setOldModal(!oldModal);
+            setModalChangePassword(!modal_change_password);
+            setIsDisableNavbar(false);
+          }}
+          footer={
+            <button
+              type="submit"
+              form="grid-change-password-form"
+              className="w-full sm:w-[315px] h-[48px] bg-primary hover:bg-primary-dark text-white font-bold font-poppins rounded-lg transition-colors"
+            >
+              Change Password
+            </button>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 max-w-4xl mx-auto py-2">
+            <UserBadge username={chg_username} />
+            <form
+              id="grid-change-password-form"
+              noValidate
+              onSubmit={(e) => handleChangePassword(e)}
+              className="md:col-span-3 space-y-4"
+            >
+              <Field label="Current Password">
+                <PasswordInput
+                  placeholder="Your Old Password"
+                  value={chg_oldPassword}
+                  onChange={setChgOldPassword}
+                  visible={chg_oldpasswordVisible}
+                  onToggle={() =>
+                    setChgOldPasswordVisible(!chg_oldpasswordVisible)
+                  }
+                  autoComplete="current-password"
+                />
+              </Field>
+              <Field label="New Password">
+                <PasswordInput
+                  placeholder="Your New Password"
+                  value={chg_password}
+                  onChange={setChgPassword}
+                  visible={chg_passwordVisible}
+                  onToggle={() => setChgPasswordVisible(!chg_passwordVisible)}
+                  autoComplete="new-password"
+                />
+              </Field>
+              <Field label="Confirm New Password">
+                <PasswordInput
+                  placeholder="Confirm your Password"
+                  value={chg_confirmPassword}
+                  onChange={setChgConfirmPassword}
+                  visible={chg_confirmPasswordVisible}
+                  onToggle={() =>
+                    setChgConfirmPasswordVisible(!chg_confirmPasswordVisible)
+                  }
+                  autoComplete="new-password"
+                />
+              </Field>
+            </form>
           </div>
-        </div>
+        </Modal>
       )}
 
+      {/* Reset Password */}
       {modal_reset_password && (
-        <>
-          {bg ? (
-            <a
-              onClick={() => setModalResetPassword(!modal_reset_password)}
-              className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-            />
-          ) : (
-            <></>
-          )}
-        </>
-      )}
-
-      {modal_reset_password && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className={`absolute -top-4 -right-4 m-4 z-40`}>
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button
-                  onClick={() => {
-                    setOldModal(!oldModal);
-                    setModalResetPassword(!modal_reset_password);
-                    setIsDisableNavbar(false);
-                  }}
-                >
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">
-                Reset Password
-              </div>
-            </div>
-            <div className="flex justify-center items-center mt-2">
-              <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-                Reset User Password
-              </div>
-            </div>
-            <div className="h-[550px] overflow-y-auto">
-              <div className="mt-10 mx-40">
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Username :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <text
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                    >
-                      {re_username}
-                    </text>
-                    {/* <input
-                      className={` lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      type="text"
-                      placeholder="Your Username"
-                      defaultValue={re_username}
-                      value={re_username}
-                      required
-                      disabled
-                    /> */}
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      New Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className="lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins"
-                      type={re_passwordVisible ? "text" : "password"}
-                      placeholder="Your New Password"
-                      onChange={(e) => setRePassword(e.target.value)}
-                      value={re_password}
-                      required
-                      // autoComplete="newPassword"
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() => setRePasswordVisible(!re_passwordVisible)}
-                    >
-                      {re_passwordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 space-x-2 mb-4">
-                  <div className="col-span-4">
-                    <div className="font-poppins text-[#8A8A8A] text-right mt-2 ">
-                      Confirm New Password :
-                    </div>
-                  </div>
-                  <div className="col-span-8 flex items-center">
-                    <input
-                      className={`lg:w-[60%] py-2 px-3 border-2 rounded-2xl outline-none font-poppins`}
-                      onChange={(e) => {
-                        setReConfirmPassword(e.target.value);
-                      }}
-                      type={re_confirmPasswordVisible ? "text" : "password"}
-                      placeholder="Confirm your Password"
-                      value={re_confirmPassword}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="ml-2"
-                      onClick={() =>
-                        setReConfirmPasswordVisible(!re_confirmPasswordVisible)
-                      }
-                    >
-                      {re_confirmPasswordVisible ? (
-                        <IoMdEyeOff
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      ) : (
-                        <IoMdEye
-                          className="text-[#6425FE] hover:text-[#3b1694]"
-                          size={26}
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="text-center mt-5">
-              <button
-                type="submit"
-                onClick={(e) => handleResetPassword(e)}
-                className={`w-[315px] h-[48px] bg-[#6425FE] hover:bg-[#6325fe86] text-white font-bold font-poppins rounded-lg`}
-              >
-                Reset Password
-              </button>
-            </div>
+        <Modal
+          level={2}
+          title="Reset Password"
+          subtitle="Reset User Password"
+          onClose={() => {
+            setOldModal(!oldModal);
+            setModalResetPassword(!modal_reset_password);
+            setIsDisableNavbar(false);
+          }}
+          footer={
+            <button
+              type="submit"
+              form="grid-reset-password-form"
+              className="w-full sm:w-[315px] h-[48px] bg-primary hover:bg-primary-dark text-white font-bold font-poppins rounded-lg transition-colors"
+            >
+              Reset Password
+            </button>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 max-w-4xl mx-auto py-2">
+            <UserBadge username={re_username} />
+            <form
+              id="grid-reset-password-form"
+              noValidate
+              onSubmit={(e) => handleResetPassword(e)}
+              className="md:col-span-3 space-y-4"
+            >
+              <Field label="New Password">
+                <PasswordInput
+                  placeholder="Your New Password"
+                  value={re_password}
+                  onChange={setRePassword}
+                  visible={re_passwordVisible}
+                  onToggle={() => setRePasswordVisible(!re_passwordVisible)}
+                  autoComplete="new-password"
+                />
+              </Field>
+              <Field label="Confirm New Password">
+                <PasswordInput
+                  placeholder="Confirm your Password"
+                  value={re_confirmPassword}
+                  onChange={setReConfirmPassword}
+                  visible={re_confirmPasswordVisible}
+                  onToggle={() =>
+                    setReConfirmPasswordVisible(!re_confirmPasswordVisible)
+                  }
+                  autoComplete="new-password"
+                />
+              </Field>
+            </form>
           </div>
-        </div>
+        </Modal>
       )}
 
+      {/* Select BU */}
       {showBrandModal && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className="sticky top-0 right-0 z-30 flex justify-end">
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button onClick={() => setShowBrandModal(!showBrandModal)}>
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">Select BU</div>
-            </div>
-            <div className="flex justify-center items-center mt-2">
-              <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-                Select BU To Unleash The Power Of Digital Advertising
-              </div>
-            </div>
-
-            <div className="mt-2 p-2">
-              <div className="h-[450px]  mt-8 overflow-y-auto">
-                <div className="h-[250px] flex items-start justify-center mt-3">
-                  <div className="grid grid-cols-4 gap-8">
-                    {default_brand.length > 0 &&
-                      default_brand.map((item, index) => (
-                        <div key={index}>
-                          <div className="h-64 w-64 relative">
-                            <input
-                              type="checkbox"
-                              className="absolute top-0 left-0 mt-4 ml-4 w-5 h-5"
-                              onChange={() =>
-                                handleCheckboxChange(item.BrandID, "brand")
-                              }
-                              checked={reg_brand.includes(item.BrandID)}
-                            />
-
-                            <div className="w-full h-full flex items-center justify-center">
-                              <img
-                                className="block ml-auto mr-auto w-60 h-60 object-contain  border border-gray-200 rounded-lg" // Adjust the size as needed
-                                src={
-                                  item.BrandLogo
-                                    ? item.BrandLogo
-                                    : `https://ui-avatars.com/api/?name=${
-                                        item.BrandName
-                                      }&background=${"000000"}&color=fff`
-                                }
-                                alt={item.BrandName}
-                              />
-                            </div>
-                          </div>
-                          <button
-                            onClick={() =>
-                              handleCheckboxChange(item.BrandID, "brand")
-                            }
-                            className="w-full"
-                          >
-                            <div className="flex justify-center items-center">
-                              <div className="font-poppins text-xl font-bold  hover:text-[#6425FE]">
-                                {item.BrandName}
-                              </div>
-                            </div>
-                            <div className="flex justify-center items-center">
-                              <div className="font-poppins text-[#6F6F6F] text-sm">
-                                {item.BrandDesc}
-                              </div>
-                            </div>
-                          </button>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mt-2">
-              <div className="flex justify-center items-center">
-                <button
-                  onClick={() => saveBrandReg()}
-                  className="w-52 h-10 bg-[#6425FE] hover:bg-[#3b1694] rounded-lg text-white font-poppins"
-                >
-                  Save
-                </button>
-              </div>
-            </div>
+        <Modal
+          level={3}
+          title="Select BU"
+          subtitle="Select BU To Unleash The Power Of Digital Advertising"
+          onClose={() => setShowBrandModal(!showBrandModal)}
+          footer={
+            <button
+              onClick={() => saveBrandReg()}
+              className="w-full sm:w-52 h-11 bg-primary hover:bg-primary-dark rounded-lg text-white font-poppins transition-colors"
+            >
+              Save
+            </button>
+          }
+        >
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 py-2">
+            {default_brand.map((item, index) => (
+              <SelectCard
+                key={index}
+                name={item.BrandName}
+                sub={item.BrandDesc}
+                img={logoOf(item.BrandName, item.BrandLogo)}
+                checked={reg_brand.includes(item.BrandID)}
+                onToggle={() => handleCheckboxChange(item.BrandID, "brand")}
+              />
+            ))}
           </div>
-        </div>
+        </Modal>
       )}
 
+      {/* Select Customer */}
       {showMerchandiseModal && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-          {/* Main centered content container */}
-          <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-            {/* Close button - adjust positioning */}
-            <div className="sticky top-0 right-0 z-30 flex justify-end">
-              <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-                <button
-                  onClick={() => {
-                    setShowMerchandiseModal(!showMerchandiseModal);
-                  }}
-                >
-                  <IoIosClose size={25} color={"#6425FE"} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content Container */}
-            <div className="flex justify-center items-center mt-8">
-              <div className="font-poppins text-5xl font-bold">
-                Select Customer
-              </div>
-            </div>
-            <div className="relative mt-2 flex items-center">
-              {/* Centered Text */}
-              <div className="absolute left-1/2 transform -translate-x-1/2">
-                <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-                  Select Customer to unleash the power of digital advertising
-                </div>
-              </div>
-
-              {/* Right-Aligned Button */}
-              <button
-                onClick={toggleSelectAllCustomers}
-                className="ml-auto mr-4 w-52 h-10 bg-blue-600 hover:bg-blue-900 rounded-lg text-white font-poppins"
-              >
-                {reg_merchandise.length === merchandise.length
-                  ? "Deselect All"
-                  : "Select All"}
-              </button>
-            </div>
-
-            <div className="mt-2 p-2">
-              <div className="h-[450px]  mt-8 overflow-y-auto">
-                <div className="h-[250px] flex items-start justify-center mt-3">
-                  <div className="grid grid-cols-4 gap-8">
-                    {default_merchandise.length > 0 &&
-                      default_merchandise.map((item, index) => (
-                        <div key={index}>
-                          <div className="h-64 w-64 relative">
-                            <input
-                              type="checkbox"
-                              className="absolute top-0 left-0 mt-4 ml-4 w-5 h-5"
-                              onChange={() =>
-                                handleCheckboxChange(
-                                  item.AdvertiserID,
-                                  "merchandise"
-                                )
-                              }
-                              checked={reg_merchandise.includes(
-                                item.AdvertiserID
-                              )}
-                            />
-
-                            <div className="w-full h-full flex items-center justify-center border border-gray-200 rounded-lg">
-                              <img
-                                className="block ml-auto mr-auto w-60 h-60 rounded-3xl object-contain" // Adjust the size as needed
-                                src={
-                                  item.AdvertiserLogo
-                                    ? item.AdvertiserLogo
-                                    : `https://ui-avatars.com/api/?name=${
-                                        item.AdvertiserName
-                                      }&background=${"000000"}&color=fff`
-                                }
-                                alt={item.AdvertiserName}
-                              />
-                            </div>
-                          </div>
-                          <button
-                            onClick={() =>
-                              handleCheckboxChange(
-                                item.AdvertiserID,
-                                "merchandise"
-                              )
-                            }
-                            className="w-full"
-                          >
-                            <div className="flex justify-center items-center">
-                              <div className="font-poppins text-xl font-bold  hover:text-[#6425FE]">
-                                {item.AdvertiserName}
-                              </div>
-                            </div>
-                            <div className="flex justify-center items-center">
-                              <div className="font-poppins text-[#6F6F6F] text-sm">
-                                {item.AccountCode}
-                              </div>
-                            </div>
-                          </button>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mt-2">
-              <div className="flex justify-center items-center">
-                <button
-                  onClick={() => saveMerchandiseReg()}
-                  className="w-52 h-10 bg-[#6425FE] hover:bg-[#3b1694] rounded-lg text-white font-poppins"
-                >
-                  Save
-                </button>
-              </div>
-            </div>
+        <Modal
+          level={3}
+          title="Select Customer"
+          subtitle="Select Customer to unleash the power of digital advertising"
+          onClose={() => setShowMerchandiseModal(!showMerchandiseModal)}
+          footer={
+            <button
+              onClick={() => saveMerchandiseReg()}
+              className="w-full sm:w-52 h-11 bg-primary hover:bg-primary-dark rounded-lg text-white font-poppins transition-colors"
+            >
+              Save
+            </button>
+          }
+        >
+          <div className="flex justify-end mb-3">
+            <button
+              onClick={toggleSelectAllCustomers}
+              className="w-full sm:w-52 h-10 bg-blue-600 hover:bg-blue-900 rounded-lg text-white font-poppins transition-colors"
+            >
+              {reg_merchandise.length === merchandise.length
+                ? "Deselect All"
+                : "Select All"}
+            </button>
           </div>
-        </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 py-2">
+            {default_merchandise.map((item, index) => (
+              <SelectCard
+                key={index}
+                name={item.AdvertiserName}
+                sub={item.AccountCode}
+                img={logoOf(item.AdvertiserName, item.AdvertiserLogo)}
+                checked={reg_merchandise.includes(item.AdvertiserID)}
+                onToggle={() =>
+                  handleCheckboxChange(item.AdvertiserID, "merchandise")
+                }
+              />
+            ))}
+          </div>
+        </Modal>
       )}
     </>
   );
 };
+

@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import User from "../../libs/admin";
 import Swal from "sweetalert2";
 import Permission from "../../libs/permission";
+import { Section } from "../../components/Modal";
+import EmptyState from "../../components/EmptyState";
 
 const Configuration = () => {
   const { token } = User.getCookieData();
@@ -162,69 +164,62 @@ const Configuration = () => {
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"Setting"} lv2={"configuration"} />
-        <div className="grid grid-cols-5 gap-4 mt-10">
-          <div className="col-span-4">
-            <div className="font-poppins font-semibold text-2xl">
-              Configuration
-            </div>
-          </div>
+        <div className="mt-6 md:mt-10 mb-5 font-poppins font-semibold text-xl sm:text-2xl">
+          Configuration
         </div>
-        <div className="mt-10">
-          {config_data.length > 0 &&
-            config_data.map((items, index) => (
-              <div className={`grid grid-cols-12 ${index > 0 ? "mt-5" : ""}`}>
-                <div className="col-span-3">
-                  <div className="flex justify-start items-center text-center font-poppins font-bold h-[35px]">
+
+        <div className="max-w-3xl">
+          <Section title="Brand Configuration">
+            {config_data.length > 0 ? (
+              config_data.map((items, index) => (
+                <div
+                  key={items.ParameterKey}
+                  className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_200px] gap-2 sm:gap-4 sm:items-center"
+                >
+                  <div className="font-poppins font-bold text-ink">
                     {items.ParameterName}{" "}
                     {`(${items.ParameterKey.split("_")[1].toLowerCase()})`} :
                   </div>
+                  <input
+                    className="w-full h-11 rounded-lg px-3 font-poppins text-center border border-gray-300 bg-white shadow-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition disabled:bg-surface disabled:text-ink-soft disabled:cursor-not-allowed"
+                    value={inputValues[items.ParameterKey] ?? ""}
+                    onChange={(e) =>
+                      handleInputChange(
+                        items.ParameterKey,
+                        e.target.value,
+                        index
+                      )
+                    }
+                    disabled={page_permission?.update ? false : true}
+                  />
                 </div>
-                <div className="col-span-1">
-                  <div className="flex text-center justify-center">
-                    <input
-                      className="font-poppins h-[35px] text-center border border-[#dedede] rounded-md shadow-sm"
-                      value={inputValues[items.ParameterKey]}
-                      onChange={(e) =>
-                        handleInputChange(
-                          items.ParameterKey,
-                          e.target.value,
-                          index
-                        )
-                      }
-                      disabled={page_permission?.update ? false : true}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          {page_permission?.update ? (
-            <div className="grid grid-cols-12 mt-20">
-              <div className="col-span-5">
-                <div className="flex text-center justify-center">
-                  <button
-                    onClick={() => handleSaveConfiguration()}
-                    className={`w-[315px] h-[48px]  ${
-                      isEdit
-                        ? "bg-[#6425FE] hover:bg-[#6325fe86]"
-                        : "bg-gray-500 hover:bg-gray-800"
-                    } text-white font-bold font-poppins rounded-lg`}
-                  >
-                    Save
-                  </button>
-                </div>
-                <div className="flex text-center justify-center mt-3">
-                  <div className="font-poppins text-xs">
-                    Add screen details for precise ad targeting. Enter size,
-                    resolution, and operating hours to optimize your advertising
-                    strategy.
-                  </div>
-                </div>
+              ))
+            ) : (
+              <EmptyState title="No configuration found" className="py-6" />
+            )}
+          </Section>
+
+          {page_permission?.update && (
+            <div className="mt-6 flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => handleSaveConfiguration()}
+                className={`w-full sm:w-[315px] h-12 ${
+                  isEdit
+                    ? "bg-primary hover:bg-primary-dark"
+                    : "bg-gray-500 hover:bg-gray-600"
+                } text-white font-bold font-poppins rounded-lg transition-colors`}
+              >
+                Save
+              </button>
+              <div className="mt-3 font-poppins text-xs text-muted text-center">
+                Add screen details for precise ad targeting. Enter size,
+                resolution, and operating hours to optimize your advertising
+                strategy.
               </div>
             </div>
-          ) : (
-            <></>
           )}
         </div>
       </div>
