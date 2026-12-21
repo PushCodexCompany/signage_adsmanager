@@ -7,6 +7,7 @@ import Permission from "../libs/permission";
 import Swal from "sweetalert2";
 import Filter from "../components/Filter";
 import { GridTable } from "../libs/merchandise_grid";
+import EmptyState from "../components/EmptyState";
 
 const Merchandise = () => {
   useCheckPermission();
@@ -19,6 +20,7 @@ const Merchandise = () => {
   const [searchTerm, setSearchTerm] = useState(null);
   const [page_permission, setPagePermission] = useState([]);
   const [filter_screen, setFilterScreen] = useState([]);
+  const [merchandise_loaded, setMerchandiseLoaded] = useState(false);
 
   useEffect(() => {
     getMerchendise();
@@ -29,6 +31,14 @@ const Merchandise = () => {
   }, []);
 
   const getMerchendise = async () => {
+    try {
+      await loadMerchendise();
+    } finally {
+      setMerchandiseLoaded(true);
+    }
+  };
+
+  const loadMerchendise = async () => {
     const { token } = User.getCookieData();
 
     if (searchTerm === null) {
@@ -65,23 +75,19 @@ const Merchandise = () => {
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header lv1={"customer"} />
-        <div className="grid grid-cols-5 gap-4 mt-10">
-          <div className="col-span-4">
-            <div className="font-poppins font-semibold text-2xl">Customers</div>
+        <div className="flex items-center justify-between gap-3 mt-6 md:mt-10">
+          <div className="font-poppins font-semibold text-xl sm:text-2xl">
+            Customers
           </div>
-          {page_permission?.create ? (
-            <div className="col-span-1 flex justify-end">
-              <button
-                onClick={() => handleNewMerchandise()}
-                className="bg-[#6425FE] hover:bg-[#3b1694] text-white text-sm font-poppins w-full lg:w-[300px] lg:h-[45px] rounded-md shadow-sm"
-              >
-                New Customer +
-              </button>
-            </div>
-          ) : (
-            <></>
+          {page_permission?.create && (
+            <button
+              onClick={() => handleNewMerchandise()}
+              className="bg-primary hover:bg-primary-dark text-white text-sm font-poppins px-5 sm:w-[220px] h-11 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              New Customer +
+            </button>
           )}
         </div>
         <Filter
@@ -89,7 +95,7 @@ const Merchandise = () => {
           filter_screen={filter_screen}
           page_name={"adMerch"}
         />
-        <div className="mt-5">
+        <div className="mt-2">
           {merchandise?.length > 0 ? (
             <GridTable
               merchandise={merchandise}
@@ -99,11 +105,11 @@ const Merchandise = () => {
               getMerchendise={getMerchendise}
             />
           ) : (
-            <div className="flex items-center justify-center h-[550px] text-center ">
-              <div className="font-poppins text-5xl text-[#dedede]">
-                --- No data ---
-              </div>
-            </div>
+            <EmptyState
+              loading={!merchandise_loaded}
+              title="No customers found"
+              className="min-h-[360px]"
+            />
           )}
         </div>
       </div>

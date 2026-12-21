@@ -2,16 +2,13 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { Header, Navbar } from "../components";
-import { MdOutlineModeEditOutline } from "react-icons/md";
 import { useLocation } from "react-router-dom";
-import supersport_img from "../assets/img/merchandise/Super_Sports.png";
-import evisu_img from "../assets/img/merchandise/Evisu.png";
-import kfc_img from "../assets/img/merchandise/kfc.png";
 import Empty_Img from "../assets/img/empty_img.png";
 
 import User from "../libs/admin";
 import Encryption from "../libs/encryption";
 import Swal from "sweetalert2";
+import { Field, Section } from "../components/Modal";
 
 const Edit_Merchandises = () => {
   const { id } = useParams();
@@ -395,241 +392,145 @@ const Edit_Merchandises = () => {
     });
   };
 
+  const ctl =
+    "w-full h-11 rounded-lg px-3 font-poppins font-bold text-ink border border-gray-300 bg-white shadow-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition disabled:bg-surface disabled:text-ink-soft disabled:cursor-not-allowed";
+
+  // ช่องข้อความ: เทียบกับค่าเดิมใน location.state เพื่อเปิด/ปิดปุ่ม Save (isEdit)
+  const textField = (label, value, setter, stateKey, required = false) => (
+    <Field
+      label={
+        <>
+          {label}
+          {required && <span className="text-red-500"> *</span>}
+        </>
+      }
+    >
+      <input
+        value={value ?? ""}
+        onChange={(e) => {
+          if (location.state?.merchandise?.[stateKey] !== e.target.value) {
+            setIsEdit(true);
+          } else {
+            setIsEdit(false);
+          }
+          setter(e.target.value);
+        }}
+        className={ctl}
+        disabled={isView}
+      />
+    </Field>
+  );
+
+  const primaryBtn =
+    "w-full sm:w-[300px] h-12 text-white font-bold rounded-lg font-poppins transition-colors";
+
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 sm:m-3 md:m-5 p-3 md:p-5 bg-white rounded-3xl">
         <Header
           lv1={"customer"}
           lv1Url={"/merchandise"}
           lv2={"Create/Edit Customer"}
         />
-        <div className="mt-10 mb-5 font-bold text-2xl font-poppins">
+        <div className="mt-6 md:mt-10 mb-5 font-bold text-xl sm:text-2xl font-poppins">
           {isView
             ? "View Customer"
             : id !== "new"
             ? "Edit Customer"
             : "New Customer"}
         </div>
-        <div className="flex flex-col lg:flex-row">
-          <div className="w-full lg:w-1/2 p-4">
-            <div className="relative">
-              <label
-                className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                  merchandise_name
-                    ? "-top-2.5 text-xs bg-white"
-                    : "top-3 text-gray-400"
-                }`}
-              >
-                <div>
-                  Customer Name <span className="text-red-500">*</span>
-                </div>
-              </label>
-              <div className="flex items-center">
-                <input
-                  className="border border-gray-300 rounded-lg p-3 pr-10 w-full font-bold font-poppins focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm"
-                  value={merchandise_name}
-                  onChange={(e) => {
-                    if (
-                      location.state?.merchandise?.AdvertiserName !==
-                      e.target.value
-                    ) {
-                      setIsEdit(true);
-                    } else {
-                      setIsEdit(false);
-                    }
-                    setMerchandiseName(e.target.value);
-                  }}
-                  disabled={isView}
-                />
-                <MdOutlineModeEditOutline className="absolute right-2 w-10 text-[#6425FE]" />
-              </div>
-            </div>
 
-            <div className="relative mt-20 flex items-center justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
+          {/* ---------- Left : customer + logo ---------- */}
+          <Section title="Customer">
+            {textField(
+              "Customer Name",
+              merchandise_name,
+              setMerchandiseName,
+              "AdvertiserName",
+              true
+            )}
+
+            <div className="flex flex-col items-center gap-4 pt-2">
               {preview_img ? (
                 <img
                   src={preview_img}
-                  className="w-[250px] h-[250px] border border-gray-300 rounded-xl object-contain"
+                  alt="Customer logo"
+                  className="w-[250px] max-w-full aspect-square border border-gray-300 rounded-xl object-contain"
                 />
               ) : (
-                <div className="flex items-center justify-center border border-[#A9A9A9] mt-3 w-[250px] h-[250px] rounded-lg">
+                <div className="flex items-center justify-center border border-[#A9A9A9] w-[250px] max-w-full aspect-square rounded-lg">
                   <img
                     src={Empty_Img}
-                    className="flex items-center justify-center object-contain"
+                    alt=""
+                    className="w-3/5 object-contain"
                   />
                 </div>
               )}
-            </div>
-            {!isView ? (
-              <div className="mt-4 flex items-center justify-center">
-                <button
-                  onClick={() => handleButtonClick()}
-                  className="bg-[#6425FE]  hover:bg-[#3b1694] text-white font-bold w-[300px] h-[45px] rounded-lg font-poppins"
-                >
-                  Upload New Image
-                </button>
-                <input
-                  type="file"
-                  accept=".png, .jpg"
-                  style={{ display: "none" }}
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                />
-              </div>
-            ) : (
-              <></>
-            )}
-            {!isView ? (
-              <div className="mt-4 flex items-center justify-center">
-                <div className="font-poppins">
-                  Upload Customer logo to enhance brand presence
-                </div>
-              </div>
-            ) : (
-              <></>
-            )}
-          </div>
-          <div className="w-full lg:w-1/2 p-4 lg:pl-8 border border-gray-300">
-            <div className="mt-3 mb-5 font-bold text-2xl font-poppins">
-              Contact Person
-            </div>
-            <div className="flex items-center">
-              <div className="relative w-full">
-                <label
-                  className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                    contact_person_name
-                      ? "-top-2.5 text-xs bg-white"
-                      : "top-3 text-gray-400"
-                  }`}
-                >
-                  <div>
-                    Full Name <span className="text-red-500">*</span>
+              {!isView && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleButtonClick()}
+                    className={`${primaryBtn} bg-primary hover:bg-primary-dark`}
+                  >
+                    Upload New Image
+                  </button>
+                  <input
+                    type="file"
+                    accept=".png, .jpg"
+                    style={{ display: "none" }}
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                  />
+                  <div className="font-poppins text-sm text-muted text-center">
+                    Upload Customer logo to enhance brand presence
                   </div>
-                </label>
-                <input
-                  value={contact_person_name}
-                  onChange={(e) => {
-                    if (
-                      location.state?.merchandise?.ContactName !==
-                      e.target.value
-                    ) {
-                      setIsEdit(true);
-                    } else {
-                      setIsEdit(false);
-                    }
-                    setContactPersonName(e.target.value);
-                  }}
-                  className="border border-gray-300 rounded-lg p-3 pr-10 w-full font-bold focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                  disabled={isView}
-                />
-              </div>
+                </>
+              )}
             </div>
-            <div className="flex items-center mt-3">
-              <div className="w-1/2 pr-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      contact_person_dep
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Department
-                  </label>
+          </Section>
+
+          {/* ---------- Right : contact + company ---------- */}
+          <div className="space-y-4 lg:space-y-6">
+            <Section title="Contact Person">
+              {textField(
+                "Full Name",
+                contact_person_name,
+                setContactPersonName,
+                "ContactName",
+                true
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {textField(
+                  "Department",
+                  contact_person_dep,
+                  setContactPersonDep,
+                  "Department"
+                )}
+                {textField(
+                  "Position",
+                  contact_person_pos,
+                  setContactPersonPos,
+                  "Position"
+                )}
+                {textField(
+                  "Email",
+                  contact_person_email,
+                  setContactPersonEmail,
+                  "Email",
+                  true
+                )}
+                <Field
+                  label={
+                    <>
+                      Phone<span className="text-red-500"> *</span>
+                    </>
+                  }
+                >
                   <input
-                    value={contact_person_dep}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.Department !==
-                        e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setContactPersonDep(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
-              </div>
-              <div className="w-1/2 pl-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      contact_person_pos
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Position
-                  </label>
-                  <input
-                    value={contact_person_pos}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.Position !== e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setContactPersonPos(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center mt-3">
-              <div className="w-1/2 pr-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      contact_person_email
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    <div>
-                      Email <span className="text-red-500">*</span>
-                    </div>
-                  </label>
-                  <input
-                    value={contact_person_email}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.Email !== e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setContactPersonEmail(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
-              </div>
-              <div className="w-1/2 pl-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      contact_person_phone
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    <div>
-                      Phone <span className="text-red-500">*</span>
-                    </div>
-                  </label>
-                  <input
-                    value={contact_person_phone}
+                    value={contact_person_phone ?? ""}
                     type="number"
                     maxLength={10}
                     pattern="\d{10}" // Ensures only 10 digits are entered
@@ -637,178 +538,72 @@ const Edit_Merchandises = () => {
                       const value = e.target.value.replace(/\D/g, ""); // Remove non-numeric characters
                       if (value.length > 10) return; // Prevent exceeding 10 digits
 
-                      if (
-                        location.state?.merchandise?.ContactNumber !== value
-                      ) {
+                      if (location.state?.merchandise?.ContactNumber !== value) {
                         setIsEdit(true);
                       } else {
                         setIsEdit(false);
                       }
                       setContactPersonPhone(value);
                     }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
+                    className={ctl}
                     disabled={isView}
                   />
-                </div>
+                </Field>
               </div>
-            </div>
-            <div className="mt-3 mb-5 font-bold text-2xl font-poppins">
-              Company Info for Quotation
-            </div>
-            <div className="flex items-center mt-3">
-              <div className="w-1/2 pr-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      company_name
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Company Name
-                  </label>
-                  <input
-                    value={company_name}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.CompanyName !==
-                        e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setCompanyName(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
+            </Section>
+
+            <Section title="Company Info for Quotation">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {textField(
+                  "Company Name",
+                  company_name,
+                  setCompanyName,
+                  "CompanyName"
+                )}
+                {textField(
+                  "Company Phone",
+                  company_phone,
+                  setCompanyPhone,
+                  "CompanyPhone"
+                )}
+                {textField("Tax ID", company_tax_id, setCompanyTaxId, "TaxID")}
+                {textField(
+                  "Tax Address",
+                  company_tax_address,
+                  setCompanyTaxAddress,
+                  "TaxAddress"
+                )}
               </div>
-              <div className="w-1/2 pl-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      company_phone
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Company Phone
-                  </label>
-                  <input
-                    value={company_phone}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.CompanyPhone !==
-                        e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setCompanyPhone(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center mt-3">
-              <div className="w-1/2 pr-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      company_tax_id
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Tax ID
-                  </label>
-                  <input
-                    value={company_tax_id}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.TaxID !== e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setCompanyTaxId(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
-              </div>
-              <div className="w-1/2 pl-2">
-                <div className="relative ">
-                  <label
-                    className={`absolute left-3 px-1 transition-all duration-200 font-poppins z-10 pointer-events-none ${
-                      company_tax_address
-                        ? "-top-2.5 text-xs bg-white"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Tax Address
-                  </label>
-                  <input
-                    value={company_tax_address}
-                    onChange={(e) => {
-                      if (
-                        location.state?.merchandise?.TaxAddress !==
-                        e.target.value
-                      ) {
-                        setIsEdit(true);
-                      } else {
-                        setIsEdit(false);
-                      }
-                      setCompanyTaxAddress(e.target.value);
-                    }}
-                    className="border border-gray-300 rounded-lg p-3 w-full font-bold placeholder-gray-400 focus:outline-none focus:border-gray-400 focus:ring focus:ring-gray-200 shadow-sm font-poppins"
-                    disabled={isView}
-                  />
-                </div>
-              </div>
-            </div>
-            {!isView ? (
-              <div className="flex items-center mt-3">
-                <div className="font-poppins">
+              {!isView && (
+                <div className="font-poppins text-sm text-muted">
                   Please provide details as they will be used in generating
                   quotations for your campaigns
                 </div>
-              </div>
-            ) : (
-              <></>
-            )}
+              )}
+            </Section>
 
             {merchandise_id ? (
-              <>
-                {!isView ? (
-                  <div className="mt-4 flex items-center justify-center">
-                    <button
-                      onClick={() => handleEdit()}
-                      className={`${
-                        isEdit
-                          ? "bg-[#6425FE] hover:bg-[#6325fe86]"
-                          : "bg-gray-500 hover:bg-gray-800"
-                      } text-white font-bold w-[300px] h-[45px] rounded-lg mt-10 font-poppins`}
-                    >
-                      Save
-                    </button>
-                  </div>
-                ) : (
-                  <></>
-                )}
-              </>
+              !isView && (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => handleEdit()}
+                    className={`${primaryBtn} ${
+                      isEdit
+                        ? "bg-primary hover:bg-primary-dark"
+                        : "bg-gray-500 hover:bg-gray-600"
+                    }`}
+                  >
+                    Save
+                  </button>
+                </div>
+              )
             ) : (
-              <div className="mt-4 flex items-center justify-center">
+              <div className="flex justify-center">
                 <button
+                  type="button"
                   onClick={() => handleSave()}
-                  className="bg-[#6425FE]  hover:bg-[#3b1694] text-white font-bold w-[300px] h-[45px] rounded-lg mt-10 font-poppins"
+                  className={`${primaryBtn} bg-primary hover:bg-primary-dark`}
                 >
                   Create
                 </button>

@@ -80,24 +80,25 @@ export const GridTable = ({ merchandise, page_permission, getMerchendise }) => {
     return (
       <>
         {data.map((row, index) => (
-          <tr key={row.AdvertiserID}>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+          <tr key={row.AdvertiserID} className="h-[88px]">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
               <div className="font-poppins text-md flex justify-center">
                 {row.AdvertiserID}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200 ">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200 ">
               <div
                 // onClick={() => handleSelectBooking(row)}
-                className="font-poppins text-xl  text-[#6425FE]"
+                className="font-poppins text-lg text-primary truncate"
+                title={row.AdvertiserName}
               >
                 {row.AdvertiserName}
               </div>
-              <div className="font-poppins text-sm text-gray-500">
+              <div className="font-poppins text-sm text-gray-500 truncate">
                 {row.AccountCode}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
               <div className="flex items-center justify-center">
                 <img
                   className="w-[60px] h-[60px] border border-gray-300 shadow-sm rounded-md object-contain"
@@ -112,12 +113,12 @@ export const GridTable = ({ merchandise, page_permission, getMerchendise }) => {
                 />
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200">
-              <div className="font-poppins text-xl flex justify-center items-center">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200">
+              <div className="font-poppins text-base flex justify-center items-center truncate">
                 {row.ContactName ? row.ContactName : "Not Set"}
               </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap border-b  border-gray-200 text-center">
+            <td className="px-6 py-3 whitespace-nowrap border-b border-gray-200 text-center">
               <div className="space-x-2">
                 <button
                   className="relative group"
@@ -245,9 +246,16 @@ export const GridTable = ({ merchandise, page_permission, getMerchendise }) => {
   return (
     <>
       <div>
-        <div className="w-auto h-[480px] overflow-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="sticky -top-1 bg-gray-200 z-5">
+        <div className="w-auto overflow-x-auto rounded-xl border border-line">
+          <table className="min-w-[800px] w-full table-fixed">
+            <colgroup>
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "32%" }} />
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "28%" }} />
+              <col style={{ width: "16%" }} />
+            </colgroup>
+            <thead className="sticky top-0 bg-surface z-10">
               <tr>
                 <th className="px-6 py-4 border-b border-gray-300 text-center leading-4 text-[16px] font-poppins font-normal text-[#59606C] tracking-wider">
                   ID
