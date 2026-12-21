@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import User, {
   SIGNAGE_BRAND_CODE_COOKIE,
   SIGNAGE_BRAND_COOKIE,
 } from "../libs/admin";
 import { useNavigate } from "react-router-dom";
 import { TbDots } from "react-icons/tb";
-import { FaPlus } from "react-icons/fa";
 import cookie from "react-cookies";
 import New_Brand from "../components/New_Brand";
 import Encryption from "../libs/encryption";
@@ -13,10 +12,12 @@ import Swal from "sweetalert2";
 import plus_brand from "../assets/img/plus_brand.png";
 
 import Navbar from "../components/Navbar_brand";
+import EmptyState from "../components/EmptyState";
 import Permission from "../libs/permission";
 
 const Brands = () => {
-  const { user } = User.getCookieData();
+  const cookie_data = User.getCookieData(); // false เมื่อ cookie หมดอายุ/ไม่ได้ login
+  const user = cookie_data ? cookie_data.user : null;
   const select_campaign = User.getCampaign();
   const select_account = User.getAccount();
 
@@ -26,20 +27,31 @@ const Brands = () => {
 
   const navigate = useNavigate();
 
-  const [brand, setBrand] = useState([]);
   const [full_brand, setFullBrand] = useState([]);
+  const [search_term, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [load_error, setLoadError] = useState(false);
 
-  const [page_permission, setPagePermission] = useState([]);
+  // null = ยังเช็กสิทธิ์ไม่เสร็จ (ไม่แสดงรายการจนกว่าจะรู้สิทธิ์ กันหน้ากะพริบ)
+  const [page_permission, setPagePermission] = useState(null);
+
+  // ผลค้นหา: คำนวณจากข้อมูลเต็มเสมอ จึงไม่หายเมื่อโหลดข้อมูลใหม่หลังบันทึก/ลบ
+  const brand = useMemo(() => {
+    const term = search_term.trim().toLowerCase();
+    if (!term) return full_brand;
+    return full_brand.filter((item) =>
+      (item.BrandName || "").toLowerCase().includes(term),
+    );
+  }, [full_brand, search_term]);
 
   useEffect(() => {
     if (!user) {
       window.location.href = "/adsmanager";
+      return;
     }
 
-    if (user.role === "Super Admin") {
-      if (!select_account) {
-        navigate("/user_account");
-      }
+    if (user.role === "Super Admin" && !select_account) {
+      navigate("/user_account");
     }
 
     cookie.remove(SIGNAGE_BRAND_COOKIE, { path: "/" });
@@ -47,17 +59,14 @@ const Brands = () => {
 
     if (select_campaign) {
       window.location.href = `${process.env.REACT_APP_SUB_DIR}/dashboard`;
+      return;
     }
 
+    checkPermission();
     fetchData();
   }, []);
 
-  useEffect(() => {
-    setPermission();
-  }, []);
-
-  const setPermission = async () => {
-    const { user } = User.getCookieData();
+  const checkPermission = () => {
     const { permissions } = Permission.convertNewPermissionValuesToBoolean([
       user,
     ]);
@@ -75,13 +84,27 @@ const Brands = () => {
 
   const fetchData = async () => {
     const { token } = User.getCookieData();
+    setLoading(true);
+    setLoadError(false);
     try {
       const data = await User.getBrand(token);
-      setBrand(data);
-      setFullBrand(data);
+      if (Array.isArray(data)) {
+        setFullBrand(data);
+      } else {
+        setLoadError(true); // getBrand คืน false เมื่อ API ไม่ตอบ 200
+      }
     } catch (error) {
       console.error("Error : ", error);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  // บันทึก BU สำเร็จ: ปิด modal แล้วโหลดรายการใหม่ (ไม่รีโหลดทั้งหน้า)
+  const handleSaved = () => {
+    setShowModalAddNewBrand(false);
+    fetchData();
   };
 
   const selectCampaign = (items) => {
@@ -98,9 +121,15 @@ const Brands = () => {
     }
   };
 
+  // ปิดเมนู Edit/Delete เมื่อคลิกที่อื่น
+  useEffect(() => {
+    const close = () => setDropdownStates({});
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, []);
+
   const toggleDropdown = (brandId) => {
     setDropdownStates((prevStates) => ({
-      ...prevStates,
       [brandId]: !prevStates[brandId],
     }));
   };
@@ -130,7 +159,7 @@ const Brands = () => {
           const encrypted = await Encryption.encryption(
             obj,
             "delete_brand",
-            false
+            false,
           );
           const data = await User.deleteBrand(encrypted, token);
           if (data.code === 200) {
@@ -143,7 +172,7 @@ const Brands = () => {
                 result.isConfirmed ||
                 result.dismiss === Swal.DismissReason.backdrop
               ) {
-                window.location.reload();
+                fetchData();
               }
             });
           } else {
@@ -160,143 +189,153 @@ const Brands = () => {
     }
   };
 
-  return (
-    <>
-      <Navbar full_brand={full_brand} setBrand={setBrand} />
+  if (!user) return null;
 
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
-        <div className="text-[50px] font-[700] text-center font-poppins">
+  const ready = !loading && page_permission !== null;
+
+  return (
+    <div className="min-h-screen min-h-[100dvh] bg-main-bg">
+      <Navbar searchTerm={search_term} onSearch={setSearchTerm} />
+
+      <main className="mx-2 sm:mx-4 md:mx-6 my-3 md:my-5 p-4 sm:p-6 md:p-8 bg-white rounded-3xl">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center font-poppins text-ink">
           Select Your BU
-        </div>
-        <div className="text-xl text-center text-slate-500 mb-12 font-poppins font-[500]">
+        </h1>
+        <p className="text-base md:text-xl text-center text-slate-500 mt-2 mb-8 md:mb-12 font-poppins font-medium">
           Choose your brand from the list to access brand-specific content and
           bookings.
-        </div>
+        </p>
 
-        <div
-          className={` ${
-            brand.length <= 0
-              ? "grid grid-cols-1 lg:grid-cols-1 "
-              : "grid grid-cols-2 lg:grid-cols-3"
-          } gap-4 p-4 h-[620px] overflow-y-auto border border-gray-200 rounded-lg`}
-        >
-          {page_permission?.create ? (
-            <div
-              onClick={() => handleNewBrand()}
-              className="h-[400px] p-2 flex flex-col items-center"
+        {!ready && !load_error && <EmptyState loading />}
+
+        {load_error && (
+          <EmptyState
+            title="Unable to load BU"
+            description="Something went wrong while loading the list. Please try again."
+          >
+            <button
+              type="button"
+              onClick={fetchData}
+              className="bg-primary hover:bg-primary-dark text-white font-poppins px-6 h-10 rounded-md transition-colors"
             >
-              <div className="relative mb-4">
-                <img
-                  className="block ml-auto mr-auto mt-30px w-[250px] h-[250px] rounded-3xl cursor-pointer object-cover border border-[#DFDFDF]"
-                  src={plus_brand}
-                />
-              </div>
-              <button className="w-full">
-                <div className="font-bold text-[20px] mt-[10px] font-poppins hover:text-[#6425FE]">
-                  Add new BU
-                </div>
-                <div className="text-[14px] text-white font-poppins"></div>
-              </button>
-            </div>
-          ) : (
-            <></>
-          )}
+              Retry
+            </button>
+          </EmptyState>
+        )}
 
-          {brand.length > 0 &&
-            brand.map((items, key) => (
-              <div
-                key={key}
-                className="h-[400px] p-2 flex flex-col items-center"
-              >
-                <div className="relative mb-4">
-                  <img
-                    className="block ml-auto mr-auto mt-30px w-[250px] h-[250px] rounded-3xl cursor-pointer object-contain border border-[#DFDFDF] shadow-sm"
-                    src={
-                      items.BrandLogo
-                        ? items.BrandLogo
-                        : `https://ui-avatars.com/api/?name=${
-                            items.BrandName
-                          }&background=${"000000"}&color=fff`
-                    }
-                    alt={items.AccountName}
-                    onClick={() => selectCampaign(items)}
-                  />
-                  {!page_permission?.update && !page_permission?.delete ? (
-                    <></>
-                  ) : (
-                    <div
-                      onClick={() => toggleDropdown(items.BrandID)}
-                      className="absolute top-2 right-2 cursor-pointer"
-                    >
-                      <TbDots
-                        size={26}
-                        className="text-[#dedede] hover:text-[#6425FE]"
-                      />
-                    </div>
-                  )}
-
-                  {dropdownStates[items.BrandID] && (
-                    <div className="absolute top-8 right-0 bg-white border border-gray-200 rounded shadow-sm py-2 px-4">
-                      {page_permission?.update ? (
-                        <button
-                          onClick={() => {
-                            toggleDropdown(items.BrandID);
-                            setEditBrand(items);
-                            setShowModalAddNewBrand(true);
-                          }}
-                          className="block w-full text-left font-poppins hover:text-[#6425FE] py-1"
-                        >
-                          Edit
-                        </button>
-                      ) : (
-                        <></>
-                      )}
-                      {page_permission?.delete ? (
-                        <button
-                          onClick={() => {
-                            handleDeleteBrand(items.BrandID);
-                            toggleDropdown(items.BrandID);
-                          }}
-                          className="block w-full text-left font-poppins hover:text-[#6425FE] py-1"
-                        >
-                          Delete
-                        </button>
-                      ) : (
-                        <></>
-                      )}
-                    </div>
-                  )}
-                </div>
+        {ready && !load_error && (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+              {page_permission?.create && (
                 <button
-                  onClick={() => selectCampaign(items)}
-                  className="w-full"
+                  type="button"
+                  onClick={() => handleNewBrand()}
+                  className="group flex flex-col items-center text-center"
                 >
-                  <div className="font-bold text-[20px] mt-[10px] font-poppins hover:text-[#6425FE]">
-                    {items.BrandName}
+                  <img
+                    className="w-full max-w-[250px] aspect-square rounded-3xl object-cover border border-[#DFDFDF] group-hover:shadow-md transition-shadow"
+                    src={plus_brand}
+                    alt="Add new BU"
+                  />
+                  <div className="font-bold text-base sm:text-xl mt-3 font-poppins group-hover:text-primary transition-colors">
+                    Add new BU
                   </div>
-                  {/* <div className="text-[14px] text-slate-500 font-poppins">
-                    Brand Code :{items.BrandCode}
-                  </div> */}
                 </button>
-              </div>
-            ))}
-        </div>
-      </div>
+              )}
 
-      {showModalAddNewBrand && (
-        <a
-          onClick={() => setShowModalAddNewBrand(!showModalAddNewBrand)}
-          className="fixed top-0 w-screen left-[0px] h-screen opacity-80 bg-black z-10 backdrop-blur"
-        />
-      )}
+              {brand.map((items, key) => (
+                <div
+                  key={key}
+                  className="flex flex-col items-center text-center"
+                >
+                  <div className="relative w-full max-w-[250px]">
+                    <img
+                      className="w-full aspect-square rounded-3xl cursor-pointer object-contain bg-white border border-[#DFDFDF] shadow-sm hover:shadow-md transition-shadow"
+                      src={
+                        items.BrandLogo
+                          ? items.BrandLogo
+                          : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                              items.BrandName,
+                            )}&background=000000&color=fff`
+                      }
+                      alt={items.BrandName}
+                      onClick={() => selectCampaign(items)}
+                    />
+                    {(page_permission?.update || page_permission?.delete) && (
+                      <button
+                        type="button"
+                        aria-label="BU options"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDropdown(items.BrandID);
+                        }}
+                        className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 text-[#8A8A8A] hover:text-primary"
+                      >
+                        <TbDots size={22} />
+                      </button>
+                    )}
+
+                    {dropdownStates[items.BrandID] && (
+                      <div className="absolute top-12 right-2 z-10 min-w-[110px] bg-white border border-gray-200 rounded-lg shadow-md py-1 text-left">
+                        {page_permission?.update && (
+                          <button
+                            onClick={() => {
+                              toggleDropdown(items.BrandID);
+                              setEditBrand(items);
+                              setShowModalAddNewBrand(true);
+                            }}
+                            className="block w-full text-left font-poppins hover:text-primary hover:bg-surface px-4 py-2"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {page_permission?.delete && (
+                          <button
+                            onClick={() => {
+                              handleDeleteBrand(items.BrandID);
+                              toggleDropdown(items.BrandID);
+                            }}
+                            className="block w-full text-left font-poppins hover:text-primary hover:bg-surface px-4 py-2"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => selectCampaign(items)}
+                    className="w-full max-w-[250px] mt-3 font-bold text-base sm:text-xl font-poppins hover:text-primary transition-colors break-words"
+                  >
+                    {items.BrandName}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {brand.length === 0 && !page_permission?.create && (
+              <EmptyState
+                title="No BU found"
+                description={
+                  search_term
+                    ? "No BU matches your search."
+                    : "There are no BU to display yet."
+                }
+              />
+            )}
+          </>
+        )}
+      </main>
 
       {showModalAddNewBrand && (
         <New_Brand
           setShowModalAddNewBrand={setShowModalAddNewBrand}
           edit_brand={edit_brand}
+          onSaved={handleSaved}
         />
       )}
-    </>
+    </div>
   );
 };
 

@@ -1,12 +1,37 @@
 import React, { useState, useRef, useEffect } from "react";
-import { IoIosClose } from "react-icons/io";
+import Modal from "./Modal";
 import { HiOutlinePencil } from "react-icons/hi2";
 import Empty_Img from "../assets/img/empty_img.png";
 import User from "../libs/admin";
 import Encryption from "../libs/encryption";
 import Swal from "sweetalert2";
 
-const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
+const BrandField = ({ value, onChange, placeholder, autoFocus }) => (
+  <div className="h-11 relative">
+    <input
+      className="w-full h-full pl-3 pr-10 text-base border-2 rounded-md outline-none font-poppins focus:border-primary transition-colors"
+      type="text"
+      placeholder={placeholder}
+      aria-label={placeholder}
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value)}
+      autoFocus={autoFocus}
+    />
+    <HiOutlinePencil
+      size={22}
+      color={"#6425FE"}
+      className="pointer-events-none absolute top-1/2 -translate-y-1/2 right-3"
+    />
+  </div>
+);
+
+const New_Brand = ({ setShowModalAddNewBrand, edit_brand, onSaved }) => {
+  // บันทึกสำเร็จ: ให้ parent โหลดข้อมูลใหม่เอง (ถ้าไม่ส่งมาจะรีโหลดหน้าแบบเดิม)
+  const afterSave = () => {
+    if (onSaved) onSaved();
+    else window.location.reload();
+  };
+
   const [brand_name, setBrandName] = useState(null);
   const [brand_description, setBrandDescription] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -86,7 +111,7 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
                 result.isConfirmed ||
                 result.dismiss === Swal.DismissReason.backdrop
               ) {
-                window.location.reload();
+                afterSave();
               }
             });
           } else {
@@ -106,7 +131,7 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
               result.isConfirmed ||
               result.dismiss === Swal.DismissReason.backdrop
             ) {
-              window.location.reload();
+              afterSave();
             }
           });
         }
@@ -156,7 +181,7 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
               result.isConfirmed ||
               result.dismiss === Swal.DismissReason.backdrop
             ) {
-              window.location.reload();
+              afterSave();
             }
           });
         } else {
@@ -178,7 +203,7 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
               result.isConfirmed ||
               result.dismiss === Swal.DismissReason.backdrop
             ) {
-              window.location.reload();
+              afterSave();
             }
           });
         } else {
@@ -208,7 +233,7 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
                 result.isConfirmed ||
                 result.dismiss === Swal.DismissReason.backdrop
               ) {
-                window.location.reload();
+                afterSave();
               }
             });
           } else {
@@ -228,7 +253,7 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
               result.isConfirmed ||
               result.dismiss === Swal.DismissReason.backdrop
             ) {
-              window.location.reload();
+              afterSave();
             }
           });
         }
@@ -241,243 +266,116 @@ const New_Brand = ({ setShowModalAddNewBrand, edit_brand }) => {
       }
     }
   };
+  const submitButton = (
+    <button
+      onClick={() =>
+        edit_brand.BrandID ? handleEditBrand() : handleSaveNewBrand()
+      }
+      className="bg-primary hover:bg-primary-dark text-white font-poppins w-full sm:w-[250px] h-[45px] rounded-md transition-colors"
+    >
+      {edit_brand.BrandID ? "Edit" : "Create"}
+    </button>
+  );
+
   return (
-    <>
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center z-20 overflow-x-auto">
-        {/* Main centered content container */}
-        <div className="relative bg-[#FFFFFF] w-4/5 h-5/6 rounded-md max-h-screen overflow-y-auto">
-          {/* Close button - adjust positioning */}
-          <div className="sticky top-0 right-0 z-30 flex justify-end">
-            <div className="bg-[#E8E8E8] border-3 border-black rounded-full w-10 h-10 flex justify-center items-center">
-              <button onClick={() => setShowModalAddNewBrand(false)}>
-                <IoIosClose size={25} color={"#6425FE"} />
-              </button>
-            </div>
+    <Modal
+      title={edit_brand.BrandID ? "Edit BU" : "Create BU"}
+      subtitle="Let's Get To Know Your BU"
+      onClose={() => setShowModalAddNewBrand(false)}
+      footer={submitButton}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 ">
+        {/* BU information */}
+        <section className="border border-line rounded-xl p-4 sm:p-6">
+          <h3 className="font-poppins font-bold text-xl sm:text-2xl text-ink mb-4">
+            BU Information
+          </h3>
+
+          <div className="space-y-3">
+            <BrandField
+              placeholder="BU Name"
+              value={brand_name}
+              onChange={setBrandName}
+              autoFocus
+            />
+            <BrandField
+              placeholder="BU Description"
+              value={brand_description}
+              onChange={setBrandDescription}
+            />
           </div>
 
-          {/* Content  */}
-          <div className="flex justify-center items-center mt-8">
-            <div className="font-poppins text-5xl font-bold">
-              {edit_brand.BrandID ? "Edit BU" : "Create BU"}
+          {/* Logo */}
+          <div className="flex flex-col items-center mt-5">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileInputChange}
+              ref={fileInputRef}
+              style={{ display: "none" }}
+            />
+            <div className="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] flex items-center justify-center border border-[#A9A9A9] rounded-lg overflow-hidden">
+              {selectedImage ? (
+                <img
+                  src={selectedImage}
+                  alt="BU logo"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <img
+                  src={Empty_Img}
+                  alt="No logo"
+                  className="w-1/2 object-contain"
+                />
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => handleImageChange()}
+              className="mt-3 bg-primary hover:bg-primary-dark text-white font-poppins w-full sm:w-[200px] h-[45px] rounded-md transition-colors"
+            >
+              Upload New Image
+            </button>
+          </div>
+        </section>
+
+        {/* Contact person */}
+        <section className="border border-line rounded-xl p-4 sm:p-6">
+          <h3 className="font-poppins font-bold text-xl sm:text-2xl text-ink mb-4">
+            Contact Person
+          </h3>
+          <div className="space-y-3">
+            <BrandField
+              placeholder="Contact Person Name"
+              value={contact_person_name}
+              onChange={setContactPersonName}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <BrandField
+                placeholder="Department"
+                value={department_contact}
+                onChange={setDepartmentContact}
+              />
+              <BrandField
+                placeholder="Position"
+                value={position_contact}
+                onChange={setPositionContact}
+              />
+              <BrandField
+                placeholder="Email"
+                value={email_contact}
+                onChange={setEmailContact}
+              />
+              <BrandField
+                placeholder="Remark"
+                value={remark_contact}
+                onChange={setRemarkContact}
+              />
             </div>
           </div>
-          <div className="flex justify-center items-center mt-2">
-            <div className="font-poppins text-xs lg:text-lg text-[#8A8A8A]">
-              Let's Get To Know Your BU
-            </div>
-          </div>
-          <div className="p-4">
-            <div className="grid grid-cols-8">
-              <div className="col-span-8">
-                <div className="text-2xl font-poppins font-bold text-[#2F3847]">
-                  BU Information
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col lg:flex-row h-[500px] overflow-y-auto">
-              <div className="w-full lg:w-1/2 p-4">
-                {/* brand name */}
-                <div className="h-10 relative">
-                  <input
-                    className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                    type="text"
-                    placeholder="BU Name"
-                    value={brand_name}
-                    onChange={(e) => setBrandName(e.target.value)}
-                    required
-                    autoFocus
-                    // autoComplete="brand"
-                  />
-                  <HiOutlinePencil
-                    size={26}
-                    color={"#6425FE"}
-                    className="cursor-pointer absolute top-1/2 transform -translate-y-1/2 right-2"
-                  />
-                </div>
-                {/* brand name */}
-
-                {/* brand description */}
-                <div className="h-10 relative mt-2">
-                  <input
-                    className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                    type="text"
-                    placeholder="BU Description"
-                    value={brand_description}
-                    onChange={(e) => setBrandDescription(e.target.value)}
-                    required
-                    autoFocus
-                    // autoComplete="brand"
-                  />
-                  <HiOutlinePencil
-                    size={26}
-                    color={"#6425FE"}
-                    className="cursor-pointer absolute top-1/2 transform -translate-y-1/2 right-2"
-                    d
-                  />
-                </div>
-                {/* brand description */}
-
-                {/* brand logo */}
-                <div className="flex items-center justify-center">
-                  <div className="flex items-center justify-center  mt-3  rounded-lg">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileInputChange}
-                      ref={fileInputRef}
-                      style={{ display: "none" }}
-                    />
-                    {selectedImage ? (
-                      <img
-                        src={selectedImage}
-                        className="flex items-center justify-center object-contain border border-gray-300 rounded-lg w-[250px] h-[250px]"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center border border-[#A9A9A9] mt-3 w-[250px] h-[250px] rounded-lg">
-                        <img
-                          src={Empty_Img}
-                          className="flex items-center justify-center object-contain border border-gray-300 rounded-lg"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex justify-center items-center mt-2">
-                  <button
-                    onClick={() => handleImageChange()}
-                    className="bg-[#6425FE] hover:bg-[#3b1694] text-white  font-poppins w-[200px] lg:w-[250px] h-[45px] rounded-md mr-1"
-                  >
-                    Upload New Image
-                  </button>
-                </div>
-                {/* brand logo */}
-              </div>
-              <div className="w-full lg:w-1/2 p-4 lg:pl-8 border border-gray-300">
-                <div className="mt-3 mb-5 font-bold text-2xl font-poppins">
-                  Contact Person
-                </div>
-                <div className="h-10 relative mt-3">
-                  <input
-                    className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                    value={contact_person_name}
-                    type="text"
-                    placeholder="Contact Person Name"
-                    onChange={(e) => setContactPersonName(e.target.value)}
-                    required
-                    autoFocus
-                    // autoComplete="brand"
-                  />
-                  <HiOutlinePencil
-                    size={26}
-                    color={"#6425FE"}
-                    className="cursor-pointer absolute top-1/2 transform -translate-y-1/2 right-2"
-                    d
-                  />
-                </div>
-                <div className="grid grid-cols-4 space-x-2">
-                  <div className="col-span-2 ">
-                    <div className="h-10 relative mt-3">
-                      <input
-                        className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                        type="text"
-                        placeholder="Department"
-                        value={department_contact}
-                        onChange={(e) => setDepartmentContact(e.target.value)}
-                        required
-                        autoFocus
-                        // autoComplete="department"
-                      />
-                      <HiOutlinePencil
-                        size={26}
-                        color={"#6425FE"}
-                        className="cursor-pointer absolute top-1/2 transform -translate-y-1/2 right-2"
-                        d
-                      />
-                    </div>
-                  </div>
-                  <div className="col-span-2 ">
-                    <div className="h-10 relative mt-3">
-                      <input
-                        className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                        type="text"
-                        placeholder="Position"
-                        value={position_contact}
-                        onChange={(e) => setPositionContact(e.target.value)}
-                        required
-                        autoFocus
-                        // autoComplete="position"
-                      />
-                      <HiOutlinePencil
-                        size={26}
-                        color={"#6425FE"}
-                        className="cursor-pointer absolute top-1/2 transform -translate-y-1/2 right-2"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-4 space-x-2">
-                  <div className="col-span-2 ">
-                    <div className="h-10 relative mt-3">
-                      <input
-                        className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                        type="text"
-                        placeholder="Email"
-                        value={email_contact}
-                        onChange={(e) => setEmailContact(e.target.value)}
-                        required
-                        autoFocus
-                        // autoComplete="email"
-                      />
-                      <HiOutlinePencil
-                        size={26}
-                        color={"#6425FE"}
-                        className="cursor-pointer absolute top-1/2 transform -translate-y-1/2 right-2"
-                      />
-                    </div>
-                  </div>
-                  <div className="col-span-2 ">
-                    <div className="h-10 relative mt-3">
-                      <input
-                        className={`w-full h-full pl-2 pr-10 border-2 rounded-md outline-none font-poppins`}
-                        type="text"
-                        placeholder="Remark"
-                        value={remark_contact}
-                        onChange={(e) => setRemarkContact(e.target.value)}
-                        required
-                        autoFocus
-                        // autoComplete="remark"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Button */}
-          {edit_brand.BrandID ? (
-            <div className="flex justify-center items-center mt-2">
-              <button
-                onClick={() => handleEditBrand()}
-                className="bg-[#6425FE] text-white  font-poppins w-[200px] lg:w-[250px] h-[45px] rounded-md mr-1"
-              >
-                Edit
-              </button>
-            </div>
-          ) : (
-            <div className="flex justify-center items-center mt-2">
-              <button
-                onClick={() => handleSaveNewBrand()}
-                className="bg-[#6425FE] hover:bg-[#3b1694] text-white  font-poppins w-[200px] lg:w-[250px] h-[45px] rounded-md mr-1"
-              >
-                Create
-              </button>
-            </div>
-          )}
-        </div>
+        </section>
       </div>
-    </>
+    </Modal>
   );
 };
 

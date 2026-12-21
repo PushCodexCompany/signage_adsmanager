@@ -8,14 +8,7 @@ import Login_Bg from "../assets/img/login_bg.png";
 import { useNavigate } from "react-router-dom";
 import cookie from "react-cookies";
 import Swal from "sweetalert2";
-import { PiCaretUpDown, PiSlidersHorizontalFill } from "react-icons/pi";
 
-import {
-  IoIosClose,
-  IoIosArrowUp,
-  IoIosArrowDown,
-  IoIosCheckmarkCircleOutline,
-} from "react-icons/io";
 
 // brand
 
@@ -109,6 +102,7 @@ const Login = () => {
   // Login
   const [username, set_username] = useState(null);
   const [password, set_password] = useState(null);
+  const [loading, set_loading] = useState(false);
 
   //Register
 
@@ -134,7 +128,7 @@ const Login = () => {
     "Portrait",
   ]);
 
-  useEffect(async () => {
+  useEffect(() => {
     const select_campaign = User.getCampaign();
     const select_account = User.getAccount();
 
@@ -212,6 +206,8 @@ const Login = () => {
   // };
 
   const handleSubmit = async () => {
+    if (loading) return;
+    set_loading(true);
     try {
       // if (checkEmailTemplate()) {
       if (checkPasswordTemplate()) {
@@ -260,8 +256,14 @@ const Login = () => {
       //   });
       // }
     } catch (e) {
-      console.log()(User._errorMsg);
       console.log(`request failed: ${e}`);
+      Swal.fire({
+        icon: "error",
+        title: "Login Failed ...",
+        text: "ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้ง",
+      });
+    } finally {
+      set_loading(false);
     }
   };
 
@@ -329,62 +331,72 @@ const Login = () => {
 
   return (
     <>
-      <div className="flex h-screen">
-        {/* Left panel */}
-        <div className="md:w-2/5 hidden md:block">
+      <div className="flex flex-col lg:flex-row min-h-screen min-h-[100dvh]">
+        {/* Image: banner on mobile/tablet, side panel on desktop */}
+        <div className="hidden sm:block sm:h-52 lg:h-auto lg:w-2/5 shrink-0">
           <img
             src={Login_Bg}
             alt="Background"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover lg:sticky lg:top-0 lg:h-screen"
           />
         </div>
 
-        {/* Right panel */}
-        <div className="w-full md:w-3/5 bg-white flex flex-col justify-center items-center p-8 md:p-12">
+        {/* Form panel */}
+        <div className="flex-1 lg:w-3/5 bg-white flex flex-col justify-center items-center px-5 py-8 sm:px-10 sm:py-12 lg:px-12">
           {is_login === 1 ? (
             <div className="w-full">
-              <h1 className="text-[#2F3847] font-bold text-[64px] md:text-5xl mb-4 text-center font-poppins w-full">
-                Elevate Your Advertising <br /> Game with Our Digital <br />
+              <h1 className="text-ink font-bold text-2xl sm:text-4xl xl:text-5xl leading-tight mb-3 sm:mb-4 text-center font-poppins w-full">
+                Elevate Your Advertising <br className="hidden sm:block" />
+                Game with Our Digital <br className="hidden sm:block" />
                 Signage Solutions
               </h1>
-              <p className="text-[#2F3847] font-light text-lg md:text-xl mb-8 md:mb-12 text-center font-poppins">
+              <p className="text-ink font-light text-base sm:text-lg xl:text-xl mb-8 md:mb-12 text-center font-poppins">
                 Sign In To Unleash The Power Of Digital Advertising
               </p>
-              <div className="max-w-lg flex flex-col justify-center items-center mx-auto">
-                <div className="mb-6 w-full">
+              <form
+                className="max-w-lg flex flex-col justify-center items-center mx-auto"
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit();
+                }}
+              >
+                <div className="mb-5 sm:mb-6 w-full">
                   <input
-                    className="w-full py-2 px-3 border-2 rounded-lg outline-none font-poppins shadow-sm"
+                    className="w-full py-2.5 px-3 text-base border-2 rounded-lg outline-none font-poppins shadow-sm focus:border-primary transition-colors"
                     onChange={(e) => set_username(e.target.value)}
                     type="text"
-                    placeholder="Your Email"
+                    placeholder="Your Username"
+                    aria-label="Username"
                     value={username === null ? "" : username}
                     required
                     autoFocus
-                    // autoComplete="email"
+                    autoComplete="username"
                   />
                 </div>
-                <div className="mb-6 w-full">
+                <div className="mb-5 sm:mb-6 w-full">
                   <input
-                    className="w-full py-2 px-3 border-2 rounded-lg outline-none font-poppins shadow-sm"
+                    className="w-full py-2.5 px-3 text-base border-2 rounded-lg outline-none font-poppins shadow-sm focus:border-primary transition-colors"
                     type="password"
                     value={password === null ? "" : password}
                     onChange={(e) => set_password(e.target.value)}
                     required
                     minLength={6}
                     placeholder="Your Password"
-                    // autoComplete="password"
+                    aria-label="Password"
+                    autoComplete="current-password"
                   />
                 </div>
-                <div className="text-center mb-8 w-full">
+                <div className="text-center mb-4 w-full">
                   <button
                     type="submit"
-                    onClick={() => handleSubmit()}
-                    className="w-full lg:w-[300px] h-[45px] bg-[#2f3847] py-2 rounded-sm text-white font-semibold font-poppins hover:bg-[#232a36] shadow-sm"
+                    disabled={loading}
+                    className="w-full sm:w-[300px] h-[45px] bg-ink py-2 rounded-sm text-white font-semibold font-poppins hover:bg-ink-hover shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Login
+                    {loading ? "Logging in..." : "Login"}
                   </button>
                 </div>
-              </div>
+              </form>
             </div>
           ) : is_login === 2 ? (
             <div className="w-full max-w-lg">{/* Your Sign Up Form */}</div>
