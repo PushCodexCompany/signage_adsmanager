@@ -13,12 +13,7 @@ import {
 import { mechendiseData, merchandiseGrid } from "../libs/campaign_grid";
 import { MdOutlineModeEditOutline } from "react-icons/md";
 import { RiDeleteBin5Line } from "react-icons/ri";
-import {
-  IoIosArrowDown,
-  IoIosArrowUp,
-  IoIosClose,
-  IoIosCheckmark,
-} from "react-icons/io";
+import { IoIosArrowDown, IoIosArrowUp, IoIosClose } from "react-icons/io";
 
 import "./css/bar.css";
 
@@ -1306,7 +1301,7 @@ const Tabs = () => {
 
 const Campaign = () => {
   return (
-    <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+    <div className="m-1 md:m-5 p-2 md:p-5 bg-white rounded-3xl">
       <Header category="Page" title="Home" />
       <div className="font-poppins font-semibold text-2xl mt-10">Setting</div>
       <Tabs />

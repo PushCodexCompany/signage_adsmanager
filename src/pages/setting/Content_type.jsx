@@ -3,12 +3,7 @@ import { Header, Navbar } from "../../components";
 
 import { MdOutlineModeEditOutline } from "react-icons/md";
 import { RiDeleteBin5Line } from "react-icons/ri";
-import {
-  IoIosArrowDown,
-  IoIosArrowUp,
-  IoIosClose,
-  IoIosCheckmark,
-} from "react-icons/io";
+import { IoIosArrowDown } from "react-icons/io";
 import useCheckPermission from "../../libs/useCheckPermission";
 
 const _tags = [
@@ -913,7 +908,7 @@ const Content_type = () => {
   return (
     <>
       <Navbar setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-      <div className="m-1 md:m-5 mt-24 p-2 md:p-5 bg-white rounded-3xl">
+      <div className="m-1 md:m-5 p-2 md:p-5 bg-white rounded-3xl">
         <Header category="Page" title="Home" />
         <div className="font-poppins font-semibold text-2xl mt-10">
           Content Type
