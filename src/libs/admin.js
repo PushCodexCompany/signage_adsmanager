@@ -173,7 +173,12 @@ export default {
   // save cookie
   saveCookie: function (data) {
     if (data) {
-      const options = { path: "/" };
+      const options = {
+        path: "/",
+        sameSite: "lax",
+        // secure เฉพาะ https เพื่อไม่ให้พังตอนพัฒนาบน http://localhost
+        secure: window.location.protocol === "https:",
+      };
       if (data.expires) {
         options.expires = new Date(data.expires);
       }
@@ -293,6 +298,15 @@ export default {
       redirect = "/";
     } else {
       redirect = window.location.pathname;
+    }
+
+    // อนุญาตเฉพาะ path ภายในเว็บ (กัน open redirect ไปเว็บอื่น)
+    if (
+      typeof redirect !== "string" ||
+      !redirect.startsWith("/") ||
+      redirect.startsWith("//")
+    ) {
+      redirect = "/";
     }
 
     cookie.save("redirect_uri", redirect, {
